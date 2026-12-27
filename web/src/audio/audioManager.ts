@@ -193,6 +193,8 @@ export class AudioManager {
   private master: GainNode | null = null;
   /** Music/ambience sub-bus, ducked underneath death cries. */
   private bedBus: GainNode | null = null;
+  private musicFader: GainNode | null = null;
+  private musicLevel = 1;
   private buffers = new Map<string, AudioBuffer>();
   /** Per-figure death cries keyed `${faction}${kind}`, streamed on demand. */
   private voices = new Map<string, AudioBuffer>();
@@ -219,7 +221,12 @@ export class AudioManager {
       this.master.connect(this.ctx.destination);
       this.bedBus = this.ctx.createGain();
       this.bedBus.gain.value = 1;
-      this.bedBus.connect(this.master);
+      // Music has its own fader, downstream of the ducking bus, so the player can
+      // turn the score down (or off) without losing the sound effects.
+      this.musicFader = this.ctx.createGain();
+      this.musicFader.gain.value = this.musicLevel;
+      this.bedBus.connect(this.musicFader);
+      this.musicFader.connect(this.master);
     }
     if (this.ctx.state === "suspended") await this.ctx.resume();
     if (!this.loading) this.loading = this.preload();
@@ -1051,6 +1058,20 @@ export class AudioManager {
     gain.connect(this.master);
     osc.start(now);
     osc.stop(now + 0.3);
+  }
+
+  /** Background music level, 0 (off) to 1 (full). Sound effects are unaffected. */
+  setMusicVolume(level: number): void {
+    this.musicLevel = Math.max(0, Math.min(1, level));
+    if (!this.musicFader || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.musicFader.gain.cancelScheduledValues(now);
+    this.musicFader.gain.setValueAtTime(this.musicFader.gain.value, now);
+    this.musicFader.gain.linearRampToValueAtTime(this.musicLevel, now + 0.3);
+  }
+
+  get musicVolume(): number {
+    return this.musicLevel;
   }
 
   setMuted(muted: boolean): void {

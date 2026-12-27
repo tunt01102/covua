@@ -11,3 +11,4 @@ web/dist
 web/patch-*.mjs
 web/tools/patch-*.mjs
 web/reports
+.DS_Store
