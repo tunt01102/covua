@@ -1,4 +1,6 @@
 import type { Difficulty, PieceKind, SquareId } from "../core/types";
+import { LEVELS, builtinFor } from "./levels";
+import { StockfishClient } from "./stockfishClient";
 
 interface EngineReply {
   id: number;
@@ -57,18 +59,36 @@ export class AiClient {
     return worker;
   }
 
-  bestMove(fen: string, difficulty: Difficulty): Promise<EngineMove | null> {
+  private stockfish = new StockfishClient();
+  /** Bumped by cancel(), so a Stockfish answer for a dropped request is ignored. */
+  private epoch = 0;
+
+  async bestMove(fen: string, difficulty: Difficulty): Promise<EngineMove | null> {
     this.cancel();
+    const epoch = this.epoch;
+    const level = LEVELS[difficulty] ?? LEVELS.medium;
+    if (level.engine === "stockfish" && this.stockfish.available) {
+      const move = await this.stockfish.bestMove(fen, level);
+      if (epoch !== this.epoch) return null;
+      if (move) return move;
+      // Engine failed to start or answer: play on with the built-in search.
+    }
+    return this.builtinMove(fen, difficulty);
+  }
+
+  private builtinMove(fen: string, difficulty: Difficulty): Promise<EngineMove | null> {
     const worker = this.ensureWorker();
     const id = this.nextId++;
     return new Promise<EngineMove | null>((resolve) => {
       this.pending = { id, resolve };
-      worker.postMessage({ id, fen, difficulty });
+      worker.postMessage({ id, fen, level: builtinFor(difficulty) });
     });
   }
 
   /** Drops the current request; a late reply is ignored. */
   cancel(): void {
+    this.epoch += 1;
+    this.stockfish.cancel();
     const pending = this.pending;
     this.pending = null;
     pending?.resolve(null);
@@ -76,6 +96,7 @@ export class AiClient {
 
   dispose(): void {
     this.cancel();
+    this.stockfish.dispose();
     this.worker?.terminate();
     this.worker = null;
   }

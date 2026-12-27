@@ -9,7 +9,8 @@ export type PieceKind = "p" | "n" | "b" | "r" | "q" | "k";
 
 export type SquareId = string;
 
-export type Difficulty = "easy" | "medium" | "hard";
+/** Computer strength, weakest to strongest. See ai/levels.ts. */
+export type Difficulty = "beginner" | "easy" | "medium" | "hard" | "expert";
 
 export type GameMode = "ai" | "hotseat" | "attract" | "demo" | "online";
 

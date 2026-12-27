@@ -8,12 +8,12 @@ import { Chess, type Move, type Square } from "chess.js";
  * Runs off the main thread so the render loop never stalls.
  */
 
-type Difficulty = "easy" | "medium" | "hard";
 
 interface SearchRequest {
   id: number;
   fen: string;
-  difficulty: Difficulty;
+  /** Built-in search settings for the chosen strength (see ai/levels.ts). */
+  level: { depth: number; budgetMs: number; quiescence: boolean; blunder: number };
 }
 
 interface SearchResponse {
@@ -242,45 +242,40 @@ function pickEasyMove(fen: string): Move | null {
   return moves[Math.floor(Math.random() * moves.length)];
 }
 
+function reply(id: number, move: Move, score: number, depth: number): void {
+  const response: SearchResponse = {
+    id,
+    from: move.from as Square,
+    to: move.to as Square,
+    promotion: move.promotion ?? null,
+    score,
+    depth,
+  };
+  self.postMessage(response);
+}
+
 self.onmessage = (event: MessageEvent<SearchRequest>) => {
-  const { id, fen, difficulty } = event.data;
+  const { id, fen, level } = event.data;
 
   try {
-    if (difficulty === "easy") {
+    // No search at all, or a deliberate slip: a loosely chosen legal move.
+    if (level.depth <= 0 || Math.random() < level.blunder) {
       const move = pickEasyMove(fen);
       if (!move) {
         self.postMessage(null);
         return;
       }
-      const response: SearchResponse = {
-        id,
-        from: move.from as Square,
-        to: move.to as Square,
-        promotion: move.promotion ?? null,
-        score: 0,
-        depth: 1,
-      };
-      self.postMessage(response);
+      reply(id, move, 0, 1);
       return;
     }
 
-    const budget = difficulty === "medium" ? 700 : 3200;
-    const maxDepth = difficulty === "medium" ? 3 : 5;
-    const search = new Search(fen, budget);
-    const result = search.run(maxDepth, difficulty === "hard");
+    const search = new Search(fen, level.budgetMs);
+    const result = search.run(level.depth, level.quiescence);
     if (!result) {
       self.postMessage(null);
       return;
     }
-    const response: SearchResponse = {
-      id,
-      from: result.move.from as Square,
-      to: result.move.to as Square,
-      promotion: result.move.promotion ?? null,
-      score: result.score,
-      depth: result.depth,
-    };
-    self.postMessage(response);
+    reply(id, result.move, result.score, result.depth);
   } catch (error) {
     console.error("[engine] search failed", error);
     self.postMessage(null);

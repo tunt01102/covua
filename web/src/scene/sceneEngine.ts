@@ -2990,9 +2990,9 @@ export class SceneEngine {
     if (toCamera.lengthSq() < 1e-4) toCamera.copy(side);
     toCamera.normalize();
     if (side.dot(toCamera) < 0) side.negate();
-    const distance = (2.5 + separation * 0.8) * this.frameScale();
+    const distance = (2.05 + separation * 0.75) * this.frameScale();
     const direction = side.multiplyScalar(0.9).addScaledVector(toCamera, 0.35).normalize();
-    const position = mid.clone().addScaledVector(direction, distance).setY(1.15 + separation * 0.24);
+    const position = mid.clone().addScaledVector(direction, distance).setY(0.95 + separation * 0.22);
     const target = mid.clone().setY(0.55);
 
     this.duelStage = {
