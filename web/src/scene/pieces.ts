@@ -1,3 +1,5 @@
+import { buildClassicPiece, type ClassicPiece } from "./classicPieces";
+import type { Stance } from "../core/duel";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -248,7 +250,15 @@ export interface PieceVisualOptions {
   idleAnimation?: boolean;
   /** Floating rank crest above the figure's head. */
   rankBadge?: boolean;
+  /**
+   * Stand on the board as a classic chess piece and only become the soldier
+   * for a capture duel. Defaults to true.
+   */
+  classic?: boolean;
 }
+
+/** What a figure currently looks like on the board. */
+export type PieceForm = "statue" | "soldier";
 
 /** The crown: king and queen move slower and stand taller than the soldiery. */
 const ROYAL_KINDS: PieceKind[] = ["k", "q"];
@@ -326,6 +336,13 @@ export class PieceView {
   private badgeOpacity = 0;
   /** Global fade applied by the tray / death choreography. */
   private fade = 1;
+
+  /** Fighting stance held between blows in a duel (null outside one). */
+  private stance: Stance | null = null;
+  /** The classic chess piece this figure rests as (null: always a soldier). */
+  private classic: ClassicPiece | null = null;
+  /** 0 = chess piece, 1 = soldier; anything between is mid-transformation. */
+  private formBlend = 1;
 
   private mixer: THREE.AnimationMixer | null = null;
   private actions = new Map<ClipName, THREE.AnimationAction>();
@@ -436,6 +453,51 @@ export class PieceView {
     this.equipArms(model, unit, baseY);
   }
 
+  // ------------------------------------------------------- chess piece form
+
+  /** Gives the figure its resting chess-piece body and puts it in that form. */
+  attachClassic(piece: ClassicPiece): void {
+    this.classic = piece;
+    this.runtime.add(piece.group);
+    this.setForm("statue");
+  }
+
+  /** True while the figure stands as a chess piece rather than a soldier. */
+  get isStatue(): boolean {
+    return this.classic !== null && this.formBlend < 0.5;
+  }
+
+  get hasClassicForm(): boolean {
+    return this.classic !== null;
+  }
+
+  setForm(form: PieceForm): void {
+    this.setFormBlend(form === "soldier" || !this.classic ? 1 : 0);
+    if (form === "soldier" && this.mixer && !this.slain) this.playIdle(0);
+  }
+
+  /**
+   * Cross-fades between the two bodies: the chess piece shrinks into the stone
+   * as the soldier rises out of it (and back). Driven by the scene's
+   * transformation tween; 0 and 1 are the two resting forms.
+   */
+  setFormBlend(t: number): void {
+    const value = this.classic ? THREE.MathUtils.clamp(t, 0, 1) : 1;
+    this.formBlend = value;
+    if (this.classic) {
+      const piece = 1 - value;
+      this.classic.group.scale.set(Math.max(0.001, piece), Math.max(0.001, piece * piece), Math.max(0.001, piece));
+      this.visual.scale.setScalar(0.2 + 0.8 * value);
+    }
+    this.applyFormVisibility();
+  }
+
+  private applyFormVisibility(): void {
+    this.visual.visible = !this.flat && (!this.classic || this.formBlend > 0.1);
+    if (this.classic) this.classic.group.visible = !this.flat && this.formBlend < 0.999;
+    if (this.badge) this.badge.visible = this.badgeWanted && !this.slain && !this.flat && !this.isStatue;
+  }
+
   /** Crest sprite, parked just above the figure's crown. */
   private buildBadge(): void {
     const material = new THREE.SpriteMaterial({
@@ -464,7 +526,7 @@ export class PieceView {
   setBadgeEnabled(enabled: boolean): void {
     this.badgeWanted = enabled;
     if (!this.badge) return;
-    this.badge.visible = enabled && !this.slain;
+    this.badge.visible = enabled && !this.slain && !this.isStatue;
     if (!enabled) {
       this.badgeOpacity = 0;
       (this.badge.material as THREE.SpriteMaterial).opacity = 0;
@@ -482,9 +544,8 @@ export class PieceView {
     if (this.flat === enabled) return;
     this.flat = enabled;
     if (enabled && !this.token) this.buildToken();
-    this.visual.visible = !enabled;
+    this.applyFormVisibility();
     if (this.shadow) this.shadow.visible = !enabled;
-    if (this.badge) this.badge.visible = !enabled && this.badgeWanted && !this.slain;
     if (this.token) this.token.visible = enabled;
     // A strike frozen mid-clip while the board was flat has to be released.
     if (!enabled && !this.slain && this.mixer) this.playIdle(0.2);
@@ -543,7 +604,7 @@ export class PieceView {
   private updateBadge(delta: number, elapsed: number, alarmPulse: number): void {
     const badge = this.badge;
     if (!badge) return;
-    const visible = this.badgeWanted && !this.slain && !this.flat;
+    const visible = this.badgeWanted && !this.slain && !this.flat && !this.isStatue;
     badge.visible = visible;
     if (!visible) return;
 
@@ -646,6 +707,16 @@ export class PieceView {
    * Body tilt for a strike driven by hand rather than by a skeleton: negative
    * leans back off the target, positive drives the shoulders over the blow.
    */
+  /**
+   * The pose a rank holds between blows: how far it leans in, how low it sits,
+   * whether it bobs on its toes or hovers. Layered over the skeletal idle so
+   * the six ranks read differently even while standing still.
+   */
+  setStance(stance: Stance | null): void {
+    this.stance = stance;
+    this.setSquash(stance ? stance.crouch * 2.2 : 0);
+  }
+
   setStrikeTilt(tilt: number): void {
     this.strikeTilt = tilt;
   }
@@ -823,6 +894,8 @@ export class PieceView {
     this.runtime.rotation.set(0, 0, 0);
     this.container.scale.setScalar(1);
     this.visual.quaternion.copy(this.homeFacing);
+    // Off the battlefield a figure is a chess piece again.
+    this.setFormBlend(this.classic ? 0 : 1);
     if (!this.mixer) return;
     for (const action of this.actions.values()) action.stop();
     this.activeOneShot = null;
@@ -867,6 +940,12 @@ export class PieceView {
    */
   setSquash(amount: number): void {
     const value = THREE.MathUtils.clamp(amount, -0.6, 1) * 0.15;
+    if (this.classic && this.formBlend < 0.5) {
+      // A turned piece does not bend at the knee: it only dips a little.
+      if (this.formBlend === 0) this.classic.group.scale.set(1 + value * 0.25, 1 - value * 0.5, 1 + value * 0.25);
+      return;
+    }
+    if (this.formBlend < 1) return;
     this.visual.scale.set(1 + value * 0.6, 1 - value, 1 + value * 0.6);
   }
 
@@ -975,6 +1054,13 @@ export class PieceView {
         material.depthWrite = value > 0.6;
       }
     }
+    if (this.classic) {
+      for (const material of this.classic.materials) {
+        material.transparent = value < 1;
+        material.opacity = value;
+        material.depthWrite = value > 0.6;
+      }
+    }
     const glowMaterial = this.glow.material as THREE.MeshBasicMaterial;
     glowMaterial.opacity = 0.16 * value;
     if (this.shadow) (this.shadow.material as THREE.MeshBasicMaterial).opacity = 0.55 * value;
@@ -1019,6 +1105,10 @@ export class PieceView {
       // Nothing of the sculpt is on screen: skip the skeleton entirely and just
       // let the figure stand back up under its counter.
       this.runtime.position.y += (0 - this.runtime.position.y) * Math.min(1, delta * 9);
+    } else if (this.classic && this.formBlend === 0) {
+      // A resting chess piece: no skeleton to run, it only lifts when picked.
+      this.runtime.position.y += (lift - this.runtime.position.y) * Math.min(1, delta * 9);
+      this.runtime.rotation.set(0, 0, 0);
     } else if (this.mixer) {
       this.mixer.update(delta);
       if (this.rootBone && this.lockRootMotion) {
@@ -1026,10 +1116,14 @@ export class PieceView {
         this.rootBone.position.x = this.rootRest.x;
         this.rootBone.position.z = this.rootRest.z;
       }
-      this.runtime.position.y += (lift - this.runtime.position.y) * Math.min(1, delta * 9);
+      const stance = this.stance;
+      const poise = stance
+        ? stance.hover + Math.abs(Math.sin(elapsed * stance.tempo * Math.PI + this.phase)) * stance.bob
+        : 0;
+      this.runtime.position.y += (lift + poise - this.runtime.position.y) * Math.min(1, delta * 9);
       this.runtime.rotation.z = 0;
       // Re-applied after the mixer, which owns the pose for the rest of the frame.
-      this.runtime.rotation.x = this.strikeTilt;
+      this.runtime.rotation.x = this.strikeTilt + (stance ? stance.lean : 0);
     } else {
       // Fallback figures keep the procedural breath and weight shift.
       const amplitude = this.majestic ? 0.45 : 1;
@@ -1048,6 +1142,12 @@ export class PieceView {
       if (this.hit > 0.02) material.emissive.setHex(0xff3418);
       else if (this.alarm > 0) material.emissive.setHex(0xff2a1a);
       else material.emissive.setHex(this.color === "w" ? 0x2a4d94 : 0x711a12);
+    }
+    if (this.classic) {
+      const body = this.classic.materials[0];
+      const value = target * 0.55 + alarmPulse * 1.6;
+      body.emissiveIntensity += (value - body.emissiveIntensity) * Math.min(1, delta * 8);
+      body.emissive.setHex(this.alarm > 0 ? 0xff2a1a : this.classic.glow);
     }
     if (this.arms) {
       // Steel and gems answer the same highlight, but keep their own hues.
@@ -1099,6 +1199,7 @@ export class PieceView {
       this.mixer = null;
     }
     this.actions.clear();
+    this.classic?.dispose();
     // Every skinned piece owns its own Skeleton (SkeletonUtils.clone gives
     // each instance a private one, which is required - sharing would make
     // all pieces animate identically). A Skeleton allocates a bone DataTexture
@@ -1642,6 +1743,7 @@ export class PieceFactory {
       template.ownLivery,
     );
     view.setFacing(new THREE.Vector3(0, 0, color === "w" ? -1 : 1));
+    if (options.classic !== false) view.attachClassic(buildClassicPiece(kind, color));
     return view;
   }
 

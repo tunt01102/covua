@@ -7,7 +7,16 @@
 
 import type { Faction, PieceKind } from "../core/types";
 
-const MODEL_BASE = "https://r2-pub.rork.com/generated-3d-models/g9111r67kl6tq85g540sd";
+/**
+ * Every asset is bundled under `public/` (mirrored by tools/mirror-assets.mjs),
+ * so the game runs with no network at all. Honour Vite's base path.
+ */
+const LOCAL_BASE = ((): string => {
+  const base = import.meta.env?.BASE_URL ?? "/";
+  return base.endsWith("/") ? base : base + "/";
+})();
+
+const MODEL_BASE = `${LOCAL_BASE}models/classic`;
 
 /**
  * One army's sculpts. The two factions are different civilisations — the ivory
@@ -182,7 +191,7 @@ export const PIECE_MODEL_ORIENTATION = {
   localUpAxis: "positiveY",
 } as const;
 
-const CRY_BASE = "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd";
+const CRY_BASE = `${LOCAL_BASE}audio/cries`;
 
 /**
  * One death cry per figure per army. They are voiced in character — the ivory
@@ -215,11 +224,11 @@ export const DEATH_CRY_URLS: Record<Faction, Record<PieceKind, string>> = {
 };
 
 export const AUDIO_URLS = {
-  ambience: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/e62d5bb9-8c84-4464-8696-dbcf975f938b.mp3",
-  score: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/3fbe58de-9d38-4d91-a002-794d0e979eb0.mp3",
-  tension: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/00baae5a-fde3-478a-8190-b1ad14d2e96d.mp3",
-  place: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/73f19d09-0275-4c4b-87cd-eeeed26a616b.mp3",
-  capture: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/64ee8170-b796-413f-8249-f1deb7803393.mp3",
-  check: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/20ebb41c-0b20-4b4b-8c75-5f78541722d3.mp3",
-  fanfare: "https://r2-pub.rork.com/generated-audio/g9111r67kl6tq85g540sd/c89fa5ef-7904-4a5f-899e-e1973b13b30f.mp3",
+  ambience: `${LOCAL_BASE}audio/e62d5bb9-8c84-4464-8696-dbcf975f938b.mp3`,
+  score: `${LOCAL_BASE}audio/3fbe58de-9d38-4d91-a002-794d0e979eb0.mp3`,
+  tension: `${LOCAL_BASE}audio/00baae5a-fde3-478a-8190-b1ad14d2e96d.mp3`,
+  place: `${LOCAL_BASE}audio/73f19d09-0275-4c4b-87cd-eeeed26a616b.mp3`,
+  capture: `${LOCAL_BASE}audio/64ee8170-b796-413f-8249-f1deb7803393.mp3`,
+  check: `${LOCAL_BASE}audio/20ebb41c-0b20-4b4b-8c75-5f78541722d3.mp3`,
+  fanfare: `${LOCAL_BASE}audio/c89fa5ef-7904-4a5f-899e-e1973b13b30f.mp3`,
 } as const;

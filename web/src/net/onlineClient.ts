@@ -126,6 +126,7 @@ export class OnlineClient extends Emitter<OnlineEvents> {
   private lastPingAt = 0;
   /** True once any socket reached OPEN - separates outages from no-relay. */
   private everConnected = false;
+  private disposers: (() => void)[] = [];
 
   constructor(url: string = resolveRelayUrl()) {
     super();
@@ -135,6 +136,45 @@ export class OnlineClient extends Emitter<OnlineEvents> {
 
   getStatus(): ConnectionStatus {
     return this.status;
+  }
+
+  getUrl(): string {
+    return this.url;
+  }
+
+  /**
+   * Points the client at a different relay before the next host()/join().
+   *
+   * LAN play only learns its relay late: after the desktop shell has started
+   * one, or after a host on the Wi-Fi has been picked. Listeners stay bound to
+   * this instance, so the lobby retargets it instead of building a new client.
+   * A seat stored for another relay means nothing here, so it is dropped -
+   * otherwise a failed connection would retry "resume" forever instead of
+   * reporting that the host is unreachable.
+   */
+  setUrl(url: string): void {
+    if (url === this.url) return;
+    this.close();
+    this.url = url;
+    this.attempt = 0;
+    this.everConnected = false;
+    this.pendingIntent = null;
+    this.forgetSeat();
+    this.setStatus("idle", null);
+  }
+
+  /**
+   * Registers work to run exactly once when this client is disposed. The
+   * desktop lobby uses it to stop the in-process LAN relay when the host
+   * leaves the match - which happens in the game shell, long after the lobby
+   * that started the relay has unmounted.
+   */
+  onDispose(task: () => void): void {
+    if (this.disposed) {
+      task();
+      return;
+    }
+    this.disposers.push(task);
   }
 
   getSeat(): StoredSeat | null {
@@ -422,9 +462,18 @@ export class OnlineClient extends Emitter<OnlineEvents> {
 
   /** Full teardown. Safe to call twice. */
   dispose(): void {
+    const first = !this.disposed;
     this.disposed = true;
     this.close();
     this.clear();
+    if (!first) return;
+    for (const task of this.disposers.splice(0)) {
+      try {
+        task();
+      } catch (error) {
+        console.warn("[net] dispose task failed", error);
+      }
+    }
   }
 
   /** Drops the stored seat without touching the socket (used after game over). */

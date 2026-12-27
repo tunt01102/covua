@@ -63,7 +63,7 @@ const CLOCK_TICK_MS = 100;
  * condemned) runs well under three seconds, so this is generous headroom rather
  * than a tight budget - it only ever fires on a genuine stall.
  */
-const ANIMATION_WATCHDOG_MS = 12_000;
+const ANIMATION_WATCHDOG_MS = 30_000;
 
 /**
  * Owns all chess state. Rendering, audio and UI subscribe to it; it knows

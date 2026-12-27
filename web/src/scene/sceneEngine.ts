@@ -28,6 +28,7 @@ import {
   type CombatPhase,
 } from "../core/combatMachine";
 import { rng } from "../core/rng";
+import { buildDuel, seedOf, type DuelPlan, type Guard, type StrikeForm } from "../core/duel";
 import { Ease, type Easing, TweenManager, wait } from "./tween";
 
 export type CameraPreset = "white" | "black" | "top" | "cinematic";
@@ -41,6 +42,14 @@ export interface SceneCallbacks {
   onContextLost: () => void;
   onCameraFlipped?: (flipped: boolean) => void;
   onTacticalView?: (active: boolean) => void;
+  /** A capture duel has started (who is fighting whom) or ended (null). */
+  onDuel?: (duel: DuelBanner | null) => void;
+}
+
+/** The two figures of a capture duel, for the on-screen versus banner. */
+export interface DuelBanner {
+  attacker: { kind: PieceKind; color: Faction };
+  defender: { kind: PieceKind; color: Faction };
 }
 
 interface CameraShot {
@@ -453,6 +462,14 @@ export class SceneEngine {
   private rotateBoard = true;
   private rankBadges = true;
   private interactive = true;
+  /** What to put back when the duel close-up ends (null: no duel on stage). */
+  private duelStage: {
+    position: THREE.Vector3;
+    target: THREE.Vector3;
+    minDistance: number;
+    interactive: boolean;
+    ghosts: PieceView[];
+  } | null = null;
   private attract = false;
   /** Computer-vs-computer showcase: slow auto orbit + cinematic grade. */
   private showcase = false;
@@ -1473,6 +1490,15 @@ export class SceneEngine {
         // performance of those same windows. The machine is fed the RESOLVED
         // chess move, never the animation state.
         const spec = specForCapture(event, this.ply - 1);
+        // Chess pieces fight it out as a scripted duel; the script is seeded by
+        // the move so both seats of a LAN game watch the same fight.
+        const plan = piece.hasClassicForm
+          ? buildDuel(
+              { kind: piece.kind, color: piece.color },
+              { kind: victim.kind, color: victim.color },
+              seedOf(moveId),
+            )
+          : null;
         this.beat?.abort();
         const beat = spec
           ? new CaptureMachine(spec, this.beatLedger, {
@@ -1495,13 +1521,15 @@ export class SceneEngine {
           // tween that never completes costs a cut-short flourish measured in
           // the beat's own budget, and the turn loop keeps its own ceiling as a
           // second line of defence.
-          const budget = spec ? spec.budget * 1000 : 6000;
+          const budget = plan ? (plan.seconds + 8) * 1500 : spec ? spec.budget * 1000 : 6000;
           this.lastBeatBudgetMs = budget;
           const beatStartedAt = performance.now();
-          const performance$ = RANGED_KINDS.includes(piece.kind)
-            ? // The casters kill at range; everyone else walks into the blow.
-              this.playSpellCinematic(piece, victim, from, to, strikeSquare)
-            : this.playCaptureCinematic(piece, victim, from, to, strikeSquare);
+          const performance$ = plan
+            ? this.playDuel(piece, victim, from, to, strikeSquare, plan)
+            : RANGED_KINDS.includes(piece.kind)
+              ? // The casters kill at range; everyone else walks into the blow.
+                this.playSpellCinematic(piece, victim, from, to, strikeSquare)
+              : this.playCaptureCinematic(piece, victim, from, to, strikeSquare);
           // Measured regardless of the watchdog: the work continues after a
           // timeout, so this is the only honest figure for how long the beat
           // actually needs.
@@ -1523,7 +1551,7 @@ export class SceneEngine {
             this.camera.fov = this.effectiveFov(DEFAULT_FOV);
             this.camera.updateProjectionMatrix();
             piece.setStrikeTilt(0);
-            if (!victim.isSlain) await this.crumble(victim, from);
+            await this.finishKill(victim, from);
           }
         } catch (error) {
           // A broken effect must never strand a figure in the middle of a fight:
@@ -1532,8 +1560,15 @@ export class SceneEngine {
           this.camera.fov = this.effectiveFov(DEFAULT_FOV);
           this.camera.updateProjectionMatrix();
           piece.setStrikeTilt(0);
-          if (!victim.isSlain) await this.crumble(victim, from);
+          await this.finishKill(victim, from);
         } finally {
+          // Whatever happened on stage, the board gets a chess piece back, the
+          // camera goes home and the controls are live again.
+          piece.setStance(null);
+          piece.runtime.position.set(0, 0, 0);
+          if (piece.hasClassicForm && !piece.isStatue) piece.setForm("statue");
+          await this.leaveDuelStage(0);
+          this.callbacks.onDuel?.(null);
           beat?.abort();
           if (this.beat === beat) this.beat = null;
           this.phase = "done";
@@ -1542,7 +1577,8 @@ export class SceneEngine {
         const approach = squareToWorld(event.from);
         await this.glide(piece, from, to, event.kind === "n");
         this.strikeImpact(strikeSquare, 0.8);
-        await this.crumble(victim, approach);
+        if (victim.isStatue) await this.shatterStatue(victim);
+        else await this.crumble(victim, approach);
       }
       void this.sendToTray(victim);
     } else {
@@ -1626,11 +1662,17 @@ export class SceneEngine {
    * network from stopping the game.
    */
   private async armCombat(attacker: PieceView, victim: PieceView): Promise<void> {
-    const ready = attacker.hasClip("attack") && (victim.hasClip("death") || !victim.hasAnimations);
+    const ready =
+      attacker.hasClip("attack") &&
+      attacker.hasClip("walk") &&
+      ((victim.hasClip("death") && victim.hasClip("attack")) || !victim.hasAnimations);
     if (ready) return;
     await Promise.race([
       Promise.all([
         this.factory.ensureClip(attacker.color, attacker.kind, "attack"),
+        this.factory.ensureClip(attacker.color, attacker.kind, "walk"),
+        // The defender hits back before it falls, so it needs its strike too.
+        this.factory.ensureClip(victim.color, victim.kind, "attack"),
         this.factory.ensureClip(victim.color, victim.kind, "death"),
       ]),
       wait(2.4),
@@ -1652,6 +1694,8 @@ export class SceneEngine {
    *   is what a charge into a standoff needs.
    */
   private async glide(piece: PieceView, from: THREE.Vector3, to: THREE.Vector3, arc: boolean, hurry = 1) {
+    // A chess piece is carried, not marched.
+    if (piece.isStatue) return this.slideStatue(piece, from, to, arc);
     const settings = QUALITY_SETTINGS[this.preset];
     const distance = from.distanceTo(to);
     const gait = GAITS[piece.kind];
@@ -2844,6 +2888,664 @@ export class SceneEngine {
       },
     });
     piece.runtime.position.x = 0;
+  }
+
+  // --------------------------------------------------------------------- duel
+
+  /**
+   * A chess piece moving between squares: lifted, carried and set down, the way
+   * a hand moves it. The knight is carried over whatever stands in its way.
+   */
+  private async slideStatue(piece: PieceView, from: THREE.Vector3, to: THREE.Vector3, arc: boolean): Promise<void> {
+    const distance = from.distanceTo(to);
+    const time = arc ? 0.5 + distance * 0.05 : Math.min(0.85, 0.3 + distance * 0.075);
+    const height = arc ? 0.8 + distance * 0.08 : 0.11;
+    await this.tweens.to({
+      duration: time,
+      easing: Ease.inOutCubic,
+      onUpdate: (t) => {
+        piece.container.position.lerpVectors(from, to, t);
+        piece.container.position.y = from.y + Math.sin(Math.PI * t) * height;
+      },
+    });
+    piece.container.position.copy(to);
+    if (arc) this.shake.add(0.04);
+  }
+
+  /**
+   * The transformation: the chess piece sinks into a ring of its army's light
+   * and the soldier it stands for rises out of it - or the reverse, when the
+   * fight is over. A figure with no chess-piece body is left as it is.
+   */
+  private async transform(piece: PieceView, toSoldier: boolean): Promise<void> {
+    if (!piece.hasClassicForm || piece.isStatue !== toSoldier) return;
+    const settings = QUALITY_SETTINGS[this.preset];
+    const at = piece.container.position.clone();
+    const accent = FACTION_ACCENT[piece.color];
+    audio.spellCharge({ pan: this.stereoPan(at), duration: 0.42, volume: 0.55 });
+    piece.flareAura(1.3);
+    void spawnGroundWave(this.scene, this.tweens, at, {
+      color: accent,
+      radius: 0.95,
+      height: BOARD_TOP + 0.03,
+      echo: false,
+    });
+    this.effects.spawnBurst(at.clone().setY(0.25), accent, Math.max(8, Math.round(settings.captureParticles * 0.5)), {
+      speed: 1.6,
+      life: 0.7,
+      gravity: -1.4,
+      radius: 0.3,
+      rise: 0.6,
+    });
+    if (toSoldier) piece.playIdle(0);
+    await this.tweens.to({
+      duration: 0.42,
+      easing: Ease.inOutCubic,
+      onUpdate: (t) => piece.setFormBlend(toSoldier ? t : 1 - t),
+    });
+    this.effects.spawnFlash(at.clone().setY(0.55), 1.5, 0.22);
+    piece.setForm(toSoldier ? "soldier" : "statue");
+  }
+
+  /** A chess piece taken with no fight shown: it breaks up where it stands. */
+  private async shatterStatue(victim: PieceView): Promise<void> {
+    const settings = QUALITY_SETTINGS[this.preset];
+    const at = victim.container.position.clone();
+    audio.play("capture", 0.7);
+    this.effects.spawnFlash(at.clone().setY(0.45), 1.8, 0.25);
+    this.effects.spawnBurst(at.clone().setY(0.35), FACTION_ACCENT[victim.color], settings.captureParticles, {
+      speed: 3,
+      life: 0.6,
+    });
+    await this.tweens.to({
+      duration: 0.3,
+      easing: Ease.inCubic,
+      onUpdate: (t) => {
+        victim.container.scale.setScalar(1 - 0.7 * t);
+        victim.setOpacity(1 - t);
+      },
+    });
+  }
+
+  /** Clears a captured figure whatever state an interrupted beat left it in. */
+  private async finishKill(victim: PieceView, killer: THREE.Vector3): Promise<void> {
+    victim.setStance(null);
+    if (victim.isStatue) await this.shatterStatue(victim);
+    else if (!victim.isSlain) await this.crumble(victim, killer);
+  }
+
+  /**
+   * Brings the camera down to the two fighters: low, close and side-on, from
+   * whichever side of the fight the player is already looking from. Anything
+   * standing between the lens and the duel is ghosted so it cannot hide it.
+   */
+  private async enterDuelStage(a: THREE.Vector3, b: THREE.Vector3): Promise<void> {
+    const mid = a.clone().add(b).multiplyScalar(0.5).setY(BOARD_TOP);
+    const axis = b.clone().sub(a).setY(0);
+    const separation = axis.length();
+    if (separation < 1e-4) axis.set(0, 0, 1);
+    axis.normalize();
+    const side = new THREE.Vector3(-axis.z, 0, axis.x);
+    const toCamera = this.camera.position.clone().sub(mid).setY(0);
+    if (toCamera.lengthSq() < 1e-4) toCamera.copy(side);
+    toCamera.normalize();
+    if (side.dot(toCamera) < 0) side.negate();
+    const distance = (2.5 + separation * 0.8) * this.frameScale();
+    const direction = side.multiplyScalar(0.9).addScaledVector(toCamera, 0.35).normalize();
+    const position = mid.clone().addScaledVector(direction, distance).setY(1.15 + separation * 0.24);
+    const target = mid.clone().setY(0.55);
+
+    this.duelStage = {
+      position: this.camera.position.clone(),
+      target: this.controls.target.clone(),
+      minDistance: this.controls.minDistance,
+      interactive: this.interactive,
+      ghosts: [],
+    };
+    this.interactive = false;
+    this.controls.enabled = false;
+    this.controls.minDistance = 0.5;
+    this.postfx.setCinematic(true, Math.max(2, distance));
+
+    // Ghost whatever stands in the lens's way.
+    const lens = new THREE.Vector3(position.x, 0, position.z);
+    const span = new THREE.Vector3(mid.x, 0, mid.z).sub(lens);
+    const length = span.length();
+    span.normalize();
+    for (const other of this.pieces.values()) {
+      const offset = other.container.position.clone().setY(0).sub(lens);
+      const along = offset.dot(span);
+      if (along < 0.2 || along > length - 0.35) continue;
+      const lateral = offset.addScaledVector(span, -along).length();
+      if (lateral < 0.7) this.duelStage.ghosts.push(other);
+    }
+
+    const fromPosition = this.duelStage.position;
+    const fromTarget = this.duelStage.target;
+    const ghosts = this.duelStage.ghosts;
+    await this.tweens.to({
+      duration: 0.62,
+      easing: Ease.inOutCubic,
+      onUpdate: (t) => {
+        this.camera.position.lerpVectors(fromPosition, position, t);
+        this.controls.target.lerpVectors(fromTarget, target, t);
+        for (const ghost of ghosts) ghost.setOpacity(1 - 0.88 * t);
+      },
+    });
+  }
+
+  /** Hands the board back: camera home, ghosts solid, controls live. */
+  private async leaveDuelStage(duration = 0.75): Promise<void> {
+    const stage = this.duelStage;
+    if (!stage) return;
+    this.duelStage = null;
+    const fromPosition = this.camera.position.clone();
+    const fromTarget = this.controls.target.clone();
+    try {
+      if (duration > 0) {
+        await this.tweens.to({
+          duration,
+          easing: Ease.inOutCubic,
+          onUpdate: (t) => {
+            this.camera.position.lerpVectors(fromPosition, stage.position, t);
+            this.controls.target.lerpVectors(fromTarget, stage.target, t);
+            for (const ghost of stage.ghosts) ghost.setOpacity(0.12 + 0.88 * t);
+          },
+        });
+      }
+    } finally {
+      this.camera.position.copy(stage.position);
+      this.controls.target.copy(stage.target);
+      for (const ghost of stage.ghosts) ghost.setOpacity(1);
+      this.controls.minDistance = stage.minDistance;
+      this.postfx.setCinematic(false);
+      this.interactive = stage.interactive;
+      this.controls.enabled = stage.interactive;
+    }
+  }
+
+  /**
+   * The capture, staged as a duel. The script comes from core/duel.ts - who
+   * swings, how the other answers, in what order - and this performs it: the
+   * two chess pieces close, become the soldiers they stand for, trade blows in
+   * the manner of their rank and army, and the captured one falls.
+   */
+  private async playDuel(
+    attacker: PieceView,
+    victim: PieceView,
+    from: THREE.Vector3,
+    to: THREE.Vector3,
+    strikeSquare: SquareId,
+    plan: DuelPlan,
+  ): Promise<void> {
+    const victimSpot = victim.container.position.clone();
+    const axis = victimSpot.clone().sub(from).setY(0);
+    if (axis.lengthSq() < 1e-6) axis.copy(to).sub(from).setY(0);
+    if (axis.lengthSq() < 1e-6) axis.set(0, 0, 1);
+    axis.normalize();
+    // Casters stop well short; everyone else closes to arm's length.
+    const reach = TILE * (plan.attacker.style.ranged ? 1.6 : 0.68);
+    const gap = from.distanceTo(victimSpot);
+    const standoff = gap <= reach + 0.02 ? from.clone() : victimSpot.clone().addScaledVector(axis, -reach);
+
+    this.callbacks.onDuel?.({
+      attacker: { kind: attacker.kind, color: attacker.color },
+      defender: { kind: victim.kind, color: victim.color },
+    });
+
+    await Promise.all([
+      this.enterDuelStage(standoff, victimSpot),
+      standoff.distanceToSquared(from) > 1e-4
+        ? this.slideStatue(attacker, from, standoff, attacker.kind === "n")
+        : Promise.resolve(),
+    ]);
+
+    attacker.faceTowards(victimSpot);
+    victim.faceTowards(standoff);
+    await Promise.all([this.transform(attacker, true), this.transform(victim, true)]);
+    attacker.setStance(plan.attacker.style.stance);
+    victim.setStance(plan.defender.style.stance);
+
+    let blow = axis.clone();
+    for (const beat of plan.beats) {
+      if (beat.type === "faceoff") {
+        await this.duelFaceoff(plan, attacker, victim, beat.seconds, beat.cry);
+      } else if (beat.type === "strike") {
+        // Order answers straight off its guard; everyone else resets first.
+        if (!beat.riposte) await wait(0.14);
+        const striker = beat.by === "attacker" ? attacker : victim;
+        const guarder = beat.by === "attacker" ? victim : attacker;
+        await this.duelStrike(striker, guarder, beat.form, beat.guard, beat.hits);
+      } else {
+        await wait(0.12);
+        victim.setStance(null);
+        blow = await this.duelFinisher(attacker, victim, strikeSquare);
+      }
+    }
+
+    // The field is won: the body is cleared while the victor takes the square.
+    attacker.setStance(null);
+    attacker.playIdle(0.2);
+    await Promise.all([
+      this.banish(victim, blow),
+      this.leaveDuelStage(0.9),
+      (async () => {
+        // A brisk walk onto the square it has won, then stone again.
+        await this.glide(attacker, attacker.container.position.clone(), to, false, 2.4);
+        await this.transform(attacker, false);
+      })(),
+    ]);
+    audio.play("place", 0.5);
+  }
+
+  /** Stances taken, a look across the gap - and fury makes itself heard. */
+  private async duelFaceoff(
+    plan: DuelPlan,
+    attacker: PieceView,
+    victim: PieceView,
+    seconds: number,
+    cry: "attacker" | "defender" | null,
+  ): Promise<void> {
+    const settings = QUALITY_SETTINGS[this.preset];
+    if (cry) {
+      const who = cry === "attacker" ? attacker : victim;
+      const at = who.container.position.clone();
+      who.flareAura(1.4);
+      audio.groundSlam({ pan: this.stereoPan(at), volume: 0.3 });
+      this.shake.add(0.1);
+      this.effects.spawnBurst(at.clone().setY(0.2), SPELL_LOOK[who.color].ember, Math.max(6, Math.round(settings.captureParticles * 0.4)), {
+        speed: 2.2,
+        life: 0.6,
+        gravity: -0.8,
+        radius: 0.35,
+      });
+    }
+
+    const footwork = plan.attacker.style.footwork;
+    const start = attacker.container.position.clone();
+    const centre = victim.container.position.clone();
+    if (footwork === "circle") {
+      // The rider does not stand in front of anyone: it works round the flank.
+      const offset = start.clone().sub(centre);
+      const sweep = (this.strikeRng.next() < 0.5 ? -1 : 1) * 0.5;
+      const up = new THREE.Vector3(0, 1, 0);
+      await this.tweens.to({
+        duration: seconds + 0.25,
+        easing: Ease.inOutCubic,
+        onUpdate: (t) => {
+          const at = offset.clone().applyAxisAngle(up, sweep * t).add(centre);
+          at.y = start.y + Math.abs(Math.sin(t * Math.PI * 3)) * 0.09;
+          attacker.container.position.copy(at);
+          attacker.faceTowards(centre);
+          victim.faceTowards(at);
+        },
+      });
+      attacker.container.position.y = start.y;
+    } else if (footwork === "press") {
+      // The footsoldier never stops closing the distance.
+      const toward = centre.clone().sub(start).setY(0).normalize();
+      await this.tweens.to({
+        duration: seconds,
+        easing: Ease.linear,
+        onUpdate: (t) => {
+          attacker.container.position.copy(start).addScaledVector(toward, TILE * 0.1 * t);
+          attacker.container.position.y = start.y + Math.abs(Math.sin(t * Math.PI * 2)) * 0.03;
+        },
+      });
+      attacker.container.position.y = start.y;
+    } else {
+      await wait(seconds);
+    }
+  }
+
+  /**
+   * One blow that does not kill. The striker attacks in the form of its rank;
+   * the other answers with its guard, which starts a moment before the blow
+   * arrives so a dodge is a dodge and not a teleport.
+   */
+  private async duelStrike(
+    striker: PieceView,
+    guarder: PieceView,
+    form: StrikeForm,
+    guard: Guard,
+    hits: number,
+  ): Promise<void> {
+    const strikerSpot = striker.container.position.clone();
+    const guarderSpot = guarder.container.position.clone();
+    const direction = guarderSpot.clone().sub(strikerSpot).setY(0);
+    if (direction.lengthSq() < 1e-6) direction.set(0, 0, 1);
+    direction.normalize();
+    striker.faceTowards(guarderSpot);
+    guarder.faceTowards(strikerSpot);
+    const chest = guarderSpot.clone().setY(0.62);
+    const lead = 0.15;
+
+    if (form === "bolt" || form === "volley") {
+      const cast = striker.hasClip("attack") ? striker.playAttack() : null;
+      const byHand = !cast || cast.duration <= 0;
+      const gather = byHand ? 0.36 : THREE.MathUtils.clamp(cast.impact * 0.8, 0.3, 0.5);
+      if (byHand) void this.castWind(striker, gather);
+      await this.gatherSpell(striker, gather, form === "volley" ? 0.5 : 0.4);
+      if (byHand) this.castRelease(striker, direction);
+      const flight = THREE.MathUtils.clamp(striker.castOrigin().distanceTo(chest) * 0.1, 0.22, 0.62);
+      const reaction = (async () => {
+        await wait(Math.max(0, flight - lead));
+        await this.guardReaction(guarder, guard, direction);
+      })();
+      if (form === "volley") {
+        const second = this.throwFireball(striker, chest, { size: 0.3, delay: 0.12, leader: true });
+        await this.throwFireball(striker, chest, { size: 0.36 });
+        this.guardImpact(guarder, guard, chest, 0.5, true);
+        await second;
+      } else {
+        await this.throwFireball(striker, chest, { size: 0.42 });
+        this.guardImpact(guarder, guard, chest, 0.6, true);
+      }
+      await reaction;
+      striker.playIdle(0.2);
+      return;
+    }
+
+    const profile = STRIKES[striker.kind];
+    // Fury's extra blows: quick cuts off the front foot before the real one.
+    for (let i = 1; i < hits; i += 1) {
+      audio.bladeWhoosh({ pan: this.stereoPan(strikerSpot), volume: 0.6, weight: profile.heft * 0.5 });
+      const reaction = this.guardReaction(guarder, guard, direction);
+      await this.lunge(striker, direction, 0);
+      this.guardImpact(guarder, guard, chest, 0.4, false);
+      this.recover(striker, direction, 0);
+      await Promise.all([reaction, wait(0.2)]);
+    }
+
+    const strike = striker.hasClip("attack") ? striker.playAttack() : null;
+    const clip = strike !== null && strike.duration > 0;
+    if (profile.swing > 0) {
+      audio.bladeWhoosh({
+        pan: this.stereoPan(strikerSpot),
+        volume: profile.swing,
+        weight: profile.heft,
+        delay: clip ? Math.max(0, strike.impact - 0.18) : 0.05,
+      });
+    }
+    // The rider strikes out of the air and lands back where it took off.
+    const hop = form === "leap" ? this.duelHop(striker, strikerSpot, direction, clip ? strike.impact : 0.3) : null;
+
+    let reaction: Promise<void>;
+    if (clip) {
+      await wait(Math.max(0, strike.impact - lead));
+      reaction = this.guardReaction(guarder, guard, direction);
+      await wait(Math.min(lead, strike.impact));
+    } else {
+      reaction = this.guardReaction(guarder, guard, direction);
+      await this.lunge(striker, direction, profile.heft);
+    }
+    this.guardImpact(guarder, guard, chest, Math.min(1, 0.55 + profile.power * 0.25), false);
+    if (!clip) this.recover(striker, direction, profile.heft);
+    await Promise.all([reaction, hop ?? Promise.resolve(), wait(clip ? Math.min(0.3, strike.duration - strike.impact) : 0.2)]);
+    striker.container.position.copy(strikerSpot);
+    striker.playIdle(0.18);
+  }
+
+  /** The rider's leap: up and in for the cut, then back out to where it stood. */
+  private async duelHop(
+    striker: PieceView,
+    home: THREE.Vector3,
+    direction: THREE.Vector3,
+    rise: number,
+  ): Promise<void> {
+    const reach = TILE * 0.22;
+    await this.tweens.to({
+      duration: Math.max(0.16, rise),
+      easing: Ease.outCubic,
+      onUpdate: (t) => {
+        striker.container.position.copy(home).addScaledVector(direction, reach * t);
+        striker.container.position.y = home.y + Math.sin(Math.PI * t) * 0.42;
+      },
+    });
+    this.effects.spawnBurst(striker.container.position.clone().setY(BOARD_TOP + 0.06), 0xc7ac82, 6, {
+      speed: 1.2,
+      life: 0.4,
+    });
+    await this.tweens.to({
+      duration: 0.24,
+      easing: Ease.inOutCubic,
+      onUpdate: (t) => {
+        striker.container.position.copy(home).addScaledVector(direction, reach * (1 - t));
+        striker.container.position.y = home.y + Math.sin(Math.PI * t) * 0.16;
+      },
+    });
+    striker.container.position.copy(home);
+  }
+
+  /** How a fighter's body answers a blow it survives. */
+  private async guardReaction(guarder: PieceView, guard: Guard, direction: THREE.Vector3): Promise<void> {
+    const settings = QUALITY_SETTINGS[this.preset];
+    const home = guarder.container.position.clone();
+    const look = SPELL_LOOK[guarder.color];
+    const shove = (offset: number, tilt: number) => {
+      guarder.runtime.position.x = direction.x * offset;
+      guarder.runtime.position.z = direction.z * offset;
+      guarder.setStrikeTilt(tilt);
+    };
+
+    if (guard === "parry" || guard === "brace") {
+      // Parry gives half a step and comes back; a brace barely moves at all.
+      const give = guard === "parry" ? TILE * 0.13 : TILE * 0.045;
+      const rock = guard === "parry" ? -0.2 : -0.07;
+      await this.tweens.to({ duration: 0.1, easing: Ease.outCubic, onUpdate: (t) => shove(give * t, rock * t) });
+      await this.tweens.to({ duration: 0.26, easing: Ease.outCubic, onUpdate: (t) => shove(give * (1 - t), rock * (1 - t)) });
+      shove(0, 0);
+      return;
+    }
+
+    if (guard === "dodge") {
+      const sign = this.strikeRng.next() < 0.5 ? -1 : 1;
+      const aside = new THREE.Vector3(-direction.z, 0, direction.x).multiplyScalar(sign * TILE * 0.46);
+      this.effects.spawnBurst(home.clone().setY(BOARD_TOP + 0.06), 0xc7ac82, 5, { speed: 1.1, life: 0.35 });
+      await this.tweens.to({
+        duration: 0.17,
+        easing: Ease.outCubic,
+        onUpdate: (t) => {
+          guarder.container.position.copy(home).addScaledVector(aside, t);
+          guarder.container.position.y = home.y + Math.sin(Math.PI * t) * 0.16;
+        },
+      });
+      await wait(0.14);
+      await this.tweens.to({
+        duration: 0.22,
+        easing: Ease.inOutCubic,
+        onUpdate: (t) => {
+          guarder.container.position.copy(home).addScaledVector(aside, 1 - t);
+          guarder.container.position.y = home.y + Math.sin(Math.PI * t) * 0.07;
+        },
+      });
+      guarder.container.position.copy(home);
+      return;
+    }
+
+    if (guard === "ward") {
+      // The sigil: a ring of the army's light on the stone, the staff raised.
+      guarder.flareAura(1.5);
+      void spawnGroundWave(this.scene, this.tweens, home, {
+        color: look.light,
+        radius: 1.05,
+        height: BOARD_TOP + 0.03,
+        echo: false,
+      });
+      await this.tweens.to({ duration: 0.12, easing: Ease.outCubic, onUpdate: (t) => shove(0, -0.12 * t) });
+      await wait(0.16);
+      await this.tweens.to({ duration: 0.24, easing: Ease.outCubic, onUpdate: (t) => shove(0, -0.12 * (1 - t)) });
+      shove(0, 0);
+      return;
+    }
+
+    // Blink: gone for the instant the blow passes through where it stood.
+    const motes = Math.max(6, Math.round(settings.captureParticles * 0.4));
+    const body = home.clone().setY(0.55);
+    this.effects.spawnBurst(body, look.ember, motes, { speed: 1.8, life: 0.5, gravity: -0.6, radius: 0.25 });
+    await this.tweens.to({ duration: 0.12, easing: Ease.inCubic, onUpdate: (t) => guarder.setDissolve(t) });
+    await wait(0.2);
+    this.effects.spawnBurst(body, look.core, motes, { speed: 1.2, life: 0.45, gravity: -0.6, radius: 0.3 });
+    await this.tweens.to({ duration: 0.22, easing: Ease.outCubic, onUpdate: (t) => guarder.setDissolve(1 - t) });
+    guarder.setDissolve(0);
+  }
+
+  /** What the blow does when it meets the guard: sparks, a ring, or thin air. */
+  private guardImpact(guarder: PieceView, guard: Guard, at: THREE.Vector3, force: number, spell: boolean): void {
+    const settings = QUALITY_SETTINGS[this.preset];
+    const pan = this.stereoPan(at);
+    const look = SPELL_LOOK[guarder.color];
+    const sparks = Math.max(6, Math.round(settings.captureParticles * 0.5 * force));
+
+    if (guard === "dodge" || guard === "blink") {
+      // It hit nothing. A bolt carries on and bursts behind where they stood.
+      if (spell) {
+        audio.spellImpact({ pan, volume: 0.3 });
+        this.effects.spawnFlash(at, 1.1, 0.18);
+      }
+      return;
+    }
+
+    if (guard === "ward") {
+      audio.spellImpact({ pan, volume: 0.5 * force + 0.2 });
+      this.effects.spawnFlash(at, 2.1, 0.22);
+      this.effects.spawnBurst(at, look.core, sparks, { speed: 3, life: 0.45, gravity: 0.6, radius: 0.18 });
+      this.shake.add(0.1 * force);
+      return;
+    }
+
+    const heavy = guard === "brace";
+    if (spell) audio.spellImpact({ pan, volume: 0.45 });
+    audio.steelClash({ pan, volume: 0.7 + force * 0.5, weight: heavy ? 0.85 : 0.25 });
+    this.effects.spawnFlash(at, heavy ? 1.7 : 1.3, 0.16);
+    this.effects.spawnBurst(at, 0xffe6ad, sparks, { speed: 4.2, life: 0.32, gravity: 3.2, radius: 0.06 });
+    this.shake.add((heavy ? 0.24 : 0.13) * force);
+    if (heavy) {
+      audio.groundSlam({ pan, volume: 0.22 * force });
+      this.effects.spawnSmoke(guarder.container.position.clone().setY(BOARD_TOP + 0.1), {
+        count: 3,
+        radius: 0.4,
+        scale: 0.5,
+        growth: 2.4,
+        life: 0.7,
+        speed: 0.9,
+        rise: 0.1,
+        color: 0x9c8f7d,
+        opacity: 0.35,
+      });
+    } else {
+      void spawnSlash(this.scene, this.tweens, at, {
+        color: 0xfff6dc,
+        size: 0.8,
+        tilt: -0.4 - this.strikeRng.next() * 0.5,
+      });
+    }
+  }
+
+  /**
+   * The killing blow, in the manner of the attacker's rank: the footsoldier's
+   * thrust, the rider's leaping cut, the tower's hammer through the floor, the
+   * crown's sentence, the casters' fire. Returns the direction the body is
+   * thrown, for the exit that follows.
+   */
+  private async duelFinisher(attacker: PieceView, victim: PieceView, strikeSquare: SquareId): Promise<THREE.Vector3> {
+    const settings = QUALITY_SETTINGS[this.preset];
+    const attackerSpot = attacker.container.position.clone();
+    const victimSpot = victim.container.position.clone();
+    const direction = victimSpot.clone().sub(attackerSpot).setY(0);
+    if (direction.lengthSq() < 1e-6) direction.set(0, 0, 1);
+    direction.normalize();
+    attacker.faceTowards(victimSpot);
+    victim.faceTowards(attackerSpot);
+
+    if (RANGED_KINDS.includes(attacker.kind)) {
+      const spell = spellProfile(attacker.kind);
+      const cast = attacker.hasClip("attack") ? attacker.playAttack() : null;
+      const byHand = !cast || cast.duration <= 0;
+      const gather = (byHand ? 0.55 : Math.max(0.34, cast.impact)) + spell.gather;
+      if (byHand) void this.castWind(attacker, gather);
+      await this.gatherSpell(attacker, gather, spell.orb);
+      if (byHand) this.castRelease(attacker, direction);
+      const impact = victimSpot.clone().setY(0.62);
+      if (spell.bolts > 1) {
+        const leaders: Promise<void>[] = [];
+        for (let i = 0; i < spell.bolts - 1; i += 1) {
+          leaders.push(this.throwFireball(attacker, impact, { size: 0.34, delay: i * 0.11, leader: true }));
+        }
+        await wait(0.18);
+        await this.throwFireball(attacker, impact, { size: 0.64 });
+        await Promise.all(leaders);
+      } else {
+        await this.throwFireball(attacker, impact);
+      }
+      this.spellBurst(attacker.color, impact, strikeSquare, spell.blast, spell.ring);
+      await this.slay(victim, direction);
+      attacker.playIdle(0.2);
+      return direction;
+    }
+
+    const profile = STRIKES[attacker.kind];
+    await wait(profile.wind);
+    if (profile.pillar) await this.passSentence(victim, victimSpot, profile.pillar, settings.postFx);
+
+    const strike = attacker.hasClip("attack") ? attacker.playAttack() : null;
+    const clip = strike !== null && strike.duration > 0;
+    if (profile.swing > 0) {
+      audio.bladeWhoosh({
+        pan: this.stereoPan(attackerSpot),
+        volume: profile.swing,
+        weight: profile.heft,
+        delay: clip ? Math.max(0, strike.impact - 0.18) : 0.05,
+      });
+    }
+    if (attacker.kind === "n") void this.duelHop(attacker, attackerSpot, direction, clip ? strike.impact : 0.3);
+    if (clip) await wait(strike.impact);
+    else await this.lunge(attacker, direction, profile.heft);
+
+    const impact = victimSpot.clone().setY(0.55);
+    const power = profile.power;
+    audio.play("capture", Math.min(1, 0.85 * power));
+    this.strikeImpact(strikeSquare, Math.min(1.5, power));
+    this.effects.spawnFlash(impact, Math.min(4.4, 2.2 * power), 0.24);
+    this.effects.spawnBurst(impact, 0xffc978, Math.round(settings.captureParticles * power), {
+      speed: 3.4 * (0.9 + power * 0.1),
+      life: 0.75,
+    });
+    this.shake.add(Math.min(1, 0.55 * power));
+    if (profile.slash) {
+      void spawnSlash(this.scene, this.tweens, impact, {
+        color: profile.slash.color,
+        size: profile.slash.size,
+        tilt: -0.55 - this.strikeRng.next() * 0.35,
+      });
+    }
+    if (profile.wave) {
+      audio.groundSlam({ pan: this.stereoPan(victimSpot), volume: Math.min(1, power * 0.6) });
+      void spawnGroundWave(this.scene, this.tweens, victimSpot, {
+        color: profile.wave.color,
+        radius: profile.wave.radius,
+        height: BOARD_TOP + 0.03,
+        echo: profile.aftershock > 0.2,
+      });
+      this.effects.spawnSmoke(victimSpot.clone().setY(BOARD_TOP + 0.14), {
+        count: Math.max(4, Math.round(settings.captureParticles * 0.3)),
+        radius: 0.5,
+        scale: 0.8,
+        growth: 3.2,
+        life: 1.2,
+        speed: 2.4,
+        rise: 0.1,
+        color: 0x9c8f7d,
+        opacity: 0.5,
+      });
+    }
+    if (profile.hold > 0) await wait(profile.hold);
+    if (!clip) this.recover(attacker, direction, profile.heft);
+    if (profile.aftershock > 0) void this.aftershock(strikeSquare, profile.aftershock);
+
+    const recovery = clip ? Math.min(0.45, Math.max(0, strike.duration - strike.impact)) : 0.18;
+    await Promise.all([this.slay(victim, direction), wait(recovery)]);
+    return direction;
   }
 
   // ------------------------------------------------------------------- camera

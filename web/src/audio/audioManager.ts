@@ -818,6 +818,55 @@ export class AudioManager {
   }
 
   /**
+   * Steel stopped by steel: a bright inharmonic ring with a short burst of
+   * grit on the front of it. `weight` runs from two light blades meeting to a
+   * hammer landing on a tower shield, which rings lower and longer.
+   */
+  steelClash(options: StrikeSoundOptions = {}): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const ctx = this.ctx;
+    const when = ctx.currentTime + Math.max(0, options.delay ?? 0);
+    const weight = Math.max(0, Math.min(1, options.weight ?? 0.3));
+    const level = 0.2 * (options.volume ?? 1);
+    const bus = this.spellBus(options.pan ?? 0, 0.5);
+    const pitch = (1 - weight * 0.5) * (0.94 + Math.random() * 0.12);
+    const ring = 0.22 + weight * 0.34;
+
+    for (const [frequency, gain] of [
+      [1730, 1],
+      [2590, 0.7],
+      [3870, 0.5],
+      [5120, 0.32],
+      [6940, 0.2],
+    ] as const) {
+      const partial = ctx.createOscillator();
+      const partialGain = ctx.createGain();
+      partial.type = "sine";
+      partial.frequency.setValueAtTime(frequency * pitch, when);
+      partialGain.gain.setValueAtTime(0.0001, when);
+      partialGain.gain.exponentialRampToValueAtTime(level * gain, when + 0.004);
+      partialGain.gain.exponentialRampToValueAtTime(0.0001, when + ring * (0.6 + gain * 0.5));
+      partial.connect(partialGain);
+      partialGain.connect(bus);
+      partial.start(when);
+      partial.stop(when + ring + 0.1);
+    }
+
+    // The bite of the edges meeting.
+    const bite = ctx.createBufferSource();
+    bite.buffer = this.noiseBuffer(0.06, 6);
+    const edge = ctx.createBiquadFilter();
+    edge.type = "highpass";
+    edge.frequency.value = 2600 - weight * 1400;
+    const biteGain = ctx.createGain();
+    biteGain.gain.value = level * (1.1 + weight);
+    bite.connect(edge);
+    edge.connect(biteGain);
+    biteGain.connect(bus);
+    bite.start(when);
+  }
+
+  /**
    * A blow that goes through the body and into the floor: a sub-bass drop, the
    * crack of stone giving, and a tail of rubble settling. What the tower
    * guardians and the crown leave behind — never a footsoldier.
