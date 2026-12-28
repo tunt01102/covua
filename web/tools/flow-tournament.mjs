@@ -160,8 +160,26 @@ check("there is no take-back", s.canUndo === false && (await page.locator('butto
 const white = s.me === "w";
 const [pawn, other, bad, good] = white ? ["e2", "d2", "e6", "e4"] : ["e7", "d7", "e3", "e5"];
 const rivalClock = () => snap().then((x) => (white ? x.clock.blackMs : x.clock.whiteMs));
+const held = () => page.evaluate(() => window.__kg.selection().selected);
+// Touch-move is a switch and it starts off: a piece in hand may be swapped or put down.
+check("the touch-move rule starts switched off", (await page.evaluate(() => localStorage.getItem("kg.rules.touchMove"))) !== "on");
 await clickSquare(pawn);
-check("a piece is picked up", (await page.evaluate(() => window.__kg.selection().selected)) === pawn);
+check("a piece is picked up", (await held()) === pawn);
+await clickSquare(other);
+check("with touch-move off, another piece can be picked up instead", (await held()) === other, String(await held()));
+await clickSquare(other);
+s = await snap();
+check("and it can be put back down, with no breach written", (await held()) === null && s.v.touch === 0 && s.v.illegal === 0, JSON.stringify(s.v));
+check("no move was played by all that", s.sans.length === (white ? 0 : 1));
+// Switched on in the settings, during the game: from here the strict rule applies.
+await page.locator('button[title="Cài đặt"]').first().click();
+await T("setting-touch-move").click();
+check("the switch shows touch-move on", (await T("setting-touch-move").getAttribute("aria-checked")) === "true");
+await page.screenshot({ path: join(shots, "03a-touch-move-switch.png") });
+await page.locator('[data-testid="settings-panel"] button[title="Đóng cài đặt"]').click();
+await T("settings-panel").waitFor({ state: "detached" });
+await clickSquare(pawn);
+check("a piece is picked up under touch-move", (await held()) === pawn);
 await clickSquare(other);
 s = await snap();
 check("reaching for another piece is a touch-move breach and the piece stays in hand", s.v.touch === 1 && (await page.evaluate(() => window.__kg.selection().selected)) === pawn, JSON.stringify(s.v));
@@ -193,6 +211,8 @@ await myTurn();
 s = await snap();
 check("the reloaded game has the same moves", s.sans.join(" ") === mid.sans.join(" "), `${s.sans.join(" ")} vs ${mid.sans.join(" ")}`);
 check("and the same breaches", s.v.illegal === 1 && s.v.touch === 2, JSON.stringify(s.v));
+check("the touch-move choice survives the reload", (await page.evaluate(() => localStorage.getItem("kg.rules.touchMove"))) === "on");
+check("and is in force on the reloaded board", (await page.evaluate(() => window.__kg.__engine.touchMove)) === true);
 check("and clocks that did not reset", s.clock.whiteMs !== 900000 && s.clock.blackMs !== 900000 && Math.abs((white ? s.clock.blackMs : s.clock.whiteMs) - (white ? mid.clock.blackMs : mid.clock.whiteMs)) < 30000, JSON.stringify(s.clock));
 
 // --------------------------------------------------------------- adjourning

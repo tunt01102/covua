@@ -475,6 +475,8 @@ export class SceneEngine {
   private cannonball: THREE.Mesh | null = null;
   private rotateBoard = true;
   private rankBadges = true;
+  /** Tournament games: a touched piece must be moved. Off unless the player asks for it. */
+  private touchMove = false;
   private interactive = true;
   /** What to put back when the duel close-up ends (null: no duel on stage). */
   private lastDuelMarks: [string, number][] = [];
@@ -4359,13 +4361,14 @@ export class SceneEngine {
     this.updatePointer(event);
     const { square, piece } = this.pickTarget();
 
-    // Competition rules: a touched piece must be moved, and a move the piece
-    // cannot make is an illegal move. core/fairPlay.ts decides; the controller
-    // keeps the count and applies the penalty.
+    // Competition rules: a move the piece cannot make is an illegal move, and
+    // with the touch-move switch on a touched piece must be moved.
+    // core/fairPlay.ts decides; the controller keeps the count and the penalty.
     if (this.controller.isTournament()) {
       const state = this.controller.getSnapshot();
       if (state.status !== "playing" || !this.controller.isHumanTurn()) return;
       const verdict = judgeTap({
+        touchMove: this.touchMove,
         holding: this.selected !== null,
         canMove: this.legalTargets.size > 0,
         offBoard: !square,
@@ -4415,9 +4418,14 @@ export class SceneEngine {
     if (piece && piece.color === snapshot.turn) this.selectWithTap(square, piece);
   };
 
-  /** A piece is in hand. Under touch-move it must be played before the game can be adjourned. */
+  /** Under touch-move a piece in hand must be played before the game can be adjourned. */
   isHoldingPiece(): boolean {
-    return this.selected !== null && this.legalTargets.size > 0;
+    return this.touchMove && this.selected !== null && this.legalTargets.size > 0;
+  }
+
+  /** Tournament games: whether a piece that has been picked up must be moved. */
+  setTouchMove(enabled: boolean): void {
+    this.touchMove = enabled;
   }
 
   /** Selecting by tap: the figure stands to attention with a dry wooden tick. */

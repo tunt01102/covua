@@ -224,6 +224,8 @@ export const en: Record<MessageKey, string> = {
   "settings.rotate.note": "Only when two players share one screen",
   "settings.badges": "Badges above pieces",
   "settings.badges.note": "Floating crests that name every piece",
+  "settings.touchMove": "Touch-move",
+  "settings.touchMove.note": "Tournament rule: a piece you pick up must be moved. Off lets you put it down and choose another",
   "settings.sound": "Sound",
   "settings.sound.note": "Everything on or off: music, ambience and sound effects",
   "settings.music": "Background music",

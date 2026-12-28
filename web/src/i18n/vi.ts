@@ -227,6 +227,8 @@ export const vi = {
   "settings.rotate.note": "Chỉ dùng khi hai người chơi trên một máy",
   "settings.badges": "Huy hiệu trên đầu quân cờ",
   "settings.badges.note": "Biểu tượng nổi cho biết mỗi quân là quân gì",
+  "settings.touchMove": "Chạm quân phải đi",
+  "settings.touchMove.note": "Luật ván giải: đã cầm quân nào thì phải đi quân đó. Tắt thì được đặt quân xuống và chọn quân khác",
   "settings.sound": "Âm thanh",
   "settings.sound.note": "Bật hoặc tắt toàn bộ: nhạc nền, tiếng môi trường và hiệu ứng",
   "settings.music": "Nhạc nền",

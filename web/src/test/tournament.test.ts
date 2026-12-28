@@ -371,7 +371,7 @@ describe("tournament rewards", () => {
 });
 
 describe("conduct at the board", () => {
-  const tap = (over: Partial<Tap>): Tap => ({ holding: true, canMove: true, offBoard: false, sameSquare: false, legalTarget: false, ownPiece: false, ...over });
+  const tap = (over: Partial<Tap>): Tap => ({ touchMove: true, holding: true, canMove: true, offBoard: false, sameSquare: false, legalTarget: false, ownPiece: false, ...over });
 
   it("binds the player to a touched piece that can move", () => {
     expect(judgeTap(tap({ holding: false, ownPiece: true }))).toBe("select");
@@ -380,6 +380,17 @@ describe("conduct at the board", () => {
     expect(judgeTap(tap({ ownPiece: true }))).toBe("touch");
     expect(judgeTap(tap({ offBoard: true }))).toBe("ignore");
     expect(judgeTap(tap({}))).toBe("illegal");
+  });
+
+  it("with touch-move off, lets the player put a piece down or pick another", () => {
+    const free = (over: Partial<Tap>): Tap => tap({ touchMove: false, ...over });
+    expect(judgeTap(free({ holding: false, ownPiece: true }))).toBe("select");
+    expect(judgeTap(free({ legalTarget: true }))).toBe("move");
+    expect(judgeTap(free({ sameSquare: true, ownPiece: true }))).toBe("release");
+    expect(judgeTap(free({ ownPiece: true }))).toBe("select");
+    expect(judgeTap(free({ offBoard: true }))).toBe("release");
+    // The illegal-move rule is a separate one and still applies.
+    expect(judgeTap(free({}))).toBe("illegal");
   });
 
   it("lets go of a piece that has no legal move", () => {

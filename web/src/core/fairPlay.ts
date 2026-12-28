@@ -5,7 +5,9 @@
  *
  * Rules applied (FIDE Laws of Chess, simplified for a tap-to-move board):
  *  - Touch-move (4.3): a touched piece that can move must be moved. Letting go
- *    of it, or reaching for another piece, is refused and written down.
+ *    of it, or reaching for another piece, is refused and written down. This
+ *    rule is a switch, off unless the player turns it on: children like to pick
+ *    pieces up, and with it off a piece in hand may be put back or swapped.
  *  - Illegal move (7.5.5): trying to put the touched piece on a square it
  *    cannot go to. The first time, the opponent gets two extra minutes; the
  *    second time the game is lost.
@@ -16,6 +18,8 @@ export const ILLEGAL_MOVE_BONUS_MS = 120_000;
 export const ILLEGAL_MOVES_TO_LOSE = 2;
 
 export interface Tap {
+  /** The touch-move rule is in force. */
+  touchMove: boolean;
   /** A piece is in hand. */
   holding: boolean;
   /** The piece in hand has at least one legal move. */
@@ -35,7 +39,7 @@ export type TapVerdict =
   | "move"
   /** Pick up the tapped piece. */
   | "select"
-  /** Put the piece in hand back (only allowed when it cannot move). */
+  /** Put the piece in hand back (refused under touch-move if it can move). */
   | "release"
   /** Nothing happens. */
   | "ignore"
@@ -46,11 +50,13 @@ export type TapVerdict =
 
 export function judgeTap(tap: Tap): TapVerdict {
   if (!tap.holding) return tap.ownPiece && !tap.offBoard ? "select" : "ignore";
-  if (tap.offBoard) return tap.canMove ? "ignore" : "release";
+  /** Bound to the piece in hand: touch-move is on and the piece can move. */
+  const bound = tap.touchMove && tap.canMove;
+  if (tap.offBoard) return bound ? "ignore" : "release";
   if (tap.legalTarget) return "move";
-  if (!tap.canMove) return tap.ownPiece && !tap.sameSquare ? "select" : "release";
-  if (tap.sameSquare || tap.ownPiece) return "touch";
-  return "illegal";
+  if (tap.sameSquare) return bound ? "touch" : "release";
+  if (tap.ownPiece) return bound ? "touch" : "select";
+  return tap.canMove ? "illegal" : "release";
 }
 
 export type IllegalPenalty = { kind: "warning"; opponentBonusMs: number } | { kind: "loss" };

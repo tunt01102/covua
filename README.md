@@ -76,8 +76,9 @@ Nút **Thi đấu giải** ở menu mở sáu giải, từ thấp lên cao. Mu�
   thua 0; bằng điểm thì xét Buchholz, rồi Sonneborn-Berger, rồi số ván thắng. Ván của người chơi là ván thật; ván giữa
   hai máy được định đoạt theo trình độ và lưu lại. Đây là bản rút gọn của hệ Thuỵ Sĩ, không phải thuật toán bốc thăm
   "Dutch" đầy đủ của FIDE.
-- **Luật trong ván giải:** có đồng hồ cộng giây, hết giờ là thua (hoà nếu đối thủ không còn đủ quân chiếu hết); chạm quân
-  phải đi; đi nước sai luật lần đầu bị cảnh cáo và đối thủ được cộng 2 phút, lần thứ hai bị xử thua; không đi lại. Mọi
+- **Luật trong ván giải:** có đồng hồ cộng giây, hết giờ là thua (hoà nếu đối thủ không còn đủ quân chiếu hết); luật chạm quân
+  phải đi là một công tắc, mặc định tắt (bật trong Cài đặt hoặc trong Thể lệ thi đấu; khi tắt thì được đặt quân xuống
+  và chọn quân khác); đi nước sai luật lần đầu bị cảnh cáo và đối thủ được cộng 2 phút, lần thứ hai bị xử thua; không đi lại. Mọi
   lỗi được ghi vào biên bản ván đấu. Lặp thế ba lần và luật 50 nước được xử hoà tự động (luật FIDE yêu cầu kỳ thủ tự đòi).
 - **Lưu và tiếp tục:** ván đang đấu được lưu sau mỗi nước, kể cả đồng hồ và số lỗi; có thể hoãn ván rồi đấu tiếp lần
   sau. Rút khỏi giải, hoặc tham gia giải mới khi giải cũ chưa xong, thì các trận chưa đấu bị xử thua bỏ cuộc và giải cũ

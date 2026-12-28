@@ -42,6 +42,9 @@ interface Props {
   onClose: () => void;
   /** Sit down to the player's game of the current round. */
   onPlay: (tournament: Tournament) => void;
+  /** The touch-move rule is switched on (off by default). */
+  touchMove: boolean;
+  onTouchMove: (enabled: boolean) => void;
 }
 
 const LABEL_INFO: Record<MoveLabel, { vi: string; en: string; mark: string; tint: string }> = {
@@ -65,7 +68,7 @@ function fieldLine(tier: Tier): string {
     .join(" · ");
 }
 
-export function TournamentHall({ initial, onClose, onPlay }: Props) {
+export function TournamentHall({ initial, onClose, onPlay, touchMove, onTouchMove }: Props) {
   useT();
   const profile = useActiveProfile();
   const book = useTournamentBook(profile.id);
@@ -147,6 +150,8 @@ export function TournamentHall({ initial, onClose, onPlay }: Props) {
               onOpen={(id) => setView({ kind: "event", id })}
               onPlay={onPlay}
               onLeave={leave}
+              touchMove={touchMove}
+              onTouchMove={onTouchMove}
             />
           ) : view.kind === "event" ? (
             <EventView tournament={shown} onPlay={onPlay} onLeave={leave} onReview={(gameId) => setView({ kind: "review", id: shown.id, gameId })} />
@@ -213,7 +218,11 @@ function Hall({
   onOpen,
   onPlay,
   onLeave,
+  touchMove,
+  onTouchMove,
 }: {
+  touchMove: boolean;
+  onTouchMove: (enabled: boolean) => void;
   active: Tournament | null;
   history: Tournament[];
   trophies: Record<string, number>;
@@ -275,7 +284,7 @@ function Hall({
         </ul>
       </section>
 
-      <Rules />
+      <Rules touchMove={touchMove} onTouchMove={onTouchMove} />
 
       <section>
         <p className={KICKER}>{L("TOURNAMENT HISTORY", "LỊCH SỬ THI ĐẤU")}</p>
@@ -319,11 +328,13 @@ function Hall({
   );
 }
 
-function Rules() {
+function Rules({ touchMove, onTouchMove }: { touchMove: boolean; onTouchMove: (enabled: boolean) => void }) {
   const rules: [string, string][] = [
     ["Swiss system: each round you meet a player on the same score whom you have not played. Win 1, draw ½, loss 0. Ties are split by Buchholz (your opponents' scores).", "Hệ Thuỵ Sĩ: mỗi vòng gặp một đối thủ cùng điểm chưa từng gặp. Thắng 1, hoà ½, thua 0. Bằng điểm thì xét hệ số Buchholz (tổng điểm các đối thủ)."],
     ["The clock runs on your move. If your time runs out you lose, unless your opponent could never checkmate, which is a draw.", "Đồng hồ chạy khi tới lượt bạn. Hết giờ là thua, trừ khi đối thủ không còn đủ quân để chiếu hết thì hoà."],
-    ["Touch-move: a piece you have picked up must be moved if it can move.", "Chạm quân phải đi: đã chọn quân nào đi được thì phải đi quân đó."],
+    touchMove
+      ? ["Touch-move is on: a piece you have picked up must be moved if it can move.", "Chạm quân phải đi đang bật: đã chọn quân nào đi được thì phải đi quân đó."]
+      : ["Touch-move is off: you may put a piece back down and pick another one.", "Chạm quân phải đi đang tắt: được đặt quân xuống và chọn quân khác."],
     [`Illegal move: the first one gives your opponent two extra minutes; the second (${ILLEGAL_MOVES_TO_LOSE}) loses the game.`, `Nước đi sai luật: lần đầu đối thủ được cộng 2 phút; lần thứ ${ILLEGAL_MOVES_TO_LOSE} bị xử thua.`],
     ["No take-backs and no hints.", "Không đi lại, không gợi ý."],
     ["You may adjourn a game and finish it later. Withdrawing forfeits every game not yet played.", "Có thể hoãn ván để đấu tiếp lần sau. Rút khỏi giải thì mọi trận chưa đấu bị xử thua bỏ cuộc."],
@@ -339,6 +350,24 @@ function Rules() {
           <li key={en}>{L(en, vi)}</li>
         ))}
       </ol>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={touchMove}
+        data-testid="tournament-touch-move"
+        className="mt-3 flex w-full items-center justify-between gap-4 border-t border-white/10 pt-3 text-left"
+        onClick={() => onTouchMove(!touchMove)}
+      >
+        <span>
+          <span className="mc-display block text-[0.8rem] text-[#efe0c0]">{L("Touch-move rule", "Luật chạm quân phải đi")}</span>
+          <span className="text-xs italic text-[#9c8b6c]">
+            {L("A strict rule, off to begin with: young players like to pick pieces up.", "Luật khá khắt khe nên mặc định tắt: trẻ em hay thích chạm vào quân cờ.")}
+          </span>
+        </span>
+        <span className="mc-display shrink-0 rounded border border-[#d8b16366] px-2 py-1 text-[0.7rem] tracking-[0.18em] text-[#e2c98f]">
+          {touchMove ? L("ON", "BẬT") : L("OFF", "TẮT")}
+        </span>
+      </button>
     </details>
   );
 }

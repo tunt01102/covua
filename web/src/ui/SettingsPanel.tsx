@@ -20,6 +20,8 @@ export interface GameSettings {
   rotateBoard: boolean;
   /** Floating rank crests over every figure. */
   rankBadges: boolean;
+  /** Tournament games: a piece that has been picked up must be moved. Off by default. */
+  touchMove: boolean;
   muted: boolean;
   /** Background music level, 0 (off) to 1. Sound effects are separate. */
   musicVolume: number;
@@ -239,6 +241,13 @@ export function SettingsPanel({
           onChange={(value) => onChange({ ...settings, rankBadges: value })}
         />
         <Toggle
+          label={t("settings.touchMove")}
+          note={t("settings.touchMove.note")}
+          value={settings.touchMove}
+          testId="setting-touch-move"
+          onChange={(value) => onChange({ ...settings, touchMove: value })}
+        />
+        <Toggle
           label={t("settings.sound")}
           note={t("settings.sound.note")}
           value={!settings.muted}
@@ -306,11 +315,13 @@ function Toggle({
   label,
   note,
   value,
+  testId,
   onChange,
 }: {
   label: string;
   note: string;
   value: boolean;
+  testId?: string;
   onChange: (value: boolean) => void;
 }) {
   return (
@@ -318,6 +329,7 @@ function Toggle({
       type="button"
       role="switch"
       aria-checked={value}
+      data-testid={testId}
       className="flex w-full items-center justify-between gap-4 border-b border-[#8a652222] py-3 text-left"
       onClick={() => onChange(!value)}
     >

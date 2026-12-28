@@ -45,6 +45,25 @@ interface TourneySeat {
 
 const ATTRACT_DELAY_MS = 30_000;
 
+/** The touch-move rule is the player's standing choice, so it outlives the session. Off unless stored as on. */
+const TOUCH_MOVE_KEY = "kg.rules.touchMove";
+
+function readTouchMove(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(TOUCH_MOVE_KEY) === "on";
+  } catch {
+    return false;
+  }
+}
+
+function storeTouchMove(enabled: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(TOUCH_MOVE_KEY, enabled ? "on" : "off");
+  } catch {
+    // Private mode or a full disk: the switch still works for this session.
+  }
+}
+
 export function GameShell() {
   const t = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -72,6 +91,7 @@ export function GameShell() {
     captureCinematics: true,
     rotateBoard: true,
     rankBadges: true,
+    touchMove: readTouchMove(),
     muted: false,
     musicVolume: audio.musicVolume,
   }));
@@ -263,6 +283,8 @@ export function GameShell() {
     engine.setCaptureCinematics(settings.captureCinematics);
     engine.setRotateBoard(settings.rotateBoard);
     engine.setRankBadges(settings.rankBadges);
+    engine.setTouchMove(settings.touchMove);
+    storeTouchMove(settings.touchMove);
     audio.setMuted(settings.muted);
     audio.setMusicVolume(settings.musicVolume);
   }, [settings, qualityPinned]);
@@ -807,6 +829,8 @@ export function GameShell() {
             initial={tourneyView}
             onClose={() => setPhase("menu")}
             onPlay={startTournamentGame}
+            touchMove={settings.touchMove}
+            onTouchMove={(value) => setSettings((current) => ({ ...current, touchMove: value }))}
           />
         ) : null}
 
