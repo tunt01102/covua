@@ -17,6 +17,7 @@ import {
   playerStanding,
   reportPlayerGame,
   reviveTournament,
+  seeded,
   standings,
   summariseTournament,
   withSavedGame,
@@ -49,12 +50,12 @@ function playOut(tournament: Tournament, outcome: (round: number) => PlayedGame[
 }
 
 describe("the six competitions", () => {
-  it("have 10 to 30 players, an even field and get harder tier by tier", () => {
+  it("have 10 to 30 computer opponents, an even field and get harder tier by tier", () => {
     let previous = 0;
     for (const tier of TIERS) {
       const opponents = opponentCount(tier);
-      expect(opponents).toBeGreaterThanOrEqual(9);
-      expect(opponents).toBeLessThanOrEqual(29);
+      expect(opponents).toBeGreaterThanOrEqual(10);
+      expect(opponents).toBeLessThanOrEqual(30);
       expect(opponents % 2).toBe(1);
       const total = Object.entries(tier.field).reduce((sum, [grade, count]) => sum + GRADES[grade as keyof typeof GRADES].rating * (count ?? 0), 0);
       expect(total / opponents).toBeGreaterThan(previous);
@@ -105,6 +106,21 @@ describe("Swiss pairing", () => {
         }
       }
     }
+  });
+
+  it("never fails or stalls, whatever the player's results", () => {
+    const started = Date.now();
+    for (const tier of TIERS) {
+      for (let seed = 1000; seed < 1150; seed += 1) {
+        const dice = seeded(seed * 7919);
+        const done = playOut(createTournament(tier.id, "Po", seed, NOW), () => (["win", "draw", "loss"] as const)[Math.floor(dice() * 3)]);
+        expect(done.rounds).toHaveLength(tier.rounds);
+        const pairs = done.rounds.flatMap((round) => round.pairings.map((pairing) => [pairing.white, pairing.black].sort().join("|")));
+        expect(new Set(pairs).size).toBe(pairs.length);
+      }
+    }
+    // 900 whole events, 6300 rounds drawn: a search that blew up would show here.
+    expect(Date.now() - started).toBeLessThan(20_000);
   });
 
   it("keeps colours fair: nobody is more than two games out of balance", () => {

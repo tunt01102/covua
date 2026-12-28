@@ -529,12 +529,23 @@ export function GameShell() {
     const current = seatRef.current;
     if (!current || snapshot.rules !== "tournament" || snapshot.status !== "over" || snapshot.busy || closedGame.current) return;
     closedGame.current = true;
-    const closed = closeGame(current.profileId, current.id, snapshot, violationLog.current);
-    if (!closed) return;
+    let closed: GameClosed | null = null;
+    try {
+      closed = closeGame(current.profileId, current.id, snapshot, violationLog.current);
+    } catch (error) {
+      console.error("[tournament] could not enter the result", error);
+    }
+    if (!closed) {
+      // Never leave the player on a finished board with no way off it.
+      backToTournament({ kind: "hall" });
+      setNotice(translate("tournament.resultFailed"));
+      setTimeout(() => setNotice(null), 7000);
+      return;
+    }
     setLeaveAsk(false);
     setTourneyOver(closed);
     if (closed.record.sans.length > 0) requestAnalysis(current.profileId, current.id, closed.record.id);
-  }, [snapshot]);
+  }, [snapshot, backToTournament]);
 
   /** Tears down the online session. Safe to call when there is none. */
   const endOnline = useCallback(() => {

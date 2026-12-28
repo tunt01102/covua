@@ -8,8 +8,8 @@
  *
  * HOW AN EVENT RUNS
  * -----------------
- * - The field is the player plus an odd number of computer opponents, so it is
- *   always even and nobody sits a round out.
+ * - The field is the player plus an odd number of computer opponents (11 to
+ *   29), so it is always even and nobody sits a round out.
  * - Each round pairs players on equal (or nearest) points who have not met
  *   before, balancing colours. The player's own game is really played; games
  *   between two computers are decided by their ratings and stored, never
@@ -99,7 +99,7 @@ export const TIERS: readonly Tier[] = [
     rank: 0,
     name: { vi: "Giải lớp", en: "Class Tournament" },
     title: { vi: "Vô địch lớp", en: "Class Champion" },
-    field: { beginner: 2, easy: 5, medium: 2 },
+    field: { beginner: 2, easy: 7, medium: 2 },
     rounds: 5,
     minutes: 15,
     increment: 10,

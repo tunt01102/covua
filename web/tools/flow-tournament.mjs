@@ -140,14 +140,14 @@ check("the rules of play are written out", /Chạm quân phải đi/.test(await 
 // -------------------------------------------------------- entering an event
 await page.locator('[data-tier="class"] [data-testid="tier-enter"]').click();
 await T("tournament-event").waitFor();
-check("the class tournament has ten players", (await T("standing-row").count()) === 10, `${await T("standing-row").count()} rows`);
+check("the class tournament has eleven opponents and the player", (await T("standing-row").count()) === 12, `${await T("standing-row").count()} rows`);
 check("the player is in the table", (await page.locator('[data-testid="standing-row"][data-me="true"]').count()) === 1);
 check("it starts at round 1 of 5", /Vòng 1\/5/.test(await T("tournament-round").innerText()), await T("tournament-round").innerText());
 await page.screenshot({ path: join(shots, "02-event.png") });
 let state = await book();
-check("the event is stored as soon as it is entered", state.events?.active?.tier === "class" && state.events.active.rounds.length === 1 && state.events.active.rounds[0].pairings.length === 5);
+check("the event is stored as soon as it is entered", state.events?.active?.tier === "class" && state.events.active.rounds.length === 1 && state.events.active.rounds[0].pairings.length === 6);
 const levels = state.events.active.entrants.filter((e) => e.grade).map((e) => e.grade);
-check("the field is a few beginners, mostly easy, a few medium", levels.filter((g) => g === "beginner").length === 2 && levels.filter((g) => g === "easy").length === 5 && levels.filter((g) => g === "medium").length === 2, levels.join(","));
+check("the field is a few beginners, mostly easy, a few medium", levels.filter((g) => g === "beginner").length === 2 && levels.filter((g) => g === "easy").length === 7 && levels.filter((g) => g === "medium").length === 2, levels.join(","));
 
 // ------------------------------------------------------------ rules at the board
 await T("tournament-play").click();
@@ -229,6 +229,7 @@ const labels = await T("review-move").evaluateAll((list) => list.map((el) => el.
 check("every move has a verdict", labels.length >= 4 && labels.every((l) => ["brilliant", "best", "good", "inaccuracy", "mistake", "blunder"].includes(l)), labels.join(","));
 check("the mating move is graded as the best move", labels[labels.length - 1] === "best", labels[labels.length - 1]);
 check("walking into a mate in one is graded a blunder", labels[labels.length - 2] === "blunder", labels[labels.length - 2]);
+check("the analysis was done by Stockfish, not the small stand-in engine", /Stockfish/.test(await T("review-engine").innerText()) && !/bộ máy nhỏ/.test(await T("review-engine").innerText()), await T("review-engine").innerText());
 check("both sides get an accuracy score", /\d+(\.\d)?%/.test(await T("review-accuracy").innerText()));
 await page.locator('[data-testid="review-move"]').nth(labels.length - 2).click();
 check("a bad move comes with the better one", /Nên đi/.test(await T("review-note").innerText()) && (await T("review-note").getAttribute("data-label")) === "blunder", await T("review-note").innerText());
@@ -329,6 +330,25 @@ await T("tournament-event").waitFor();
 state = await book();
 const school = state.events.active.entrants.filter((e) => e.grade).map((e) => e.grade);
 check("the school tournament is one level up: easy, medium and hard", state.events.active.tier === "school" && school.length === 13 && !school.includes("beginner") && school.filter((g) => g === "medium").length === 7 && school.includes("hard"), school.join(","));
+
+// ------------------------------- the strongest opponent really plays in here
+// The world-championship opponent is Stockfish at full strength; the events above only met the built-in engine.
+await page.evaluate(() => {
+  window.__kg.__engine.controller.start({
+    mode: "ai",
+    difficulty: "expert",
+    level: { engine: "stockfish", skill: 20, moveTimeMs: 3000, fallback: { engine: "builtin", depth: 5, budgetMs: 3200, quiescence: true, blunder: 0 } },
+    playerColor: "b",
+    clockMinutes: 45,
+    incrementSeconds: 15,
+    rules: "tournament",
+  });
+});
+const replied = await page.waitForFunction(() => window.__kg.__engine.controller.getSnapshot().sanList.length === 1, null, { timeout: 30000 }).then(() => true, () => false);
+const elite = await page.evaluate(() => { const c = window.__kg.__engine.controller; const s = c.getSnapshot(); return { broken: c.ai.stockfish.broken, clock: s.clock, sans: s.sanList, rules: s.rules }; });
+check("the world-championship opponent (Stockfish, full strength) makes its move", replied && elite.broken === false && elite.rules === "tournament", JSON.stringify(elite).slice(0, 200));
+check("its thinking ran on its own clock and it got the increment", elite.clock.whiteMs > 45 * 60000 + 9000 && elite.clock.whiteMs < 45 * 60000 + 15000 && elite.clock.blackMs <= 45 * 60000, JSON.stringify(elite.clock));
+await page.evaluate(() => window.__kg.__engine.controller.stop());
 
 check("no page errors", errors.length === 0, errors.join(" | "));
 console.log(failed === 0 ? "\nALL PASS" : `\n${failed} FAILED`);

@@ -190,6 +190,7 @@ export const vi = {
   "tournament.violation.loss": "Nước đi sai luật lần thứ hai: ván đấu bị xử thua.",
   "tournament.adjourn.holding": "Bạn đang cầm một quân: hãy đi nước đó rồi mới được hoãn ván.",
   "tournament.saveFailed": "Máy không lưu được ván đấu, nên chưa thể hoãn.",
+  "tournament.resultFailed": "Không ghi được kết quả ván đấu vào giải. Hãy mở lại giải để kiểm tra.",
   "hud.leaveGame": "Rời ván đấu",
 
   // -------------------------------------------------------------- settings

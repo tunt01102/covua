@@ -65,7 +65,7 @@ Nút **Thi đấu giải** ở menu mở sáu giải, từ thấp lên cao. Mu�
 
 | Giải | Đối thủ máy | Trình độ | Số vòng | Đồng hồ |
 | --- | --- | --- | --- | --- |
-| Lớp | 9 | 2 Mới bắt đầu, 5 Dễ, 2 Trung bình | 5 | 15 phút + 10 giây |
+| Lớp | 11 | 2 Mới bắt đầu, 7 Dễ, 2 Trung bình | 5 | 15 phút + 10 giây |
 | Trường | 13 | 3 Dễ, 7 Trung bình, 3 Khó | 5 | 15 phút + 10 giây |
 | Thành phố | 17 | 4 Trung bình, 9 Khó, 4 Rất khó | 6 | 25 phút + 10 giây |
 | Quốc gia | 21 | 5 Khó, 11 Rất khó, 5 Chuyên gia | 7 | 25 phút + 10 giây |

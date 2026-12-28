@@ -187,6 +187,7 @@ export const en: Record<MessageKey, string> = {
   "tournament.violation.loss": "Second illegal move: the game is lost.",
   "tournament.adjourn.holding": "You have a piece in hand: play that move before adjourning.",
   "tournament.saveFailed": "This computer could not store the game, so it cannot be adjourned.",
+  "tournament.resultFailed": "The result of the game could not be entered in the tournament. Open the tournament again to check.",
   "hud.leaveGame": "Leave the game",
 
   // -------------------------------------------------------------- settings
