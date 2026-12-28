@@ -408,7 +408,7 @@ export const INTERMEDIATE: readonly Lesson[] = [
         "Quân Mã đen đang bị Xe của bạn ghim vào Vua. Hãy đẩy Tốt lên để tấn công quân Mã.",
         "The black knight is pinned to its king by your rook. Push your pawn up to attack the knight.",
         "d4d5",
-        { fen: "4k3/5p2/4n3/8/3P4/8/8/4R1K1 w - - 0 1", reply: "e8d7" },
+        { fen: "4k3/5p2/4n3/8/3P4/8/8/4R1K1 w - - 0 1", reply: "f7f6" },
       ),
       play("Quân Mã vẫn không chạy được. Hãy dùng Tốt ăn nó.", "The knight still cannot run. Capture it with the pawn.", "d5e6"),
     ],

@@ -481,6 +481,8 @@ export class SceneEngine {
   private cameraMoveId = 0;
   /** Where the camera stood before the end-of-game close-up, to go back to when play starts again. */
   private endReturn: CameraShot | null = null;
+  /** The end-of-game close-up and its grading are on. */
+  private endCinematic = false;
   private interactive = true;
   /** What to put back when the duel close-up ends (null: no duel on stage). */
   private lastDuelMarks: [string, number][] = [];
@@ -3904,6 +3906,8 @@ export class SceneEngine {
   }
 
   setCameraPreset(preset: CameraPreset): void {
+    // An asked-for shot outranks going back to where the camera stood before a game ended.
+    this.endReturn = null;
     // Picking a 3D shot always folds the flat map away first.
     if (this.tactical) {
       this.setTacticalView(false, CAMERA_SHOTS[preset]);
@@ -4140,6 +4144,7 @@ export class SceneEngine {
       }
     }
     this.postfx.setCinematic(true, Math.max(4, this.camera.position.distanceTo(focus) * 0.55));
+    this.endCinematic = true;
     const direction = this.camera.position.clone().sub(focus).normalize();
     const shot: CameraShot = {
       position: focus.clone().add(direction.multiplyScalar(3.4)).setY(1.9),
@@ -4156,10 +4161,16 @@ export class SceneEngine {
    * would be played from that close-up, with most of the board out of view.
    */
   private leaveEndCinematic(): void {
+    if (this.endCinematic) {
+      this.endCinematic = false;
+      // Back to the grading the mode in force asks for (the showcase and the menu keep theirs).
+      if (this.showcase) this.postfx.setCinematic(true, 9);
+      else if (this.attract) this.postfx.setCinematic(true, 10);
+      else this.postfx.setCinematic(false);
+    }
     const back = this.endReturn;
     if (!back) return;
     this.endReturn = null;
-    this.postfx.setCinematic(false);
     // Straight back to the stored framing (already fitted to the screen, so not through framedShot again).
     const fromPosition = this.camera.position.clone();
     const fromTarget = this.controls.target.clone();

@@ -91,6 +91,18 @@ await toMenu(page, base);
 const fresh = await page.locator('[data-testid="menu-player"]').innerText();
 check("a new player starts as a Recruit with no points", /Tân binh/i.test(fresh) && /\b0 điểm/.test(fresh), fresh);
 
+// A game that ended by checkmate while the camera stood on Black's side: the
+// lesson opened next must still be shown from White's side.
+await page.evaluate(() => {
+  const engine = window.__kg.__engine;
+  engine.controller.start({ mode: "hotseat", difficulty: "medium", playerColor: "w", clockMinutes: null, fen: "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1" });
+  engine.setCameraPreset("black");
+});
+await page.waitForTimeout(1800);
+await page.evaluate(() => { void window.__kg.__engine.controller.tryMove("a1", "a8"); });
+await page.waitForFunction(() => window.__kg.__engine.controller.getSnapshot().status !== "playing", null, { timeout: 20000 });
+await page.waitForTimeout(3200);
+const closeUp = await page.evaluate(() => window.__kg.__engine.camera.position.toArray());
 // ---------------------------------------------------------------- the school
 await page.locator('[data-testid="menu-school"]').click();
 await page.locator('[data-testid="school"]').waitFor();
@@ -103,6 +115,9 @@ check("the school lists every lesson", (await page.locator('[data-testid^="lesso
 await page.locator('[data-testid="lesson-rook"]').click();
 await stage(page, "playing");
 await page.waitForTimeout(1200);
+await page.waitForTimeout(1500);
+const lessonCamera = await page.evaluate(() => window.__kg.__engine.camera.position.toArray().map((v) => Math.round(v * 10) / 10));
+check("a lesson opened after a game that ended on Black's side is shown from White's side", closeUp[2] < 0 && lessonCamera[2] > 6 && Math.abs(lessonCamera[0]) < 0.5, `close-up z=${closeUp[2].toFixed(1)}, lesson camera ${lessonCamera.join(",")}`);
 check("the lesson puts its own position on the board", (await page.evaluate(() => window.__kg.__engine.controller.chess.fen())).startsWith("4k3/8/8/8/8/8/8/R3K3 w"));
 await page.screenshot({ path: join(shots, "02-lesson-step.png") });
 check("the lesson opens with a greeting and the teacher's introduction", /^Chào bạn! Bài này mình làm quen với quân Xe/.test(await page.locator('[data-testid="lesson-intro"]').innerText()), await page.locator('[data-testid="lesson-intro"]').innerText());
