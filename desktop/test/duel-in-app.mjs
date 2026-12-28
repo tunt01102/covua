@@ -45,6 +45,31 @@ const rafRate = () => page.evaluate(() => new Promise((resolve) => {
 }));
 console.log("[info] real frame rate at the menu:", JSON.stringify(await rafRate()));
 const base = page.url().split("?")[0];
+
+// --- Expert through the game's own path: menu -> Chuyên gia -> play a move -> engine replies.
+const warnings = [];
+page.on("console", (m) => { if (m.type() === "warning" || m.type() === "error") warnings.push(m.text()); });
+await page.goto(`${base}?probe=1`);
+await page.waitForTimeout(6000);
+await page.mouse.click(640, 400);
+await page.waitForTimeout(2000);
+await page.locator(".mc-chip", { hasText: /chuyên gia/i }).first().click();
+await page.locator('[data-testid="menu-start"]').first().click();
+await page.waitForFunction(() => window.__kg?.__engine?.controller?.getSnapshot?.().status === "playing", null, { timeout: 30000 });
+await page.waitForTimeout(1500);
+await page.evaluate(() => { void window.__kg.__engine.controller.tryMove("e2", "e4"); });
+await page.waitForFunction(() => window.__kg.__engine.controller.chess.history().length >= 2, null, { timeout: 40000 }).catch(() => {});
+const expert = await page.evaluate(() => { const c = window.__kg.__engine.controller; return { history: c.chess.history(), difficulty: c.options.difficulty, stockfishAvailable: c.ai.stockfish.available, stockfishWorker: c.ai.stockfish.worker !== null, builtinWorker: c.ai.worker !== null }; });
+check("Expert, started from the menu, answers a move with Stockfish (not the fallback)", expert.difficulty === "expert" && expert.history.length >= 2 && expert.stockfishAvailable && expert.stockfishWorker && !expert.builtinWorker && !warnings.some((w) => /stockfish unavailable/i.test(w)), JSON.stringify(expert));
+
+// --- A capture that also promotes, seen through to the end.
+await page.goto(`${base}?review=1&probe=1&quality=high&scenario=promote`);
+await page.waitForFunction(() => window.__kg?.combat && window.__kg.combat().lastBeatMs > 0, null, { timeout: 60000 });
+await page.waitForTimeout(2500);
+const promo = await page.evaluate(() => { const k = window.__kg.combat(); const e = window.__kg.__engine; const q = e.pieces.get("a8"); return { beatTimeouts: k.beatTimeouts, frameErrors: k.frameErrors, lastBeatMs: k.lastBeatMs, a8: q ? `${q.color}${q.kind}` : null, statue: q?.isStatue ?? null, fen: e.controller.chess.fen() }; });
+check("pawn takes rook and promotes: duel completes and a queen chess piece stands on a8", promo.beatTimeouts === 0 && promo.frameErrors === 0 && promo.a8 === "wq" && promo.statue === true, JSON.stringify(promo));
+await page.screenshot({ path: join(evidence, "13-after-promotion.png") });
+
 await page.goto(`${base}?review=1&probe=1&quality=high&scenario=capture`);
 await page.waitForFunction(() => window.__kg?.combat, null, { timeout: 60000 });
 await page.waitForFunction(() => window.__kg.combat().ply >= 1, null, { timeout: 60000 });

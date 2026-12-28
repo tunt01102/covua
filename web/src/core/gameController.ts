@@ -184,6 +184,15 @@ export class GameController extends Emitter<ControllerEvents> {
    */
   async applyRemoteMove(from: SquareId, to: SquareId, promotion?: PieceKind): Promise<boolean> {
     if (this.status !== "playing") return false;
+    // The opponent may answer while our own move is still being performed (a
+    // capture duel runs for several seconds, and their seat may have cutscenes
+    // off). Two moves animating at once corrupt the scene's piece map, so the
+    // reply waits for the board to come to rest first.
+    const generation = this.generation;
+    while (this.busy) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      if (generation !== this.generation || this.status !== "playing") return false;
+    }
     return this.play(from, to, promotion);
   }
 

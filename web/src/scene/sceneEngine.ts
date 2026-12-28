@@ -14,7 +14,7 @@ import { CastleHall, buildEnvironmentMap, disposeEnvironment } from "./environme
 import { EffectsSystem, ShakeSystem } from "./effects";
 import { FACTION_ACCENT, PieceFactory, PieceView, type ClipName, type TemplateKey } from "./pieces";
 import { PostFX } from "./postfx";
-import { QUALITY_SETTINGS, type QualityPreset } from "./quality";
+import { QUALITY_SETTINGS, averageFps, type QualityPreset } from "./quality";
 import { disposeSurfaces } from "./detail";
 import { readReviewState } from "./reviewState";
 import { SPELL_LOOK, SpellLightPool, SpellOrb } from "./spells";
@@ -1292,7 +1292,9 @@ export class SceneEngine {
       if (this.probeFrameTimes.length > 2000) this.probeFrameTimes.shift();
     }
     this.guardAgainstBlackFrames();
-    this.sampleFps(delta);
+    // Real frame time, not the simulation's clamped step: the clamp floors
+    // the reading at 20fps and hides exactly the slow frames this is for.
+    this.sampleFps(rawFrameMs / 1000);
   }
 
   /**
@@ -1340,11 +1342,13 @@ export class SceneEngine {
 
   private sampleFps(delta: number): void {
     if (delta <= 0) return;
-    this.fpsSamples.push(1 / delta);
+    // A stall (backgrounded window, a shader compile) is not a frame rate.
+    if (delta > 1) return;
+    this.fpsSamples.push(delta);
     if (this.fpsSamples.length > 120) this.fpsSamples.shift();
     if (this.elapsed - this.lastFpsReport < 1) return;
     this.lastFpsReport = this.elapsed;
-    const average = this.fpsSamples.reduce((sum, value) => sum + value, 0) / this.fpsSamples.length;
+    const average = averageFps(this.fpsSamples);
     this.callbacks.onFps(Math.round(average));
 
     // One automatic step down if the detected preset is clearly too heavy.

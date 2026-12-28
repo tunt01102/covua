@@ -164,3 +164,17 @@ export function detectQualityPreset(): QualityPreset {
   if (cores >= 6 && memory >= 4) return "high";
   return "medium";
 }
+
+/**
+ * Frames per second over a window of frame durations (seconds).
+ *
+ * This is frames divided by elapsed time, NOT the mean of each frame's
+ * instantaneous rate: averaging 1/dt lets a few very short frames (two
+ * callbacks landing back to back) outvote the long ones, so a hall running at
+ * 10 real frames a second reported 55 and the automatic step-down never fired.
+ */
+export function averageFps(frameSeconds: readonly number[]): number {
+  let total = 0;
+  for (const seconds of frameSeconds) total += seconds;
+  return total > 0 ? frameSeconds.length / total : 0;
+}

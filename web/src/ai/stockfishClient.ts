@@ -94,6 +94,12 @@ export class StockfishClient {
     const worker = this.worker;
     if (!worker || id !== this.searchId) return null;
 
+    // A cancelled search still prints its `bestmove` when it is told to stop.
+    // Wait for the engine to acknowledge everything sent so far, so that stale
+    // line can never be taken for the answer to THIS position.
+    await this.settle(worker);
+    if (id !== this.searchId) return null;
+
     return new Promise<EngineMove | null>((resolve) => {
       let depth = 0;
       let score = 0;
@@ -119,6 +125,24 @@ export class StockfishClient {
       worker.postMessage(`setoption name Skill Level value ${level.skill}`);
       worker.postMessage(`position fen ${fen}`);
       worker.postMessage(`go movetime ${level.moveTimeMs}`);
+    });
+  }
+
+  /** Resolves once the engine has drained every earlier command (UCI isready/readyok). */
+  private settle(worker: Worker): Promise<void> {
+    return new Promise<void>((resolve) => {
+      const timer = setTimeout(done, 3000);
+      const onLine = (line: string) => {
+        if (line === "readyok") done();
+      };
+      const self = this;
+      function done(): void {
+        clearTimeout(timer);
+        if (self.listener === onLine) self.listener = null;
+        resolve();
+      }
+      this.listener = onLine;
+      worker.postMessage("isready");
     });
   }
 
