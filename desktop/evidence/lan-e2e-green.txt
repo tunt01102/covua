@@ -1,0 +1,28 @@
+$ node server/e2e-lan.mjs
+[PASS] LAN address is not loopback :: 192.168.110.56 (en0)
+[info] relay bound to 0.0.0.0:58616; clients will use ws://192.168.110.56:58616
+[PASS] host connects through the LAN address :: 192.168.110.56:58616
+[PASS] host opens a room :: 6HZ6G
+[PASS] /lan probe over the LAN address lists the waiting room :: [{"code":"6HZ6G","name":"Chu Nha"}]
+[PASS] /lan probe carries the host's name :: Chu Nha
+[PASS] guest joins through the LAN address and gets black :: b
+[PASS] the game starts once both are seated
+[PASS] a full room is no longer advertised by /lan :: []
+[PASS] host plays e4: relayed to the opponent :: e4 ply=0
+[PASS] host plays e4: echoed to the mover
+[PASS] guest plays e5: relayed to the opponent :: e5 ply=1
+[PASS] guest plays e5: echoed to the mover
+[PASS] host plays Nf3: relayed to the opponent :: Nf3 ply=2
+[PASS] host plays Nf3: echoed to the mover
+[PASS] guest plays Nc6: relayed to the opponent :: Nc6 ply=3
+[PASS] guest plays Nc6: echoed to the mover
+[PASS] an illegal move (Bf1-f8) is refused :: illegal-move
+[PASS] the offender is resynced to the real position :: 4
+[PASS] the illegal move is NOT relayed to the opponent :: inbox empty
+[PASS] an out-of-turn move is refused :: not-your-turn
+[PASS] relay.close() frees the port
+[PASS] a taken port falls back to a free one :: 58631 -> 58632
+[PASS] without the fallback a taken port rejects cleanly :: EADDRINUSE
+
+LAN E2E (bind 0.0.0.0): 23/23 passed, 0 failed
+exit code: 0

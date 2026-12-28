@@ -1,0 +1,48 @@
+$ node test/packaged-app.mjs
+[PASS] page is served from the custom protocol :: app://covua/
+[PASS] page is a secure context
+[PASS] window title is the Vietnamese name :: Cờ Vua Chiến Binh
+[PASS] app.isPackaged is true
+[PASS] renderer has no Node globals (nodeIntegration off)
+[PASS] preload exposes window.desktop.lan :: startHost,announce,unannounce,stopHost,startBrowse,stopBrowse,onHosts,probe,checkLocalNetwork
+[PASS] HiDPI is honoured: devicePixelRatio matches the display :: devicePixelRatio=2, display scaleFactor=2 (3440x1440@1x, 1728x1117@2x)
+[PASS] a WebGL canvas is on screen :: {"css":[1280,768],"backing":[2560,1536]}
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/01-menu.png
+[PASS] GLB model loads over app:// with the right bytes :: /models/sengoku/k-rigged.glb 11756356 bytes, model/gltf-binary, magic "glTF"
+[PASS] audio answers a Range request with 206 :: /audio/00baae5a-fde3-478a-8190-b1ad14d2e96d.mp3 bytes 0-1023/720606
+[PASS] an <audio> element can play it through :: {"ok":true,"duration":45.035063}
+[PASS] Web Audio decodes it :: 45.04s, 2ch
+[PASS] a missing asset is a 404, not index.html :: 404
+[PASS] an unknown route falls back to index.html :: {"status":200,"type":"text/html; charset=utf-8"}
+[PASS] path traversal cannot leave the game folder :: {"status":200,"type":"text/html; charset=utf-8","leaked":false}
+[PASS] the AI Web Worker loads and replies with a move :: {"ok":true,"ms":99,"reply":{"id":7,"from":"b1","to":"c3","promotion":null,"score":50,"depth":3}}
+[PASS] navigating to a deep link boots the SPA (react-router NotFound) :: {"path":"/khong/ton/tai","text":"404 Oops! Page not found Return to Home"}
+[PASS] DevTools cannot be opened in the packaged app
+[PASS] menu has no reload/DevTools entries in production :: Cờ Vua Chiến Binh: about,-,services,-,hide,hideothers,unhide,-,quit | Edit: undo,redo,-,cut,copy,paste,pasteandmatchstyle,delete,selectall,-,Substitutions,Speech | View: togglefullscreen | Window: minimize,zoom,-,front
+[PASS] the page may enter fullscreen (HTML fullscreen API) :: entered
+[PASS] host screen shows this machine's LAN IP and port :: 192.168.110.56:8787 | 10.0.0.1:8787 (VPN) | 100.66.76.95:8787 (VPN)
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/02-host-waiting.png
+    lsof> COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+    lsof> Co\x20Vua 33331 macbook   19u  IPv4 0x49be018b8f6a20b0      0t0  TCP 127.0.0.1:58181 (LISTEN)
+    lsof> Co\x20Vua 33331 macbook   40u  IPv4 0xea1c3ffa5f6d8608      0t0  TCP 127.0.0.1:58183 (LISTEN)
+    lsof> Co\x20Vua 33331 macbook   76u  IPv4 0x7e611bb8f5523f89      0t0  TCP *:8787 (LISTEN)
+[PASS] hosting opens a listening socket on all interfaces (0.0.0.0) :: pid 33331
+[PASS] "Copy address" puts IP:port on the clipboard :: 192.168.110.56:8787
+[FAIL] macOS Local Network permission is granted to the app under test :: BLOCKED - mDNS checks below are NOT VERIFIED. Allow the app in System Settings > Privacy & Security > Local Network (or click Allow on the prompt) and re-run.
+[PASS] the host screen tells the player the network is blocked :: macOS is blocking this app from the local network, so other players cannot be found or reached. Allow it in System Settings > Privacy & Security > Local Network, then try again.
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/02b-host-blocked-warning.png
+[PASS] closing the lobby stops the relay :: Co\x20Vua 33331 macbook   40u  IPv4 0xea1c3ffa5f6d8608      0t0  TCP 127.0.0.1:58183 (LISTEN)
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/03-join-typed-address-while-blocked.png
+[PASS] typing the host's LAN address seats both app instances :: [room] created 6NXRW (1 open) / [room] 6NXRW joined as b
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/04-host-in-game.png
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/05-guest-in-game.png
+[PASS] the relay keeps running during the game
+[PASS] quitting the host frees the port :: nothing listening on 8787
+[PASS] a wrong address shows an error instead of spinning :: Could not reach that computer. Check that both are on the same Wi-Fi and the address is right.
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/06-join-manual-address.png
+[PASS] typing IP:port joins a host that mDNS never announced :: {"t":"peer","event":"joined","color":"b","name":"Challenger"}
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/07-joined-by-address.png
+
+APP GATE (packaged): 30/31 passed, 1 failed
+report -> /Volumes/SSD2TB/covua/desktop/evidence/report-packaged.json
+exit code: 1

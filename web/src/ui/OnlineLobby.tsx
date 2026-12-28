@@ -7,6 +7,7 @@ import {
   getDesktopLan,
   type LanDiscoveredHost,
   type LanHostInfo,
+  type LanNetworkStatus,
   type LanProbeFailure,
 } from "../net/desktopLan";
 import { OnlineClient, relayAvailable, type ConnectionStatus } from "../net/onlineClient";
@@ -71,6 +72,10 @@ const LAN_COPY = {
   connectButton: "Connect",
   connecting: "Riding to the hall...",
   unreachable: "Could not reach that computer. Check that both are on the same Wi-Fi and the address is right.",
+  blocked:
+    "macOS is blocking this app from the local network, so other players cannot be found or reached. " +
+    "Allow it in System Settings > Privacy & Security > Local Network, then try again.",
+  offline: "This computer is not connected to a Wi-Fi or wired network.",
 } as const;
 
 /** Why asking a LAN host for its open hall failed. */
@@ -124,6 +129,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
   const [lanHosts, setLanHosts] = useState<LanDiscoveredHost[]>([]);
   const [address, setAddress] = useState("");
   const [joiningId, setJoiningId] = useState<string | null>(null);
+  const [lanNetwork, setLanNetwork] = useState<LanNetworkStatus>("unknown");
   const stopHostOnDispose = useRef(false);
   const nameRef = useRef(name);
   useEffect(() => {
@@ -224,6 +230,31 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
       void lan.stopBrowse().catch(() => {});
     };
   }, [lan, tab, hosted]);
+
+  // macOS can silently refuse the app access to the local network. Keep
+  // measuring while a LAN screen is up, so the warning appears - and clears
+  // again the moment the player allows it - without a restart.
+  useEffect(() => {
+    if (!lan || (tab !== "join" && !hosted)) return;
+    let live = true;
+    const measure = (): void => {
+      lan
+        .checkLocalNetwork()
+        .then((result) => {
+          if (live) setLanNetwork(result.localNetwork);
+        })
+        .catch(() => {});
+    };
+    measure();
+    const timer = setInterval(measure, 3000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [lan, tab, hosted]);
+
+  const lanWarning =
+    lanNetwork === "blocked" ? LAN_COPY.blocked : lanNetwork === "offline" ? LAN_COPY.offline : null;
 
   const persistName = useCallback((value: string) => {
     setName(value);
@@ -370,6 +401,14 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
 
             {lan ? (
               <div className="space-y-2 text-center" data-testid="lan-host-info">
+                {lanWarning ? (
+                  <p
+                    className="rounded border border-[#8a6d3b]/40 bg-[#3a2d18]/40 px-3 py-2 text-left text-xs leading-relaxed text-[#d9c489]"
+                    data-testid="lan-warning"
+                  >
+                    {lanWarning}
+                  </p>
+                ) : null}
                 <p className="text-xs italic text-[#9c8b6c]">{LAN_COPY.hostedHint}</p>
                 <p className="mc-display pt-1 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
                   {LAN_COPY.addressTitle}
@@ -489,6 +528,14 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 </div>
               ) : lan ? (
                 <div className="mc-fade space-y-4">
+                  {lanWarning ? (
+                    <p
+                      className="rounded border border-[#8a6d3b]/40 bg-[#3a2d18]/40 px-3 py-2 text-xs leading-relaxed text-[#d9c489]"
+                      data-testid="lan-warning"
+                    >
+                      {lanWarning}
+                    </p>
+                  ) : null}
                   <div>
                     <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
                       {LAN_COPY.discoveredTitle}

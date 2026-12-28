@@ -1,0 +1,8 @@
+$ LAN_E2E_BIND=127.0.0.1 node server/e2e-lan.mjs   # relay bound to loopback only
+[PASS] LAN address is not loopback :: 192.168.110.56 (en0)
+[info] relay bound to 127.0.0.1:55888; clients will use ws://192.168.110.56:55888
+[FAIL] suite ran to completion :: connect ECONNREFUSED 192.168.110.56:55888
+[PASS] relay.close() frees the port
+
+LAN E2E (bind 127.0.0.1): 2/3 passed, 1 failed
+exit code: 1

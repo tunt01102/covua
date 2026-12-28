@@ -1,0 +1,15 @@
+$ node server/e2e-lan.mjs   # with relay.js temporarily patched so "moved" is NOT sent to the opponent
+[PASS] LAN address is not loopback :: 192.168.110.56 (en0)
+[info] relay bound to 0.0.0.0:55891; clients will use ws://192.168.110.56:55891
+[PASS] host connects through the LAN address :: 192.168.110.56:55891
+[PASS] host opens a room :: BP2SP
+[PASS] /lan probe over the LAN address lists the waiting room :: [{"code":"BP2SP","name":"Chu Nha"}]
+[PASS] /lan probe carries the host's name :: Chu Nha
+[PASS] guest joins through the LAN address and gets black :: b
+[PASS] the game starts once both are seated
+[PASS] a full room is no longer advertised by /lan :: []
+[FAIL] suite ran to completion :: guest: timed out waiting for "moved". Saw: nothing
+[PASS] relay.close() frees the port
+
+LAN E2E (bind 0.0.0.0): 9/10 passed, 1 failed
+exit code: 1

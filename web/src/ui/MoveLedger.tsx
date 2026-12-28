@@ -3,6 +3,7 @@ import { Check, Copy, ScrollText, Type } from "lucide-react";
 
 import { audio } from "../audio/audioManager";
 import type { Faction, GameResult, LedgerMove } from "../core/types";
+import { tOr, useT } from "../i18n";
 import { pieceGlyph } from "./Heraldry";
 
 interface MoveLedgerProps {
@@ -58,6 +59,7 @@ export const MoveLedger = memo(function MoveLedger({
   playing,
   onPreview,
 }: MoveLedgerProps) {
+  const t = useT();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const pinnedRef = useRef(true);
   const [figurine, setFigurine] = useState(true);
@@ -139,15 +141,15 @@ export const MoveLedger = memo(function MoveLedger({
       <div className="flex items-center justify-between gap-2 border-b border-[#8a652233] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ScrollText size={13} className="text-[#a89268]" />
-          <p className="mc-display text-[0.58rem] tracking-[0.3em] text-[#a89268]">Ledger</p>
+          <p className="mc-display text-[0.68rem] tracking-[0.3em] text-[#a89268]">{t("ledger.title")}</p>
         </div>
         <div className="flex items-center gap-1">
-          <span className="mc-display mr-1 text-[0.56rem] tracking-[0.18em] text-[#6f6450]">{moves.length} ply</span>
+          <span className="mc-display mr-1 text-[0.66rem] tracking-[0.18em] text-[#6f6450]">{t("ledger.count", { n: moves.length })}</span>
           <button
             type="button"
             className="mc-ledger-tool"
-            title={figurine ? "Show letter notation (Nf3)" : "Show figurine notation (♞f3)"}
-            aria-label="Toggle notation style"
+            title={figurine ? t("ledger.notation.letters") : t("ledger.notation.figurines")}
+            aria-label={t("ledger.notation.aria")}
             data-active={!figurine}
             onClick={() => {
               audio.blip("hover");
@@ -159,8 +161,8 @@ export const MoveLedger = memo(function MoveLedger({
           <button
             type="button"
             className="mc-ledger-tool"
-            title="Copy the game record (PGN)"
-            aria-label="Copy PGN"
+            title={t("ledger.copy")}
+            aria-label={t("ledger.copy.aria")}
             disabled={!pgn}
             onClick={copyPgn}
           >
@@ -177,9 +179,9 @@ export const MoveLedger = memo(function MoveLedger({
       >
         {rows.length === 0 ? (
           <p className="px-2 py-8 text-center text-xs italic leading-relaxed text-[#7d6f57]">
-            The scribe waits.
+            {t("ledger.empty.line1")}
             <br />
-            No moves recorded yet.
+            {t("ledger.empty.line2")}
           </p>
         ) : (
           <>
@@ -231,7 +233,7 @@ export const MoveLedger = memo(function MoveLedger({
       {token ? (
         <div className="border-t border-[#8a652233] px-3 py-2 text-center">
           <p className="mc-display mc-ledger-result text-[0.92rem] tracking-[0.22em] text-[#f2dcaa]">{token}</p>
-          <p className="text-[0.62rem] italic tracking-wide text-[#8d7d61]">by {result?.reason}</p>
+          <p className="text-[0.62rem] italic tracking-wide text-[#8d7d61]">{result ? tOr(`reason.${result.reason}`, result.reason) : ""}</p>
         </div>
       ) : null}
     </div>
@@ -250,9 +252,10 @@ interface MoveCellProps {
 }
 
 function MoveCell({ move, figurine, isLast, isActive, pending, thinking, onHover, onPick }: MoveCellProps) {
+  const t = useT();
   if (!move) {
     return pending ? (
-      <span className="mc-ledger-pending" aria-label={thinking ? "Opponent is thinking" : "Awaiting move"}>
+      <span className="mc-ledger-pending" aria-label={thinking ? t("ledger.pending.thinking") : t("ledger.pending.waiting")}>
         <i />
         <i />
         <i />

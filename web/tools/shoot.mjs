@@ -1,6 +1,11 @@
 // Visual harness: serves dist/ on a local port, opens a URL in headless Chromium
 // and saves a burst of screenshots. Usage:
 //   node tools/shoot.mjs <outPrefix> "<query string>" <firstMs> <everyMs> <count> [width height]
+// Optional environment:
+//   SHOOT_LANG=vi|en    preselect the UI language (written to localStorage before load)
+//   SHOOT_STEPS='[...]' JSON list of steps run after load and before the first shot:
+//                       {"waitFor":"css"} {"click":"css"} {"wait":ms} {"eval":"js"} {"key":"Escape"}
+//                       ("optional":true on a step ignores a selector that never shows up)
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -23,7 +28,22 @@ const page = await browser.newPage({ viewport: { width: Number(w), height: Numbe
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 300)));
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(`[${m.type()}] ${m.text().slice(0, 300)}`); });
+const lang = process.env.SHOOT_LANG;
+if (lang) await page.addInitScript((value) => { try { localStorage.setItem("covua.lang", value); } catch {} }, lang);
 await page.goto(`http://localhost:${port}/?${query}`, { waitUntil: "load" });
+await page.evaluate(() => document.fonts.ready);
+for (const step of JSON.parse(process.env.SHOOT_STEPS ?? "[]")) {
+  try {
+    if (step.waitFor) await page.waitForSelector(step.waitFor, { timeout: step.timeout ?? 60000 });
+    if (step.click) await page.click(step.click, { timeout: step.timeout ?? 60000 });
+    if (step.key) await page.keyboard.press(step.key);
+    if (step.eval) console.log("EVAL", JSON.stringify(await page.evaluate(step.eval)));
+    if (step.wait) await page.waitForTimeout(step.wait);
+  } catch (error) {
+    if (!step.optional) throw error;
+  }
+}
+await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(Number(first));
 for (let i = 0; i < Number(count); i += 1) {
   await page.screenshot({ path: `${prefix}-${String(i).padStart(2, "0")}.png` });

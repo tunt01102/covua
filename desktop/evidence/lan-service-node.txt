@@ -1,0 +1,56 @@
+$ node test/lan-service.mjs
+[PASS] parses a bare IP with the default port
+[PASS] parses IP:port
+[PASS] parses a pasted ws:// URL
+[PASS] accepts a .local host name
+[PASS] rejects an out-of-range octet
+[PASS] rejects a truncated IP
+[PASS] rejects junk
+    (host) [net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)
+    (host) [lan] hosting on 0.0.0.0:8787
+[PASS] startHost returns a port and a loopback URL :: ws://127.0.0.1:8787
+[PASS] host screen lists this machine's LAN address first :: 192.168.110.56, 10.0.0.1, 100.66.76.95
+[PASS] the relay listens on ALL interfaces (lsof shows *:port) :: node    34482 macbook   12u  IPv4 0x5c08e0e4d35421c1      0t0  TCP *:8787 (LISTEN)
+    (host) [room] created NYV5S (1 open)
+    (host) [lan] mDNS up on 192.168.110.56 (en0)
+    (host) [lan] advertising _covua-chess._tcp "Tu @ M4Max" port 8787 code NYV5S
+    (host) [lan] local network: ok
+[PASS] announce marks the host as advertised
+[PASS] the OS allows this process on the local network (else the mDNS checks below cannot pass) :: ok
+[PASS] dns-sd -B (mDNSResponder) sees the advertisement ::  5:29:26.938  Add        2  14 local.               _covua-chess._tcp.   Tu @ M4Max
+    (join) [lan] mDNS up on 192.168.110.56 (en0)
+    (join) [lan] local network: ok
+[PASS] a second LanService discovers the host over mDNS :: {"id":"Tu @ M4Max._covua-chess._tcp.local","name":"Tu","computer":"M4Max","host":"192.168.110.56","port":8787,"code":"NYV5S","version":1,"compatible":true}
+[PASS] discovery carries name, port and room code
+[PASS] discovery resolves to a non-loopback IPv4 :: 192.168.110.56
+[PASS] probe over the LAN address returns the open room :: {"ok":true,"host":"192.168.110.56","port":8787,"url":"ws://192.168.110.56:8787","name":"Tu","code":"NYV5S"}
+[PASS] probe of a dead port reports unreachable :: unreachable
+[PASS] probe of nonsense reports bad-address
+    (host) [room] NYV5S joined as b
+[PASS] guest joins via the probed URL and code
+[PASS] host's move reaches the guest :: d4
+[PASS] a full room is reported as no-room :: no-room
+    (recover) [net] port 8787 is taken - falling back to a free port
+    (recover) [net] King's Gambit relay listening on 0.0.0.0:58696 (protocol v1)
+    (recover) [lan] hosting on 0.0.0.0:58696
+[PASS] a second host on the same machine falls back to a free port :: 8787 -> 58696
+    (recover) [lan] mDNS up on 192.168.110.56 (en0)
+    (recover) [lan] advertising _covua-chess._tcp "Hoi Phuc @ M4Max" port 58696 code BCDFG
+    (recover) [lan] local network access is BLOCKED for this app (allow it in System Settings > Privacy & Security > Local Network)
+[PASS] a blocked network is reported to the host screen :: blocked
+    (recover) [lan] local network: ok
+    (recover) [lan] mDNS up on 192.168.110.56 (en0)
+    (recover) [lan] advertising _covua-chess._tcp "Hoi Phuc @ M4Max" port 58696 code BCDFG
+    (recover) [lan] mDNS restarted after local network access was granted
+[PASS] the block lifting is noticed
+[PASS] after the mDNS restart the advertisement is visible to dns-sd ::  5:29:30.111  Add        2  14 local.               _covua-chess._tcp.   Hoi Phuc @ M4Max
+    (recover) [lan] hosting stopped
+    (host) [lan] hosting stopped
+[PASS] stopHost closes the listening socket :: port 8787
+[PASS] stopHost drops connected players
+[PASS] the host disappears from the other player's list (mDNS goodbye) :: []
+[PASS] dns-sd -B no longer lists the host
+[PASS] isHosting() is false after stopHost
+
+LAN SERVICE: 31/31 passed, 0 failed
+exit code: 0

@@ -1,0 +1,75 @@
+# Cờ Vua Chiến Binh - macOS packaging (universal DMG, ad-hoc signed).
+# Build:  npm run dist     (see README.md)
+
+appId: com.covua.chienbinh
+# ASCII on purpose: this names the .app bundle, the executable and the DMG.
+# The Vietnamese name is the *display* name (extendInfo below).
+productName: Co Vua Chien Binh
+copyright: MIT licensed. Based on King's Gambit.
+
+directories:
+  output: dist
+  buildResources: build
+
+# Main-process code -> app.asar. The relay lives in ../server and is shared
+# with `node server/index.js`; it is copied in as /server so that its imports
+# of `ws` and `chess.js` resolve against this package's node_modules.
+files:
+  - package.json
+  - src/**/*
+  - from: ../server
+    to: server
+    filter:
+      - relay.js
+      - room.js
+      - protocolConstants.js
+      - lanAddresses.js
+
+# The built game (~200 MB of GLB models) stays OUTSIDE the asar so the custom
+# protocol can stream files straight from disk: Contents/Resources/web.
+extraResources:
+  - from: ../web/dist
+    to: web
+    filter:
+      - "**/*"
+      - "!**/.DS_Store"
+
+asar: true
+npmRebuild: false # no native modules
+electronLanguages:
+  - en
+  - vi
+
+mac:
+  target:
+    - target: dmg
+      arch: universal
+  category: public.app-category.board-games
+  icon: ../web/public/icon.png
+  artifactName: "Co Vua Chien Binh-${version}-${arch}.${ext}"
+  minimumSystemVersion: "12.0"
+  # No Apple Developer certificate: ad-hoc signature ("-"), no hardened
+  # runtime, no notarisation. Apple Silicon refuses to run unsigned code, so
+  # ad-hoc signing is the minimum that launches.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+  extendInfo:
+    # Display name only. Do NOT override CFBundleName: Electron locates its
+    # "<CFBundleName> Helper.app" processes by it and aborts at launch
+    # ("Unable to find helper app") when it differs from productName.
+    CFBundleDisplayName: Cờ Vua Chiến Binh
+    # Without these two keys macOS silently blocks mDNS discovery and LAN
+    # connections instead of asking the player.
+    NSLocalNetworkUsageDescription: "Cờ Vua Chiến Binh tìm và kết nối với người chơi khác trong cùng mạng Wi-Fi để chơi hai người. / Finds and connects to other players on the same Wi-Fi for two-player games."
+    NSBonjourServices:
+      - _covua-chess._tcp
+    LSApplicationCategoryType: public.app-category.board-games
+
+dmg:
+  title: "Co Vua Chien Binh"
+  sign: false
+  writeUpdateInfo: false
+
+publish: null

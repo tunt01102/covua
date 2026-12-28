@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import type { GameSnapshot, LedgerMove, PieceKind } from "../core/types";
+import { difficultyName, sideName, tOr, useT, type MessageKey } from "../i18n";
 import { ARENA_LOOKS, ARENA_ORDER, type ArenaTheme } from "../scene/arena";
 import type { CameraPreset } from "../scene/sceneEngine";
 import { Crest, Hourglass, pieceGlyph } from "./Heraldry";
@@ -58,17 +59,11 @@ const DEMO_SPEEDS: { label: string; value: number }[] = [
   { label: "4×", value: 4 },
 ];
 
-const DIFFICULTY_SHORT: Record<string, string> = {
-  easy: "Squire",
-  medium: "Knight",
-  hard: "Warlord",
-};
-
-const CAMERA_BUTTONS: { key: CameraPreset; label: string }[] = [
-  { key: "white", label: "Ivory" },
-  { key: "black", label: "Obsidian" },
-  { key: "top", label: "Overhead" },
-  { key: "cinematic", label: "Cinematic" },
+const CAMERA_BUTTONS: { key: CameraPreset; label: MessageKey }[] = [
+  { key: "white", label: "hud.camera.white" },
+  { key: "black", label: "hud.camera.black" },
+  { key: "top", label: "hud.camera.top" },
+  { key: "cinematic", label: "hud.camera.cinematic" },
 ];
 
 function formatClock(ms: number): string {
@@ -102,6 +97,7 @@ export function Hud({
   onDemoRestart,
   onToggleCinema,
 }: HudProps) {
+  const t = useT();
   const [chronicleOpen, setChronicleOpen] = useState(false);
   const [cameraMenuOpen, setCameraMenuOpen] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>(() =>
@@ -190,9 +186,11 @@ export function Hud({
   const spoils = (
     <div className="mc-slate mc-goldleaf px-4 py-3">
       <div className="flex items-center justify-between">
-        <p className="mc-display text-[0.6rem] tracking-[0.34em] text-[#a89268]">Spoils</p>
+        <p className="mc-display text-[0.68rem] tracking-[0.3em] text-[#a89268]">{t("hud.captured")}</p>
         <span className="mc-display text-[0.72rem] text-[#e2c98f]">
-          {diff === 0 ? "even" : diff > 0 ? `ivory +${diff}` : `obsidian +${-diff}`}
+          {diff === 0
+            ? t("hud.material.even")
+            : t("hud.material.lead", { side: sideName(diff > 0 ? "w" : "b"), n: Math.abs(diff) })}
         </span>
       </div>
       <div className="mt-2 space-y-1.5">
@@ -209,28 +207,26 @@ export function Hud({
         <div className="mc-slate mc-goldleaf pointer-events-auto flex items-center gap-3 px-3 py-2.5">
           <Crest faction={snapshot.turn} size={26} active />
           <div>
-            <p className="mc-display text-[0.58rem] tracking-[0.3em] text-[#a89268]">
+            <p className="mc-display text-[0.68rem] tracking-[0.3em] text-[#a89268]">
               {demo
-                ? `Showcase · duel ${snapshot.demoRound}`
+                ? t("hud.status.demo", { n: snapshot.demoRound })
                 : snapshot.status === "over"
-                  ? "Battle ended"
+                  ? t("hud.status.over")
                   : snapshot.thinking
-                    ? "Council of war"
-                    : "To move"}
+                    ? t("hud.status.thinking")
+                    : t("hud.status.toMove")}
             </p>
             <p className="mc-display text-sm text-[#f2e2bd]">
               {snapshot.status === "over"
                 ? "—"
                 : snapshot.thinking
-                  ? "Thinking…"
-                  : snapshot.turn === "w"
-                    ? "Ivory"
-                    : "Obsidian"}
+                  ? t("hud.thinking")
+                  : sideName(snapshot.turn)}
             </p>
           </div>
           {snapshot.inCheck && snapshot.status === "playing" ? (
             <span className="mc-danger-flash mc-display rounded-sm border border-[#a8342a] px-2 py-1 text-[0.6rem] tracking-[0.24em] text-[#ff9a8a]">
-              CHECK
+              {t("hud.check")}
             </span>
           ) : null}
           {snapshot.thinking ? (
@@ -258,33 +254,33 @@ export function Hud({
           ) : null}
 
           {demo ? (
-            <IconButton title="Hide the interface for recording (C)" onClick={onToggleCinema}>
+            <IconButton title={t("hud.hideUi")} onClick={onToggleCinema}>
               <EyeOff size={16} />
             </IconButton>
           ) : (
             <>
-              <IconButton title="Undo" onClick={onUndo} disabled={!snapshot.canUndo}>
+              <IconButton title={t("hud.undo")} onClick={onUndo} disabled={!snapshot.canUndo}>
                 <RotateCcw size={16} />
               </IconButton>
-              <IconButton title="Resign" onClick={onResign} disabled={snapshot.status !== "playing"} danger>
+              <IconButton title={t("hud.resign")} onClick={onResign} disabled={snapshot.status !== "playing"} danger>
                 <Flag size={16} />
               </IconButton>
             </>
           )}
-          <IconButton title="New game" onClick={onNewGame}>
+          <IconButton title={t("hud.newGame")} onClick={onNewGame}>
             <Swords size={16} />
           </IconButton>
-          <IconButton title={muted ? "Unmute" : "Mute"} onClick={onToggleSound}>
+          <IconButton title={muted ? t("hud.unmute") : t("hud.mute")} onClick={onToggleSound}>
             {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </IconButton>
-          <IconButton title="Fullscreen" onClick={onFullscreen}>
+          <IconButton title={t("hud.fullscreen")} onClick={onFullscreen}>
             <Maximize size={16} />
           </IconButton>
-          <IconButton title="Flip view 180° (F)" onClick={onFlipCamera} active={cameraFlipped}>
+          <IconButton title={t("hud.flip")} onClick={onFlipCamera} active={cameraFlipped}>
             <Repeat size={16} />
           </IconButton>
           <IconButton
-            title={tactical ? "Back to the 3D hall (T)" : "Tactical 2D map — read the whole board (T)"}
+            title={tactical ? t("hud.tactical.off") : t("hud.tactical.on")}
             onClick={onToggleTactical}
             active={tactical}
           >
@@ -294,15 +290,15 @@ export function Hud({
           {/* Camera views live in a dropdown so nothing floats over the board */}
           <div className="relative" ref={cameraMenuRef}>
             <IconButton
-              title="Camera views"
+              title={t("hud.cameraViews")}
               onClick={() => setCameraMenuOpen((open) => !open)}
               active={cameraMenuOpen}
             >
               <Video size={16} />
             </IconButton>
             {cameraMenuOpen ? (
-              <div className="mc-cam-menu mc-slate absolute right-0 top-[calc(100%+0.4rem)] z-30 w-44 p-2">
-                <p className="mc-display px-1 pb-1.5 text-[0.52rem] tracking-[0.3em] text-[#a89268]">Camera</p>
+              <div className="mc-cam-menu mc-slate absolute right-0 top-[calc(100%+0.4rem)] z-30 w-56 p-2">
+                <p className="mc-display px-1 pb-1.5 text-[0.64rem] tracking-[0.3em] text-[#a89268]">{t("hud.camera")}</p>
                 <div className="flex flex-col gap-1">
                   {CAMERA_BUTTONS.map((button) => (
                     <button
@@ -312,7 +308,7 @@ export function Hud({
                       data-active={!tactical && activePreset === button.key}
                       onClick={() => pickCamera(button.key)}
                     >
-                      {button.label}
+                      {t(button.label)}
                     </button>
                   ))}
                   <button
@@ -323,11 +319,11 @@ export function Hud({
                       setCameraMenuOpen(false);
                       onToggleTactical();
                     }}
-                    title="Flat overhead map — no figures in the way (T)"
+                    title={t("hud.camera.tactical.title")}
                     aria-pressed={tactical}
                   >
                     <LayoutGrid size={13} />
-                    Tactical 2D
+                    {t("hud.camera.tactical")}
                   </button>
                   <div className="mc-rule my-1 opacity-60" />
                   <button
@@ -335,7 +331,7 @@ export function Hud({
                     className="mc-chip mc-chip-flip flex w-full items-center gap-1.5"
                     data-active={cameraFlipped}
                     onClick={onFlipCamera}
-                    title="Swing the camera to the opposite side (F)"
+                    title={t("hud.camera.flip.title")}
                     aria-pressed={cameraFlipped}
                   >
                     <Repeat
@@ -343,12 +339,12 @@ export function Hud({
                       className="mc-flip-icon"
                       style={{ transform: cameraFlipped ? "rotate(180deg)" : "none" }}
                     />
-                    Flip 180°
+                    {t("hud.camera.flip")}
                   </button>
                 </div>
 
-                <p className="mc-display px-1 pb-1.5 pt-3 text-[0.52rem] tracking-[0.3em] text-[#a89268]">
-                  Battleground
+                <p className="mc-display px-1 pb-1.5 pt-3 text-[0.64rem] tracking-[0.3em] text-[#a89268]">
+                  {t("hud.battleground")}
                 </p>
                 <div className="flex flex-col gap-1">
                   {ARENA_ORDER.map((theme) => (
@@ -358,10 +354,10 @@ export function Hud({
                       className="mc-chip flex w-full items-center gap-2 text-left"
                       data-active={arena === theme}
                       onClick={() => onArena(theme)}
-                      title={ARENA_LOOKS[theme].note}
+                      title={tOr(`arena.${theme}.note`, ARENA_LOOKS[theme].note)}
                     >
                       <span className="mc-arena-dot" data-arena={theme} />
-                      {ARENA_LOOKS[theme].label}
+                      {tOr(`arena.${theme}.label`, ARENA_LOOKS[theme].label)}
                     </button>
                   ))}
                 </div>
@@ -369,7 +365,7 @@ export function Hud({
             ) : null}
           </div>
 
-          <IconButton title="Settings" onClick={onSettings}>
+          <IconButton title={t("hud.settings")} onClick={onSettings}>
             <SettingsIcon size={16} />
           </IconButton>
         </div>
@@ -398,8 +394,8 @@ export function Hud({
           className="mc-chronicle-fab pointer-events-auto"
           data-open={chronicleOpen || undefined}
           onClick={() => setChronicleOpen((open) => !open)}
-          title={chronicleOpen ? "Close the chronicle (H)" : "Chronicle — move record (H)"}
-          aria-label="Toggle the move chronicle"
+          title={chronicleOpen ? t("hud.chronicle.close") : t("hud.chronicle.open")}
+          aria-label={t("hud.chronicle.aria")}
           aria-expanded={chronicleOpen}
         >
           {chronicleOpen ? <X size={16} /> : <ScrollText size={16} />}
@@ -419,8 +415,8 @@ export function Hud({
             type="button"
             className="mc-demo-play"
             onClick={onTogglePause}
-            title={snapshot.paused ? "Resume the showcase (Space)" : "Pause the showcase (Space)"}
-            aria-label={snapshot.paused ? "Resume the showcase" : "Pause the showcase"}
+            title={snapshot.paused ? t("hud.demo.resume.title") : t("hud.demo.pause.title")}
+            aria-label={snapshot.paused ? t("hud.demo.resume") : t("hud.demo.pause")}
           >
             {snapshot.paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -435,7 +431,7 @@ export function Hud({
                 className="mc-chip mc-demo-speed"
                 data-active={demo.speed === option.value}
                 onClick={() => onDemoSpeed(option.value)}
-                title={`Play at ${option.label}`}
+                title={t("hud.demo.speed.title", { speed: option.label })}
               >
                 {option.label}
               </button>
@@ -449,30 +445,30 @@ export function Hud({
             className="mc-chip mc-demo-speed flex items-center gap-1.5"
             data-active={demo.autoRematch}
             onClick={() => onDemoLoop(!demo.autoRematch)}
-            title="Start a fresh duel when this one ends"
+            title={t("hud.demo.loop.title")}
             aria-pressed={demo.autoRematch}
           >
-            <Repeat size={12} /> loop
+            <Repeat size={12} /> {t("hud.demo.loop")}
           </button>
           <button
             type="button"
             className="mc-chip mc-demo-speed flex items-center gap-1.5"
             onClick={onDemoRestart}
-            title="Restart the duel now"
+            title={t("hud.demo.restart.title")}
           >
-            <RotateCw size={12} /> new duel
+            <RotateCw size={12} /> {t("hud.demo.restart")}
           </button>
 
           <div className="mc-demo-sep hidden sm:block" />
 
-          <span className="mc-display hidden items-center gap-1.5 text-[0.58rem] tracking-[0.22em] text-[#a89268] sm:flex">
+          <span className="mc-display hidden items-center gap-1.5 text-[0.68rem] tracking-[0.22em] text-[#a89268] sm:flex">
             <Clapperboard size={12} />
-            {DIFFICULTY_SHORT[demo.white] ?? demo.white} vs {DIFFICULTY_SHORT[demo.black] ?? demo.black}
+            {t("hud.demo.versus", { white: difficultyName(demo.white), black: difficultyName(demo.black) })}
           </span>
 
-          {snapshot.paused ? <span className="mc-demo-flag mc-pulse">PAUSED</span> : null}
+          {snapshot.paused ? <span className="mc-demo-flag mc-pulse">{t("hud.demo.paused")}</span> : null}
           {snapshot.status === "over" && demo.autoRematch ? (
-            <span className="mc-demo-flag mc-pulse">NEXT DUEL…</span>
+            <span className="mc-demo-flag mc-pulse">{t("hud.demo.next")}</span>
           ) : null}
         </div>
       ) : null}
@@ -511,12 +507,13 @@ function ClockFace({
   active: boolean;
   faction: "w" | "b";
 }) {
+  useT();
   const urgent = ms < 30_000;
   return (
     <div className="flex items-center gap-1.5" style={{ opacity: active ? 1 : 0.55 }}>
       <Hourglass ratio={initial > 0 ? ms / initial : 0} urgent={urgent} />
       <div>
-        <p className="mc-display text-[0.5rem] tracking-[0.2em] text-[#a89268]">{faction === "w" ? "IVORY" : "OBSIDIAN"}</p>
+        <p className="mc-display text-[0.62rem] uppercase tracking-[0.2em] text-[#a89268]">{sideName(faction)}</p>
         <p className={`mc-display text-sm ${urgent ? "text-[#ff8f7d]" : "text-[#f2e2bd]"}`}>{formatClock(ms)}</p>
       </div>
     </div>

@@ -20,6 +20,14 @@ export interface LanAddress {
   tunnel: boolean;
 }
 
+/**
+ * Whether the operating system lets the app use the local network.
+ * "blocked" = macOS Local Network privacy has refused the app: discovery,
+ * advertising and joining another computer all fail silently until the player
+ * allows it in System Settings > Privacy & Security > Local Network.
+ */
+export type LanNetworkStatus = "ok" | "blocked" | "offline" | "unknown";
+
 export interface LanHostInfo {
   port: number;
   /** Loopback URL the host's own client connects to. */
@@ -28,6 +36,7 @@ export interface LanHostInfo {
   addresses: LanAddress[];
   computerName: string;
   advertised: boolean;
+  localNetwork: LanNetworkStatus;
 }
 
 export interface LanDiscoveredHost {
@@ -68,6 +77,8 @@ export interface DesktopLanApi {
   onHosts(listener: (hosts: LanDiscoveredHost[]) => void): () => void;
   /** Asks "IP[:port]" for its open room. */
   probe(address: string): Promise<LanProbeResult>;
+  /** Re-measures local network access (cheap; safe to poll every few seconds). */
+  checkLocalNetwork(): Promise<{ localNetwork: LanNetworkStatus }>;
 }
 
 export interface DesktopApi {

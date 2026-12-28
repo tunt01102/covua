@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { audio } from "../audio/audioManager";
 import { GameController } from "../core/gameController";
 import type { LedgerMove } from "../core/types";
-import { Clapperboard } from "lucide-react";
+import { Clapperboard, Swords } from "lucide-react";
 import { ARENA_LOOKS, DEFAULT_ARENA, type ArenaTheme } from "../scene/arena";
 import { DEFAULT_ERA, ERAS, type EraId } from "../scene/eras";
 import { detectQualityPreset, type QualityPreset } from "../scene/quality";
 import { readReviewState } from "../scene/reviewState";
-import { SceneEngine, type CameraPreset } from "../scene/sceneEngine";
+import { SceneEngine, type CameraPreset, type DuelBanner } from "../scene/sceneEngine";
+import { pieceOfSide, t as translate, useT } from "../i18n";
 import { GameOverModal } from "./GameOverModal";
 import { Hud } from "./Hud";
 import { MainMenu, type MatchConfig } from "./MainMenu";
@@ -16,7 +17,8 @@ import { OnlineBridge } from "../net/onlineBridge";
 import type { ConnectionStatus } from "../net/onlineClient";
 import { normaliseRoomCode } from "../net/protocol";
 import { OnlineLobby, type OnlineSession } from "./OnlineLobby";
-import { SettingsPanel, type GameSettings } from "./SettingsPanel";
+import { pieceGlyph } from "./Heraldry";
+import { qualityName, SettingsPanel, type GameSettings } from "./SettingsPanel";
 import { useGameSnapshot } from "./useGameSnapshot";
 import "./medieval.css";
 
@@ -25,6 +27,7 @@ type Phase = "loading" | "menu" | "lobby" | "playing";
 const ATTRACT_DELAY_MS = 30_000;
 
 export function GameShell() {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<SceneEngine | null>(null);
   const attractTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,6 +49,7 @@ export function GameShell() {
     rotateBoard: true,
     rankBadges: true,
     muted: false,
+    musicVolume: audio.musicVolume,
   }));
 
   /**
@@ -87,6 +91,11 @@ export function GameShell() {
   const [cinema, setCinema] = useState(false);
   /** Pending staged review move - cleared on unmount so it cannot leak. */
   const stagedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The capture duel on stage right now, or null. Drives the letterbox. */
+  const [duel, setDuel] = useState<DuelBanner | null>(null);
+  /** Last duel shown, so the banner keeps its text while it animates out. */
+  const lastDuel = useRef<DuelBanner | null>(null);
+  if (duel) lastDuel.current = duel;
 
   // ------------------------------------------------------------------ online
   /** Live online session. Null in every offline mode. */
@@ -120,13 +129,14 @@ export function GameShell() {
           onPromotionOpen: (open) => setPromotionOpen(open),
           onQualityAdjusted: (preset) => {
             setSettings((current) => ({ ...current, quality: preset }));
-            setNotice(`Graphics stepped down to ${preset} to hold a smooth frame rate.`);
+            setNotice(translate("notice.qualityLowered", { preset: qualityName(preset) }));
             setTimeout(() => setNotice(null), 5000);
           },
           onFps: (value) => setFps(value),
           onContextLost: () => setContextLost(true),
           onCameraFlipped: (flipped) => setCameraFlipped(flipped),
           onTacticalView: (active) => setTactical(active),
+          onDuel: (next) => setDuel(next),
         },
         detected,
         eraAtBoot === DEFAULT_ERA ? DEFAULT_ARENA : ERAS[eraAtBoot].arena,
@@ -181,6 +191,8 @@ export function GameShell() {
     return () => {
       if (stagedTimer.current) clearTimeout(stagedTimer.current);
       stagedTimer.current = null;
+      // A disposed engine never reports the end of its duel.
+      setDuel(null);
       engineRef.current = null;
       engine.dispose();
     };
@@ -213,6 +225,7 @@ export function GameShell() {
     engine.setRotateBoard(settings.rotateBoard);
     engine.setRankBadges(settings.rankBadges);
     audio.setMuted(settings.muted);
+    audio.setMusicVolume(settings.musicVolume);
   }, [settings, qualityPinned]);
 
   // ------------------------------------------------ manual graphics choice
@@ -227,7 +240,7 @@ export function GameShell() {
     setSettings((current) =>
       current.quality === preset ? current : { ...current, quality: preset },
     );
-    setNotice(`Graphics locked to ${preset} - automatic step-down is off.`);
+    setNotice(translate("notice.qualityLocked", { preset: qualityName(preset) }));
     setTimeout(() => setNotice(null), 5000);
   }, []);
 
@@ -237,7 +250,7 @@ export function GameShell() {
     setSettings((current) =>
       current.quality === detected ? current : { ...current, quality: detected },
     );
-    setNotice("Graphics back on auto - steps down if the frame rate drops.");
+    setNotice(translate("notice.qualityAuto"));
     setTimeout(() => setNotice(null), 5000);
   }, [detected]);
 
@@ -279,6 +292,9 @@ export function GameShell() {
   const startMatch = useCallback(
     (config: MatchConfig) => {
       stopAttract();
+      // A cutscene left over from the attract game or the previous match must
+      // not leave the fresh HUD inert.
+      setDuel(null);
       void audio.unlock();
       audio.blip("press");
       const engine = engineRef.current;
@@ -324,6 +340,7 @@ export function GameShell() {
   const handleSeated = useCallback(
     (session: OnlineSession) => {
       stopAttract();
+      setDuel(null);
       void audio.unlock();
       onlineRef.current = session;
       setOnline({ code: session.code, color: session.color });
@@ -373,6 +390,7 @@ export function GameShell() {
     engine?.setShowcase(false);
     engine?.setCameraPreset("cinematic");
     setCinema(false);
+    setDuel(null);
     setPhase("menu");
   }, [controller, endOnline]);
 
@@ -427,7 +445,7 @@ export function GameShell() {
   const handleRematch = useCallback(() => {
     if (bridgeRef.current) {
       bridgeRef.current.requestRematch();
-      setNotice("Rematch offered - waiting for your opponent.");
+      setNotice(translate("notice.rematchOffered"));
       setTimeout(() => setNotice(null), 4000);
       return;
     }
@@ -515,16 +533,14 @@ export function GameShell() {
         {unsupported ? (
           <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center px-6 text-center">
             <div className="mc-slate mc-goldleaf max-w-sm p-6">
-              <h2 className="mc-display text-lg text-[#f2e2bd]">The hall needs WebGL</h2>
-              <p className="mt-2 text-sm text-[#b7a88a]">
-                This browser cannot open a 3D (WebGL) context, so the hall cannot be drawn.
-              </p>
+              <h2 className="mc-display text-lg text-[#f2e2bd]">{t("webgl.title")}</h2>
+              <p className="mt-2 text-sm text-[#b7a88a]">{t("webgl.body")}</p>
               <ul className="mt-3 space-y-1 text-left text-xs text-[#b7a88a]">
-                <li>Firefox: Settings &gt; General &gt; Performance &gt; enable &quot;Use hardware acceleration&quot;, then restart the browser.</li>
-                <li>Firefox: in about:config, make sure webgl.disabled is false.</li>
-                <li>Chrome/Edge: Settings &gt; System &gt; enable &quot;Use graphics acceleration&quot;, then relaunch.</li>
-                <li>Remote-desktop and some VM sessions block 3D - try directly on the machine.</li>
-                <li>Update your graphics driver if the steps above do not help.</li>
+                <li>{t("webgl.tip.firefoxAccel")}</li>
+                <li>{t("webgl.tip.firefoxConfig")}</li>
+                <li>{t("webgl.tip.chrome")}</li>
+                <li>{t("webgl.tip.remote")}</li>
+                <li>{t("webgl.tip.driver")}</li>
               </ul>
             </div>
           </div>
@@ -549,23 +565,27 @@ export function GameShell() {
             <span className="mc-net" data-state={netStatus}>
               <span className="mc-net-dot" />
               {netStatus === "connected"
-                ? `HALL ${online.code}`
+                ? t("net.room", { code: online.code })
                 : netStatus === "reconnecting"
-                  ? "RECONNECTING"
+                  ? t("net.reconnecting")
                   : netStatus === "connecting"
-                    ? "CONNECTING"
-                    : "OFFLINE"}
+                    ? t("net.connecting")
+                    : t("net.offline")}
             </span>
           </div>
         ) : null}
 
         {phase === "playing" && online && !snapshot.networkReady && snapshot.status === "playing" ? (
           <div className="mc-fade mc-slate pointer-events-none absolute bottom-32 left-1/2 -translate-x-1/2 px-4 py-2 text-xs italic text-[#e4d3ac]">
-            Awaiting your opponent...
+            {t("net.waiting")}
           </div>
         ) : null}
 
         {phase === "playing" && !cinema ? (
+          // One layer for the whole HUD so a capture duel can fade it and make
+          // it inert in a single place. `isolate` keeps the HUD's own z-indexes
+          // inside this layer, below the letterbox and the modal panels.
+          <div className="mc-hud-layer" data-locked={duel ? "true" : undefined} inert={duel !== null}>
           <Hud
             snapshot={snapshot}
             muted={settings.muted}
@@ -590,15 +610,18 @@ export function GameShell() {
             onDemoRestart={handleDemoRestart}
             onToggleCinema={() => setCinema(true)}
           />
+          </div>
         ) : null}
+
+        {phase === "playing" && !cinema ? <DuelLetterbox duel={duel} last={lastDuel.current} /> : null}
 
         {phase === "playing" && cinema ? (
           <button
             type="button"
             className="mc-cinema-restore pointer-events-auto"
             onClick={() => setCinema(false)}
-            title="Show the interface again (C)"
-            aria-label="Show the interface again"
+            title={t("cinema.restore.title")}
+            aria-label={t("cinema.restore")}
           >
             <Clapperboard size={15} />
           </button>
@@ -607,7 +630,7 @@ export function GameShell() {
         {promotionOpen ? (
           <div className="mc-fade pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">
             <p className="mc-display mc-slate px-4 py-2 text-xs tracking-[0.28em] text-[#f0dfb6]">
-              CHOOSE THE NEW CHAMPION
+              {t("promotion.choose")}
             </p>
           </div>
         ) : null}
@@ -616,9 +639,10 @@ export function GameShell() {
           <button
             type="button"
             onClick={skipIntro}
+            data-testid="skip-intro"
             className="pointer-events-auto absolute inset-0 flex cursor-pointer items-end justify-center bg-transparent pb-10"
           >
-            <span className="mc-display mc-pulse text-[0.68rem] tracking-[0.4em] text-[#c8ab74]">CLICK TO SKIP</span>
+            <span className="mc-display mc-pulse text-[0.68rem] tracking-[0.4em] text-[#c8ab74]">{t("intro.skip")}</span>
           </button>
         ) : null}
 
@@ -655,12 +679,10 @@ export function GameShell() {
         {contextLost ? (
           <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-black/80 px-6 text-center">
             <div className="mc-slate mc-goldleaf max-w-sm p-6">
-              <h2 className="mc-display text-lg text-[#f2e2bd]">The hall went dark</h2>
-              <p className="mt-2 text-sm text-[#b7a88a]">
-                The graphics context was lost. Reload to relight the torches.
-              </p>
+              <h2 className="mc-display text-lg text-[#f2e2bd]">{t("contextLost.title")}</h2>
+              <p className="mt-2 text-sm text-[#b7a88a]">{t("contextLost.body")}</p>
               <button type="button" className="mc-btn mc-btn-primary mt-4 w-full" onClick={() => window.location.reload()}>
-                Reload
+                {t("contextLost.reload")}
               </button>
             </div>
           </div>
@@ -670,18 +692,64 @@ export function GameShell() {
   );
 }
 
+/**
+ * Cinematic frame for a capture duel: two black bars slide in from the top and
+ * bottom edges and the lower one carries the versus banner (attacker on the
+ * left). Always mounted while a match is on so the bars can animate out; it
+ * never takes pointer events and only animates transform/opacity, so it costs
+ * the canvas nothing.
+ */
+function DuelLetterbox({ duel, last }: { duel: DuelBanner | null; last: DuelBanner | null }) {
+  const t = useT();
+  const shown = duel ?? last;
+  return (
+    <div className="mc-letterbox" data-on={duel ? "true" : undefined} data-testid="duel-letterbox" aria-hidden={!duel}>
+      <div className="mc-letterbox-bar mc-letterbox-top" />
+      <div className="mc-letterbox-bar mc-letterbox-bottom">
+        {shown ? (
+          <p
+            className="mc-duel-banner"
+            role="status"
+            aria-label={t("duel.aria", {
+              attacker: pieceOfSide(shown.attacker.kind, shown.attacker.color),
+              defender: pieceOfSide(shown.defender.kind, shown.defender.color),
+            })}
+          >
+            <span className="mc-duel-side" data-side={shown.attacker.color} data-role="attacker">
+              <span className="mc-duel-glyph" aria-hidden="true">
+                {pieceGlyph(shown.attacker.kind)}
+              </span>
+              {pieceOfSide(shown.attacker.kind, shown.attacker.color)}
+            </span>
+            <Swords className="mc-duel-vs" size={22} aria-hidden="true" />
+            <span className="mc-duel-side" data-side={shown.defender.color} data-role="defender">
+              {pieceOfSide(shown.defender.kind, shown.defender.color)}
+              <span className="mc-duel-glyph" aria-hidden="true">
+                {pieceGlyph(shown.defender.kind)}
+              </span>
+            </span>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function LoadingScreen({ progress }: { progress: number }) {
+  const t = useT();
   return (
     <div className="mc-fade absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[#05060a]/85 px-6">
-      <p className="mc-display text-[0.62rem] tracking-[0.5em] text-[#a89268]">MUSTERING THE ARMIES</p>
-      <h1 className="mc-display mc-title-glow text-4xl text-[#f4e3bd]">KING&apos;S GAMBIT</h1>
+      <p className="mc-display text-[0.62rem] tracking-[0.5em] text-[#a89268]">{t("loading.kicker")}</p>
+      <h1 className="mc-display mc-title mc-title-glow text-center text-4xl font-bold uppercase text-[#f4e3bd]">
+        {t("app.title")}
+      </h1>
       <div className="h-[3px] w-64 overflow-hidden rounded-full bg-[#2a251c]">
         <div
           className="h-full rounded-full bg-gradient-to-r from-[#8a6522] via-[#f6dfa5] to-[#8a6522] transition-[width] duration-300"
           style={{ width: `${Math.round(progress * 100)}%` }}
         />
       </div>
-      <p className="text-xs italic text-[#7d6f57]">Carving {Math.round(progress * 6)} of 6 figures…</p>
+      <p className="text-xs italic text-[#7d6f57]">{t("loading.progress", { n: Math.round(progress * 6) })}</p>
     </div>
   );
 }
