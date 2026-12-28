@@ -477,6 +477,10 @@ export class SceneEngine {
   private rankBadges = true;
   /** Tournament games: a touched piece must be moved. Off unless the player asks for it. */
   private touchMove = false;
+  /** Counts camera moves, so a newer one takes the camera away from an older one still running. */
+  private cameraMoveId = 0;
+  /** Where the camera stood before the end-of-game close-up, to go back to when play starts again. */
+  private endReturn: CameraShot | null = null;
   private interactive = true;
   /** What to put back when the duel close-up ends (null: no duel on stage). */
   private lastDuelMarks: [string, number][] = [];
@@ -615,7 +619,10 @@ export class SceneEngine {
     this.factory.onClip((keys, name, clip) => this.adoptClip(keys, name, clip));
     this.controller.setAnimator((event) => this.animateMove(event));
     this.controller.on("state", (snapshot) => this.onState(snapshot));
-    this.controller.on("reset", () => this.rebuildPieces());
+    this.controller.on("reset", () => {
+      this.leaveEndCinematic();
+      this.rebuildPieces();
+    });
     this.controller.on("illegal", ({ from }) => this.rejectMove(from));
     this.controller.on("gameover", () => void this.playEndCinematic());
     this.handleResize();
@@ -3881,10 +3888,14 @@ export class SceneEngine {
     const fromTarget = this.controls.target.clone();
     const framed = this.framedShot(shot);
     this.controls.enabled = false;
+    const id = (this.cameraMoveId += 1);
     await this.tweens.to({
       duration,
       easing: Ease.inOutCubic,
       onUpdate: (t) => {
+        // A later move owns the camera now (a lesson's next step set up while
+        // the end-of-game close-up was still travelling, for one).
+        if (id !== this.cameraMoveId) return;
         this.camera.position.lerpVectors(fromPosition, framed.position, t);
         this.controls.target.lerpVectors(fromTarget, framed.target, t);
       },
@@ -4135,7 +4146,37 @@ export class SceneEngine {
       target: focus,
     };
     this.shake.add(0.35);
+    this.endReturn ??= { position: this.camera.position.clone(), target: this.controls.target.clone() };
     await this.moveCameraTo(shot, 2.4);
+  }
+
+  /**
+   * A new position is on the board after a game ended: leave the close-up on
+   * the fallen king. Without this a lesson's next step (or the next lesson)
+   * would be played from that close-up, with most of the board out of view.
+   */
+  private leaveEndCinematic(): void {
+    const back = this.endReturn;
+    if (!back) return;
+    this.endReturn = null;
+    this.postfx.setCinematic(false);
+    // Straight back to the stored framing (already fitted to the screen, so not through framedShot again).
+    const fromPosition = this.camera.position.clone();
+    const fromTarget = this.controls.target.clone();
+    const id = (this.cameraMoveId += 1);
+    void this.tweens
+      .to({
+        duration: 0.7,
+        easing: Ease.inOutCubic,
+        onUpdate: (t) => {
+          if (id !== this.cameraMoveId) return;
+          this.camera.position.lerpVectors(fromPosition, back.position, t);
+          this.controls.target.lerpVectors(fromTarget, back.target, t);
+        },
+      })
+      .then(() => {
+        if (id === this.cameraMoveId) this.controls.enabled = this.interactive;
+      });
   }
 
   // ---------------------------------------------------------------- promotion

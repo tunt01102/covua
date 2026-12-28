@@ -64,7 +64,14 @@ async function toMenu(page, base) {
 const move = (page, from, to, promo) => page.evaluate(([f, t, p]) => { void window.__kg.__engine.controller.tryMove(f, t, p ?? undefined); }, [from, to, promo ?? null]);
 /** A real mouse click on a square, at a point the engine's own picker resolves to it. */
 async function clickSquare(page, square) {
-  const point = await page.evaluate((sq) => window.__kg.pickPointFor(sq), square);
+  // A piece may still be walking to the square, or the camera settling: wait until the point stops moving.
+  let point = null;
+  for (let i = 0; i < 80; i += 1) {
+    const next = await page.evaluate((sq) => window.__kg.pickPointFor(sq), square);
+    if (point?.ok && next?.ok && Math.hypot(next.x - point.x, next.y - point.y) < 0.5) break;
+    point = next;
+    await page.waitForTimeout(150);
+  }
   if (!point?.ok) throw new Error(`square ${square} is not clickable`);
   await page.mouse.move(point.x, point.y);
   await page.mouse.click(point.x, point.y);
@@ -243,6 +250,7 @@ await page.locator('[data-testid="menu-school"]').click();
 const walked = [];
 check("a learner with a name is not asked for one again", (await page.locator('[data-testid="school-name-form"]').count()) === 0);
 const calledByName = [];
+const outOfView = [];
 for (const lesson of LESSONS) {
   await page.locator(`[data-testid="lesson-${lesson.id}"]`).click();
   await stage(page, "playing");
@@ -252,6 +260,8 @@ for (const lesson of LESSONS) {
     await stage(page, "playing");
     await page.waitForTimeout(700);
     const [from, to] = step.hint;
+    // The board must be in view: after a checkmate the camera closes in on the king, and has to come back.
+    if (!(await page.evaluate((sq) => window.__kg.pickPointFor(sq).ok, from))) outOfView.push(`${lesson.id} step ${i + 1}`);
     if (step.goal.kind === "move" && step.goal.accept[0].length === 5) {
       // By mouse, through the real promotion picker.
       await clickSquare(page, from);
@@ -276,17 +286,19 @@ for (const lesson of LESSONS) {
     }
     await stage(page, "correct", 90000);
     calledByName.push(/Bé Na/.test(await page.locator('[data-testid="lesson-status"]').innerText()));
-    await page.locator('[data-testid="lesson-continue"]:not([disabled])').click({ timeout: 60000 });
+    await page.locator('[data-testid="lesson-continue"]:not([disabled])').click({ timeout: 180000 });
   }
   await page.locator('[data-testid="lesson-done"]').waitFor({ timeout: 20000 });
   calledByName.push(/Chúc mừng Bé Na/.test(await page.locator('[data-testid="lesson-congrats"]').innerText()));
   calledByName.push(/Bé Na/.test(await page.locator('[data-testid="lesson-bye"]').innerText()));
   walked.push(lesson.id);
+  console.log(`    walked ${walked.length}/${LESSONS.length} ${lesson.id}`);
   await page.locator('[data-testid="lesson-back"]').click();
   await page.locator('[data-testid="school"]').waitFor();
 }
 const graduate = await stored(page);
 check(`all ${LESSONS.length} lessons can be completed on the real board`, walked.length === LESSONS.length && LESSONS.every((l) => graduate.lessons[l.id] === 3), `${walked.length} walked; stars=${JSON.stringify(graduate.lessons)}`);
+check("the piece to move is in view at every step of every lesson", outOfView.length === 0, outOfView.join(", "));
 check("the promotion lesson, done by mouse through the picker, made a queen", graduate.lessons.promotion === 3);
 check("finishing school with all gold stars earns the four school badges and a new title", ["school-first", "school-half", "school-all", "school-stars"].every((id) => graduate.badges[id]) && graduate.points === LESSONS.length * 9 && graduate.name === "Bé Na", `points=${graduate.points} badges=${Object.keys(graduate.badges)}`);
 await page.waitForTimeout(400);

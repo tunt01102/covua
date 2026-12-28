@@ -222,6 +222,13 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
   /** Position the current step started from, and how many moves were on the ledger then. */
   const stepFen = useRef("");
   const baseline = useRef(0);
+  /**
+   * The board shown has been seen at the step's starting point. Until then the
+   * snapshot may still be the previous lesson's, and when two lessons start
+   * from the same position (the openings all do) its moves replay perfectly
+   * from this step's position - so replaying them is not proof enough.
+   */
+  const armed = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const step = lesson.steps[index];
 
@@ -236,6 +243,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
       const fen = stepPositions(lesson)[stepIndex];
       const live = controller.getSnapshot();
       stepFen.current = fen;
+      armed.current = false;
       if (!restart && live.fen === fen) {
         // Carries straight on from the scripted reply: leave the board alone.
         baseline.current = live.moves.length;
@@ -307,7 +315,11 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
   // Judge the learner's move once the board has come to rest.
   useEffect(() => {
     if (stage !== "playing" || snapshot.busy || duelOn) return;
-    if (snapshot.moves.length <= baseline.current) return;
+    if (snapshot.moves.length <= baseline.current) {
+      armed.current = true;
+      return;
+    }
+    if (!armed.current) return;
     const last = snapshot.moves[snapshot.moves.length - 1];
     if (last.color !== "w") return;
     // Only judge moves that really were played from this step's position. The
