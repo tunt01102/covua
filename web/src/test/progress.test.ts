@@ -53,6 +53,19 @@ describe("ranking points", () => {
     expect(pointsFor(game({ difficulty: "hard", undoCount: 2 }))).toBe(35);
   });
 
+  it("does not pay for starting a game and giving up at once", () => {
+    const start = createProfile("p", "An");
+    for (const reason of ["resignation", "timeout"] as const) {
+      const quit = recordMatch(start, game({ outcome: "loss", reason, playerMoves: 0, matePiece: null }));
+      expect(quit.counted).toBe(false);
+      expect(quit.points).toBe(0);
+      expect(quit.profile.games).toBe(0);
+    }
+    // A real fight that ends in resignation, or a quick checkmate, still counts.
+    expect(recordMatch(start, game({ outcome: "loss", reason: "resignation", playerMoves: 25, matePiece: null })).profile.games).toBe(1);
+    expect(recordMatch(start, game({ outcome: "loss", reason: "checkmate", playerMoves: 3, matePiece: null })).points).toBe(LOSS_POINTS);
+  });
+
   it("never rewards the same game twice", () => {
     const first = recordMatch(createProfile("p", "An"), game({ id: "same" }));
     const again = recordMatch(first.profile, game({ id: "same" }));

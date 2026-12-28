@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, X } from "lucide-react";
 import { audio } from "../audio/audioManager";
 import type { GameController } from "../core/gameController";
-import { CHAPTERS, LESSONS, LESSON_IDS, lessonsIn, meetsGoal, type Lesson } from "../core/lessons";
+import { CHAPTERS, LESSONS, LESSON_IDS, lessonsIn, meetsGoal, stepPositions, type Lesson } from "../core/lessons";
 import { getActiveProfile, saveProfile, useActiveProfile } from "../core/profileStore";
 import { recordLesson, starsFor, type Reward } from "../core/progress";
 import type { GameSnapshot, PieceKind, SquareId } from "../core/types";
@@ -131,17 +131,17 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
 
   const setUp = useCallback(
     (stepIndex: number, restart: boolean) => {
-      const target = lesson.steps[stepIndex];
+      // Where this step is meant to start, worked out from the lesson itself -
+      // never from whatever happens to be on the board.
+      const fen = stepPositions(lesson)[stepIndex];
       const live = controller.getSnapshot();
-      if (target.fen || restart) {
-        const fen = target.fen ?? stepFen.current;
-        stepFen.current = fen;
+      stepFen.current = fen;
+      if (!restart && live.fen === fen) {
+        // Carries straight on from the scripted reply: leave the board alone.
+        baseline.current = live.moves.length;
+      } else {
         baseline.current = 0;
         controller.start({ mode: "hotseat", difficulty: "medium", playerColor: "w", clockMinutes: null, fen });
-      } else {
-        // Carries straight on from the scripted reply: leave the board alone.
-        stepFen.current = live.fen;
-        baseline.current = live.moves.length;
       }
       engine?.setInteractive(true);
       engine?.showHint([]);
@@ -164,6 +164,13 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
       pending.length = 0;
     };
   }, [lesson, engine, setUp]);
+
+  // The board only takes clicks while a move is being asked for. A lesson is a
+  // two-sided board underneath, so without this a child could move a black
+  // piece while the scripted reply is on its way.
+  useEffect(() => {
+    engine?.setInteractive(stage === "playing");
+  }, [engine, stage]);
 
   const finish = useCallback(() => {
     const earned = starsFor(slips.current.mistakes, slips.current.hints);

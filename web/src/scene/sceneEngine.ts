@@ -14,7 +14,7 @@ import { CastleHall, buildEnvironmentMap, disposeEnvironment } from "./environme
 import { EffectsSystem, ShakeSystem } from "./effects";
 import { FACTION_ACCENT, PieceFactory, PieceView, type ClipName, type TemplateKey } from "./pieces";
 import { PostFX } from "./postfx";
-import { QUALITY_SETTINGS, averageFps, type QualityPreset } from "./quality";
+import { AUTO_QUALITY_FLOOR, QUALITY_SETTINGS, averageFps, type QualityPreset } from "./quality";
 import { disposeSurfaces } from "./detail";
 import { readReviewState } from "./reviewState";
 import { SPELL_LOOK, SpellLightPool, SpellOrb } from "./spells";
@@ -1372,7 +1372,10 @@ export class SceneEngine {
     if (this.duelStage || this.motion.size > 0 || this.controller.getSnapshot().busy) return;
     const order: QualityPreset[] = ["low", "medium", "high", "ultra"];
     const index = order.indexOf(this.preset);
-    if (index <= 0) {
+    // The automatic guard stops at medium. "Low" drops to one pixel per point
+    // and switches the soldiers' animation off - soft on a Retina display and
+    // no duels worth watching - so it is only ever a deliberate Settings choice.
+    if (index <= order.indexOf(AUTO_QUALITY_FLOOR)) {
       this.autoAdjusted = true;
       return;
     }

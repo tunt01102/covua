@@ -473,9 +473,21 @@ export interface Reward {
 
 const RECENT_GAMES_KEPT = 30;
 
+/**
+ * A game given up almost before it began is not a game: starting and resigning
+ * (or letting the clock run out) over and over must not earn points or count
+ * towards the games-played badges.
+ */
+export const MIN_MOVES_TO_COUNT_A_FORFEIT = 10;
+
+export function isThrowaway(game: MatchSummary): boolean {
+  const forfeited = game.reason === "resignation" || game.reason === "timeout";
+  return game.outcome === "loss" && forfeited && game.playerMoves < MIN_MOVES_TO_COUNT_A_FORFEIT;
+}
+
 /** Applies one finished game against the computer. Idempotent per game id. */
 export function recordMatch(profile: Profile, game: MatchSummary, today = new Date().toISOString()): Reward {
-  if (profile.recentGames.includes(game.id)) {
+  if (profile.recentGames.includes(game.id) || isThrowaway(game)) {
     return { profile, points: 0, badges: [], promotedTo: null, counted: false };
   }
   const before = rankFor(profile.points);

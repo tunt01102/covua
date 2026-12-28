@@ -8,6 +8,8 @@ Cờ Vua Chiến Binh được ghép và phát triển từ các dự án mã ng
 | Luật cờ | [jhlywa/chess.js](https://github.com/jhlywa/chess.js) | BSD-2-Clause | Sinh nước đi, chiếu, chiếu hết, hoà |
 | Đồ hoạ 3D | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT | Dựng hình |
 | Máy cờ cấp Khó và Chuyên gia | [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js) 19 (lite, single-thread), bản WASM của [Stockfish](https://github.com/official-stockfish/Stockfish) | **GPL-3.0**, xem `web/public/engine/COPYING.txt` | Chạy như một tiến trình worker riêng, giao tiếp qua giao thức UCI |
+| Phông chữ | [Cormorant SC](https://github.com/CatharsisFonts/Cormorant), [Crimson Pro](https://github.com/Fonthausen/CrimsonPro), [Cinzel](https://github.com/NDISCOVER/Cinzel), đóng gói qua [Fontsource](https://github.com/fontsource/fontsource) | SIL Open Font License 1.1 | Chữ giao diện, có đủ dấu tiếng Việt |
+| Biểu tượng | [lucide](https://github.com/lucide-icons/lucide) | ISC | Biểu tượng giao diện và huy hiệu |
 | WebSocket | [websockets/ws](https://github.com/websockets/ws) | MIT | Máy chủ chơi qua LAN |
 
 ## Lưu ý

@@ -74,7 +74,9 @@ export const QUALITY_SETTINGS: Record<QualityPreset, QualitySettings> = {
     lightShafts: true,
     dustCount: 220,
     emberCount: 60,
-    maxPixelRatio: 1.5,
+    // Full Retina resolution: medium is where the automatic guard stops, so it
+    // must still be sharp.
+    maxPixelRatio: 2,
     captureParticles: 34,
     characterAnimations: true,
     troopCount: 140,
@@ -178,3 +180,6 @@ export function averageFps(frameSeconds: readonly number[]): number {
   for (const seconds of frameSeconds) total += seconds;
   return total > 0 ? frameSeconds.length / total : 0;
 }
+
+/** The lowest preset the automatic frame-rate guard will step down to. */
+export const AUTO_QUALITY_FLOOR: QualityPreset = "medium";

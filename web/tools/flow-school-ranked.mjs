@@ -3,7 +3,7 @@
 //   node tools/flow-school-ranked.mjs                      (Chromium against a production build)
 //   node tools/flow-school-ranked.mjs --electron <exe>     (the packaged .app's executable)
 // Progress is written to a throwaway profile directory, never to a real player's.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -18,6 +18,9 @@ mkdirSync(shots, { recursive: true });
 const userData = mkdtempSync(join(tmpdir(), "covua-flow-"));
 let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed += 1; console.log(`[${ok ? "PASS" : "FAIL"}] ${name}${detail ? " :: " + detail : ""}`); };
+
+// The lesson catalogue, straight from the source the app is built from.
+const LESSONS = JSON.parse(execFileSync("bun", ["-e", "import { LESSONS } from './src/core/lessons.ts'; console.log(JSON.stringify(LESSONS));"], { cwd: join(here, ".."), encoding: "utf8" }));
 
 let server = null;
 let close = async () => {};
@@ -57,7 +60,15 @@ async function toMenu(page, base) {
   }
   await page.locator('[data-testid="main-menu"]').waitFor({ timeout: 20000 });
 }
-const move = (page, from, to) => page.evaluate(([f, t]) => { void window.__kg.__engine.controller.tryMove(f, t); }, [from, to]);
+const move = (page, from, to, promo) => page.evaluate(([f, t, p]) => { void window.__kg.__engine.controller.tryMove(f, t, p ?? undefined); }, [from, to, promo ?? null]);
+/** A real mouse click on a square, at a point the engine's own picker resolves to it. */
+async function clickSquare(page, square) {
+  const point = await page.evaluate((sq) => window.__kg.pickPointFor(sq), square);
+  if (!point?.ok) throw new Error(`square ${square} is not clickable`);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.click(point.x, point.y);
+  await page.waitForTimeout(350);
+}
 const stage = (page, want, timeout = 40000) => page.locator(`[data-testid="lesson-panel"][data-stage="${want}"]`).waitFor({ timeout });
 const stored = (page) => page.evaluate(() => { const b = JSON.parse(localStorage.getItem("covua.profiles.v1") ?? "null"); return b ? b.profiles.find((p) => p.id === b.active) : null; });
 
@@ -89,8 +100,13 @@ await page.locator('[data-testid="lesson-hint"]').click();
 await page.waitForTimeout(500);
 await page.screenshot({ path: join(shots, "03-lesson-hint.png") });
 
-await move(page, "a1", "a8");
+// The right move, made the way a child makes it: with the mouse.
+await clickSquare(page, "a1");
+const picked = await page.evaluate(() => window.__kg.selection());
+check("clicking a chess piece selects it and shows where it can go", picked.selected === "a1" && picked.targets.includes("a8"), JSON.stringify(picked).slice(0, 120));
+await clickSquare(page, "a8");
 await stage(page, "correct");
+check("the board is locked once the step is solved", (await page.evaluate(() => window.__kg.__engine.interactive)) === false);
 await page.locator('[data-testid="lesson-continue"]').click();
 await stage(page, "playing");
 // Step 2 is a capture: the duel cutscene plays, then the move is judged.
@@ -191,6 +207,55 @@ const second = await stored(page);
 check("a second player starts from zero without touching the first", second?.name === "Bé Na" && second?.points === 0 && (await page.locator('[data-testid="badge"][data-earned="true"]').count()) === 0);
 const all = await page.evaluate(() => JSON.parse(localStorage.getItem("covua.profiles.v1")).profiles.map((p) => [p.name, p.points]));
 check("both players are stored", all.length === 2 && all[0][1] === 25 && all[1][1] === 0, JSON.stringify(all));
+// ------------------------------------------------ every lesson, start to end
+// As the second player, with no slips: each step's own hint move must solve it
+// on the real board, scripted replies and capture cutscenes included.
+await page.locator('[data-testid="achievements-close"]').click();
+await page.locator('[data-testid="menu-school"]').click();
+const walked = [];
+for (const lesson of LESSONS) {
+  await page.locator(`[data-testid="lesson-${lesson.id}"]`).click();
+  for (let i = 0; i < lesson.steps.length; i += 1) {
+    const step = lesson.steps[i];
+    await stage(page, "playing");
+    await page.waitForTimeout(700);
+    const [from, to] = step.hint;
+    if (lesson.id === "promotion") {
+      // By mouse, through the real promotion picker.
+      await clickSquare(page, from);
+      await clickSquare(page, to);
+      await page.waitForFunction(() => window.__kg.__engine.promotionViews.length === 4, null, { timeout: 15000 });
+      await page.waitForTimeout(1200);
+      const queen = await page.evaluate(() => {
+        const e = window.__kg.__engine;
+        const view = e.promotionViews.find((p) => p.kind === "q");
+        const w = view.container.position.clone();
+        view.container.parent?.localToWorld(w);
+        w.y += 0.45;
+        w.project(e.camera);
+        const r = e.canvas.getBoundingClientRect();
+        return { x: r.left + ((w.x + 1) / 2) * r.width, y: r.top + ((1 - w.y) / 2) * r.height };
+      });
+      await page.screenshot({ path: join(shots, "08-promotion-picker.png") });
+      await page.mouse.move(queen.x, queen.y);
+      await page.mouse.click(queen.x, queen.y);
+    } else {
+      await move(page, from, to);
+    }
+    await stage(page, "correct", 90000);
+    await page.locator('[data-testid="lesson-continue"]:not([disabled])').click({ timeout: 60000 });
+  }
+  await page.locator('[data-testid="lesson-done"]').waitFor({ timeout: 20000 });
+  walked.push(lesson.id);
+  await page.locator('[data-testid="lesson-back"]').click();
+  await page.locator('[data-testid="school"]').waitFor();
+}
+const graduate = await stored(page);
+check("all 16 lessons can be completed on the real board", walked.length === LESSONS.length && LESSONS.every((l) => graduate.lessons[l.id] === 3), `${walked.length} walked; stars=${JSON.stringify(graduate.lessons)}`);
+check("the promotion lesson, done by mouse through the picker, made a queen", graduate.lessons.promotion === 3);
+check("finishing school with all gold stars earns the four school badges and a new title", ["school-first", "school-half", "school-all", "school-stars"].every((id) => graduate.badges[id]) && graduate.points === LESSONS.length * 9 && graduate.name === "Bé Na", `points=${graduate.points} badges=${Object.keys(graduate.badges)}`);
+await page.waitForTimeout(400);
+await page.screenshot({ path: join(shots, "09-school-all-gold.png") });
 check("no page errors during the whole flow", errors.length === 0, errors.join(" | "));
 
 await close();
