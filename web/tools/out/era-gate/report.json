@@ -25,10 +25,10 @@
     "animationTimeouts": 0,
     "frameErrors": 0,
     "ply": 1,
-    "mean": 0.2842,
-    "p50": 0.2295,
+    "mean": 0.2937,
+    "p50": 0.2384,
     "blackPct": 0,
-    "whitePct": 0.03,
+    "whitePct": 0.01,
     "triangles": 1,
     "errors": [],
     "badRequests": [],
@@ -81,7 +81,7 @@
       {
         "label": "not a black screen",
         "ok": true,
-        "detail": "mean=0.2842 black=0%"
+        "detail": "mean=0.2937 black=0%"
       },
       {
         "label": "no console errors",
@@ -122,10 +122,10 @@
     "animationTimeouts": 0,
     "frameErrors": 0,
     "ply": 1,
-    "mean": 0.3323,
-    "p50": 0.2647,
+    "mean": 0.3476,
+    "p50": 0.2868,
     "blackPct": 0,
-    "whitePct": 0.07,
+    "whitePct": 0.26,
     "triangles": 1,
     "errors": [],
     "badRequests": [],
@@ -178,7 +178,7 @@
       {
         "label": "not a black screen",
         "ok": true,
-        "detail": "mean=0.3323 black=0%"
+        "detail": "mean=0.3476 black=0%"
       },
       {
         "label": "no console errors",
@@ -224,10 +224,10 @@
     "animationTimeouts": 0,
     "frameErrors": 0,
     "ply": 1,
-    "mean": 0.1591,
-    "p50": 0.106,
-    "blackPct": 11.35,
-    "whitePct": 0.02,
+    "mean": 0.1817,
+    "p50": 0.136,
+    "blackPct": 1.89,
+    "whitePct": 0.05,
     "triangles": 1,
     "errors": [],
     "badRequests": [],
@@ -280,7 +280,7 @@
       {
         "label": "not a black screen",
         "ok": true,
-        "detail": "mean=0.1591 black=11.35%"
+        "detail": "mean=0.1817 black=1.89%"
       },
       {
         "label": "no console errors",
@@ -326,8 +326,8 @@
     "animationTimeouts": 0,
     "frameErrors": 0,
     "ply": 1,
-    "mean": 0.2761,
-    "p50": 0.2273,
+    "mean": 0.2759,
+    "p50": 0.2269,
     "blackPct": 0,
     "whitePct": 0.01,
     "triangles": 1,
@@ -382,7 +382,7 @@
       {
         "label": "not a black screen",
         "ok": true,
-        "detail": "mean=0.2761 black=0%"
+        "detail": "mean=0.2759 black=0%"
       },
       {
         "label": "no console errors",
