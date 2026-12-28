@@ -30,6 +30,7 @@ import {
 import { rng } from "../core/rng";
 import { buildDuel, seedOf, type DuelPlan, type Guard, type StrikeForm } from "../core/duel";
 import { judgeTap } from "../core/fairPlay";
+import { BADGE_LIFT } from "./rankBadges";
 import { DEFAULT_FIGHT_STYLE, fighterLook, type FightStyle } from "../core/fightStyle";
 import { Ease, type Easing, TweenManager, wait } from "./tween";
 
@@ -3033,7 +3034,12 @@ export class SceneEngine {
       if (Math.min(Math.hypot(spot.x - a.x, spot.z - a.z), Math.hypot(spot.x - b.x, spot.z - b.z)) < 0.75) tallest = Math.max(tallest, piece.standingHeight);
     }
     const extra = Math.max(0, tallest - 0.95);
-    const distance = (2.05 + separation * 0.75 + extra * 1.7) * this.frameScale();
+    // Far enough back that the top of the rank badge floating over the tallest
+    // head is still under the upper letterbox bar (which leaves about a quarter
+    // of the height above the aim point for every unit of distance).
+    const crest = tallest + BADGE_LIFT + 0.22;
+    const fitted = extra > 0 ? (crest - (0.55 + extra * 0.6)) / 0.25 : 0;
+    const distance = Math.max(2.05 + separation * 0.75 + extra * 1.7, fitted) * this.frameScale();
     const direction = side.multiplyScalar(0.9).addScaledVector(toCamera, 0.35).normalize();
     const position = mid.clone().addScaledVector(direction, distance).setY(0.95 + separation * 0.22 + extra * 0.3);
     const target = mid.clone().setY(0.55 + extra * 0.6);
