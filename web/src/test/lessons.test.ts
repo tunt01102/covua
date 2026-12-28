@@ -150,3 +150,19 @@ describe("chess school: the positions teach what the text says", () => {
     expect(play(last, "e1g1").flags).toContain("k");
   });
 });
+
+describe("lesson runner: stale board guard", () => {
+  it("accepts moves played from the step's position and nothing else", async () => {
+    const { playedFrom } = await import("../ui/School");
+    const fork = lesson("fork").steps[0].fen as string;
+    const after = new Chess(fork);
+    play(after, "d5c7");
+    const move = { from: "d5", to: "c7", promotion: null };
+    expect(playedFrom(fork, [move], after.fen())).toBe(true);
+    // The previous lesson's last move, still on the ledger for one render.
+    const stale = { from: "a4", to: "d4", promotion: null };
+    expect(playedFrom(fork, [stale], "4k3/8/8/8/3R4/8/8/4K3 b - - 0 1")).toBe(false);
+    // Right move, but the board shown is not the one it leads to.
+    expect(playedFrom(fork, [move], fork)).toBe(false);
+  });
+});

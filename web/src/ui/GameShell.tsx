@@ -20,9 +20,13 @@ import { OnlineLobby, type OnlineSession } from "./OnlineLobby";
 import { pieceGlyph } from "./Heraldry";
 import { qualityName, SettingsPanel, type GameSettings } from "./SettingsPanel";
 import { useGameSnapshot } from "./useGameSnapshot";
+import { Achievements } from "./Achievements";
+import { LessonRunner, SchoolPicker } from "./School";
+import { useRanked } from "./useRanked";
+import type { Lesson } from "../core/lessons";
 import "./medieval.css";
 
-type Phase = "loading" | "menu" | "lobby" | "playing";
+type Phase = "loading" | "menu" | "lobby" | "playing" | "school" | "lesson" | "achievements";
 
 const ATTRACT_DELAY_MS = 30_000;
 
@@ -34,6 +38,10 @@ export function GameShell() {
 
   const controller = useMemo(() => new GameController(), []);
   const snapshot = useGameSnapshot(controller);
+  /** Ranked play: points and badges for games against the computer. */
+  const ranked = useRanked(snapshot);
+  /** The lesson on the board right now (chess school), or null. */
+  const [lesson, setLesson] = useState<Lesson | null>(null);
 
   const review = useMemo(() => readReviewState(), []);
   const detected = useMemo<QualityPreset>(
@@ -305,6 +313,9 @@ export function GameShell() {
       engine?.setCameraPreset(
         showcase ? "cinematic" : config.mode === "ai" && config.playerColor === "b" ? "black" : "white",
       );
+      // Only a game against the computer started from here is ranked.
+      if (config.mode === "ai") ranked.begin();
+      else ranked.cancel();
       controller.start({
         mode: config.mode,
         difficulty: config.difficulty,
@@ -314,8 +325,44 @@ export function GameShell() {
       });
       setPhase("playing");
     },
-    [controller, stopAttract],
+    [controller, stopAttract, ranked.begin, ranked.cancel],
   );
+
+  // ----------------------------------------------------------- chess school
+  const openSchool = useCallback(() => {
+    stopAttract();
+    audio.blip("press");
+    setPhase("school");
+  }, [stopAttract]);
+
+  const startLesson = useCallback(
+    (next: Lesson) => {
+      stopAttract();
+      setDuel(null);
+      void audio.unlock();
+      audio.blip("press");
+      ranked.cancel();
+      const engine = engineRef.current;
+      engine?.setAttract(false);
+      engine?.setShowcase(false);
+      engine?.setTacticalView(false);
+      setLesson(next);
+      setPhase("lesson");
+    },
+    [stopAttract, ranked.cancel],
+  );
+
+  const leaveLesson = useCallback(() => {
+    controller.stop();
+    const engine = engineRef.current;
+    engine?.showHint([]);
+    engine?.setInteractive(false);
+    engine?.setRotateBoard(settings.rotateBoard);
+    engine?.setCameraPreset("cinematic");
+    setDuel(null);
+    setLesson(null);
+    setPhase("school");
+  }, [controller, settings.rotateBoard]);
 
   /** Tears down the online session. Safe to call when there is none. */
   const endOnline = useCallback(() => {
@@ -391,8 +438,9 @@ export function GameShell() {
     engine?.setCameraPreset("cinematic");
     setCinema(false);
     setDuel(null);
+    ranked.cancel();
     setPhase("menu");
-  }, [controller, endOnline]);
+  }, [controller, endOnline, ranked.cancel]);
 
   // -------------------------------------------------------- showcase controls
   const handleTogglePause = useCallback(() => {
@@ -424,12 +472,13 @@ export function GameShell() {
 
   const handleUndo = useCallback(() => {
     if (controller.undo()) {
+      ranked.noteUndo();
       audio.blip("press");
       engineRef.current?.resync();
     } else {
       audio.blip("deny");
     }
-  }, [controller]);
+  }, [controller, ranked.noteUndo]);
 
   const handleResign = useCallback(() => {
     audio.blip("deny");
@@ -551,9 +600,33 @@ export function GameShell() {
             onStart={startMatch}
             onPlayOnline={() => setPhase("lobby")}
             onOpenSettings={() => setShowSettings(true)}
+            onOpenSchool={openSchool}
+            onOpenAchievements={() => {
+              stopAttract();
+              setPhase("achievements");
+            }}
             attract={attract}
             onInteract={stopAttract}
           />
+        ) : null}
+
+        {phase === "school" ? <SchoolPicker onPick={startLesson} onClose={() => setPhase("menu")} /> : null}
+
+        {phase === "achievements" ? <Achievements onClose={() => setPhase("menu")} /> : null}
+
+        {phase === "lesson" && lesson ? (
+          <>
+            <LessonRunner
+              lesson={lesson}
+              controller={controller}
+              engine={engineRef.current}
+              snapshot={snapshot}
+              duelOn={duel !== null}
+              onExit={leaveLesson}
+              onPick={startLesson}
+            />
+            <DuelLetterbox duel={duel} last={lastDuel.current} />
+          </>
         ) : null}
 
         {phase === "lobby" ? (
@@ -665,6 +738,7 @@ export function GameShell() {
             pgn={snapshot.pgn}
             playerColor={snapshot.playerColor}
             versusComputer={snapshot.mode === "ai"}
+            reward={snapshot.mode === "ai" ? ranked.reward : null}
             onRematch={handleRematch}
             onMenu={returnToMenu}
           />

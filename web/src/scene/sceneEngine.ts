@@ -4357,6 +4357,18 @@ export class SceneEngine {
     this.captureCinematics = enabled;
   }
 
+  /**
+   * Lights up squares for a lesson hint: the piece to move, then where to. An
+   * empty list clears the hint. Replaces any selection highlight on screen.
+   */
+  showHint(squares: SquareId[]): void {
+    this.clearSelection();
+    this.board.clearHighlights(["select", "move", "capture", "castle", "promote"]);
+    squares.forEach((square, index) => {
+      this.board.setHighlight(square, index === 0 ? "select" : "move", true, index * 0.15);
+    });
+  }
+
   setRotateBoard(enabled: boolean): void {
     this.rotateBoard = enabled;
   }

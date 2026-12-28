@@ -135,3 +135,8 @@ export function difficultyName(level: Difficulty): string {
 export function difficultyNote(level: Difficulty): string {
   return tOr(`difficulty.${level}.note`, "");
 }
+
+/** Picks the current language from a two-language text (lessons, badges, titles). */
+export function pick(words: { vi: string; en: string }): string {
+  return words[getLang()];
+}

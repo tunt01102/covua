@@ -26,6 +26,21 @@ Bản cài: `desktop/dist/Co Vua Chien Binh-1.0.0-universal.dmg` (chạy trên c
 | Chơi qua mạng LAN | Một máy **Tạo phòng**, máy kia **Vào phòng**. Phòng tự hiện trong danh sách; nếu không thấy, gõ địa chỉ IP hiện trên màn hình chủ phòng. |
 | Trình diễn | Hai máy tự đấu với nhau. |
 
+### Học cờ
+
+Nút **Học cờ** trên menu mở Trường cờ: 16 bài tự học cho người chưa biết gì, chia 5 chương (làm quen quân cờ, nước đi
+đặc biệt, chiếu và chiếu hết, đòn chiến thuật, mở đầu ván cờ). Mỗi bài đặt một thế cờ lên bàn 3D và yêu cầu một nước đi;
+đi sai thì xếp lại và thử tiếp, có nút Gợi ý làm sáng ô cần đi. Không sai và không dùng gợi ý được 3 sao.
+
+### Thành tích và xếp hạng
+
+Mọi ván **đấu với máy** đều được tính điểm cho người chơi đang chọn. Điểm quyết định danh hiệu, từ Tân binh tới Vua cờ
+(10 bậc). Thắng cấp càng cao càng nhiều điểm (10, 20, 40, 70, 120); hoà được 30%; thua vẫn được 2 điểm; thắng mà có đi lại
+thì được một nửa. Có 38 huy hiệu theo số trận thắng, đối thủ đã hạ, tốc độ (tính bằng số nước đi và thời gian nghĩ của người
+chơi, không tính hoạt cảnh), cách thắng (chiếu hết bằng quân nào, phong cấp, nhập thành, giữ được Hậu...), chuỗi thắng,
+tinh thần kiên trì và việc học ở Trường cờ. Nút **Thành tích** hiện danh hiệu, thống kê và toàn bộ huy hiệu, và cho thêm
+tới 8 người chơi, mỗi người một bảng thành tích riêng. Ván hai người, LAN và trình diễn không tính điểm.
+
 Trong Cài đặt: đổi ngôn ngữ (Tiếng Việt / English), chọn thời đại của chiến binh (Trung cổ, La Mã, Nhật Bản, Ai Cập),
 chiến trường, mức đồ hoạ, âm lượng nhạc nền, bật/tắt hoạt cảnh giao đấu.
 
@@ -49,6 +64,8 @@ cd web && bunx vitest run                 # test
 cd desktop && npm install && npm run dist # build web rồi đóng gói .dmg universal
 cd desktop && npm run test:app            # kiểm tra ứng dụng đã đóng gói (LAN, mDNS, hiển thị)
 cd desktop && node test/duel-in-app.mjs   # kiểm tra hoạt cảnh giao đấu và Stockfish trong ứng dụng
+cd web && node tools/flow-school-ranked.mjs --electron "../desktop/dist/mac-universal/Co Vua Chien Binh.app/Contents/MacOS/Co Vua Chien Binh"
+                                          # bài học, thưởng khi thắng máy, lưu thành tích qua lần mở lại
 ```
 
 Cấu trúc: `web/` là game (React, three.js), `server/` là relay WebSocket dùng cho LAN, `desktop/` là vỏ Electron

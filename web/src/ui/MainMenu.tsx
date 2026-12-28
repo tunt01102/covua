@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { GraduationCap, Trophy } from "lucide-react";
+import { useActiveProfile } from "../core/profileStore";
+import { rankFor } from "../core/progress";
+import { pick } from "../i18n";
 import { Clapperboard, Crown, Network, Swords, Settings as SettingsIcon, Users } from "lucide-react";
 
 import { DIFFICULTIES } from "../ai/levels";
@@ -19,6 +23,10 @@ interface MainMenuProps {
   /** Opens the LAN lobby (host a room / join one). */
   onPlayOnline: () => void;
   onOpenSettings: () => void;
+  /** Opens the chess school (lessons). */
+  onOpenSchool: () => void;
+  /** Opens the trophy room (title, badges, players). */
+  onOpenAchievements: () => void;
   attract: boolean;
   onInteract: () => void;
 }
@@ -36,7 +44,8 @@ const CLOCKS: (number | null)[] = [null, 5, 10, 15];
 
 const LABEL = "mc-display mb-2 text-[0.66rem] tracking-[0.26em] text-[#a89268]";
 
-export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInteract }: MainMenuProps) {
+export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInteract, onOpenSchool, onOpenAchievements }: MainMenuProps) {
+  const profile = useActiveProfile();
   const t = useT();
   const [tab, setTab] = useState<Tab>("ai");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -239,6 +248,23 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
           >
             <SettingsIcon size={15} /> {t("menu.settings")}
           </button>
+
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" className="mc-btn flex items-center justify-center gap-2" data-testid="menu-school" onClick={onOpenSchool}>
+              <GraduationCap size={15} /> {pick({ vi: "Học cờ", en: "Learn Chess" })}
+            </button>
+            <button
+              type="button"
+              className="mc-btn flex items-center justify-center gap-2"
+              data-testid="menu-achievements"
+              onClick={onOpenAchievements}
+            >
+              <Trophy size={15} /> {pick({ vi: "Thành tích", en: "Achievements" })}
+            </button>
+          </div>
+          <p className="mt-2 text-center text-[0.72rem] italic text-[#9c8b6c]" data-testid="menu-player">
+            {profile.name} · {pick(rankFor(profile.points).title)} · {profile.points} {pick({ vi: "điểm", en: "points" })}
+          </p>
         </div>
       </div>
 

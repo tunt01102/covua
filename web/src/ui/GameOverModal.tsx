@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { Check, Copy, Home, Swords } from "lucide-react";
 
+import type { Reward } from "../core/progress";
 import type { Faction, GameResult } from "../core/types";
 import { sideName, tOr, useT } from "../i18n";
 import { Crest } from "./Heraldry";
+import { RewardCard } from "./RewardCard";
 
 interface GameOverModalProps {
   result: GameResult;
   pgn: string;
   playerColor: Faction;
   versusComputer: boolean;
+  /** Points and badges this game earned (ranked games against the computer). */
+  reward?: Reward | null;
   onRematch: () => void;
   onMenu: () => void;
 }
 
-export function GameOverModal({ result, pgn, playerColor, versusComputer, onRematch, onMenu }: GameOverModalProps) {
+export function GameOverModal({ result, pgn, playerColor, versusComputer, reward, onRematch, onMenu }: GameOverModalProps) {
   const t = useT();
   const [copied, setCopied] = useState(false);
 
@@ -39,9 +43,9 @@ export function GameOverModal({ result, pgn, playerColor, versusComputer, onRema
   };
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/65 px-5 backdrop-blur-[3px]">
-      <div className="mc-parchment mc-goldleaf mc-rise w-full max-w-md overflow-hidden">
-        <div className="px-6 pb-6 pt-7 text-center">
+    <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/65 px-5 py-4 backdrop-blur-[3px]">
+      <div className="mc-parchment mc-goldleaf mc-rise flex max-h-full w-full max-w-md flex-col overflow-hidden" data-testid="game-over">
+        <div className="mc-scroll overflow-y-auto px-6 pb-6 pt-7 text-center">
           <div className="flex justify-center gap-3">
             {result.winner ? (
               <Crest faction={result.winner} size={44} active />
@@ -58,6 +62,12 @@ export function GameOverModal({ result, pgn, playerColor, versusComputer, onRema
           </h2>
           <div className="mc-rule mx-auto mt-2 w-40 opacity-70" />
           <p className="mt-2 text-sm italic text-[#6a5334]">{tOr(`reason.${result.reason}`, result.reason)}</p>
+
+          {reward ? (
+            <div className="mt-4">
+              <RewardCard reward={reward} />
+            </div>
+          ) : null}
 
           <div className="mt-5 max-h-24 overflow-y-auto rounded-sm border border-[#8a652255] bg-[#00000010] p-3 text-left font-mono text-[0.7rem] leading-relaxed text-[#4a3a24]">
             {pgn.length > 0 ? pgn : t("over.noMoves")}
