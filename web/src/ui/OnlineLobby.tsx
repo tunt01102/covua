@@ -13,6 +13,7 @@ import {
 import { OnlineClient, relayAvailable, type ConnectionStatus } from "../net/onlineClient";
 import { isValidRoomCode, normaliseRoomCode, type SeatPreference } from "../net/protocol";
 import { Crest } from "./Heraldry";
+import { getLang, useT } from "../i18n";
 
 export interface OnlineSession {
   client: OnlineClient;
@@ -26,28 +27,32 @@ interface OnlineLobbyProps {
   onClose: () => void;
 }
 
+/** Two-language copy for this screen; follows the language chosen in Settings. */
+const L = (en: string, vi: string): string => (getLang() === "vi" ? vi : en);
+
 const CLOCKS: { label: string; value: number | null }[] = [
-  { label: "None", value: null },
-  { label: "5 min", value: 5 },
-  { label: "10 min", value: 10 },
-  { label: "15 min", value: 15 },
+  { label: "none", value: null },
+  { label: "5", value: 5 },
+  { label: "10", value: 10 },
+  { label: "15", value: 15 },
 ];
 
-const STATUS_COPY: Record<ConnectionStatus, string> = {
-  idle: "",
-  connecting: "Sending a rider to the relay...",
-  connected: "Connected",
-  reconnecting: "The line went quiet - riding back...",
-  closed: "Disconnected",
-  error: "The relay refused the request",
-};
+const statusCopy = (status: ConnectionStatus): string =>
+  ({
+    idle: "",
+    connecting: L("Connecting...", "Đang kết nối..."),
+    connected: L("Connected", "Đã kết nối"),
+    reconnecting: L("Connection lost - reconnecting...", "Mất kết nối - đang kết nối lại..."),
+    closed: L("Disconnected", "Đã ngắt kết nối"),
+    error: L("The host refused the request", "Máy chủ phòng từ chối yêu cầu"),
+  })[status];
 
 /**
  * SAME-WI-FI (LAN) COPY - desktop app only.
  * Every user-visible string the LAN flow adds lives in the three constants
  * below, so they can be localised in one place.
  */
-const LAN_COPY = {
+const LAN_COPY_EN = {
   title: "WI-FI DUEL",
   hostTab: "Host",
   joinTab: "Join",
@@ -78,14 +83,63 @@ const LAN_COPY = {
   offline: "This computer is not connected to a Wi-Fi or wired network.",
 } as const;
 
+const LAN_COPY_VI: Record<keyof typeof LAN_COPY_EN, string> = {
+  title: "ĐẤU QUA WI-FI",
+  hostTab: "Tạo phòng",
+  joinTab: "Vào phòng",
+  hostButton: "Tạo phòng trên Wi-Fi này",
+  hostBusy: "Đang mở phòng...",
+  hostFailed: "Không tạo được phòng trên máy này. Hãy kiểm tra tường lửa có cho phép kết nối đến hay không.",
+  advertiseFailed: "Phòng đã mở nhưng máy này không tự thông báo được trên mạng. Hãy bảo đối thủ gõ địa chỉ bên dưới.",
+  hostedHint: "Người chơi cùng Wi-Fi sẽ thấy phòng này trong danh sách Vào phòng.",
+  addressTitle: "HOẶC BẢO ĐỐI THỦ GÕ ĐỊA CHỈ",
+  noAddress: "Máy này chưa kết nối mạng.",
+  vpnTag: "VPN",
+  copyAddress: "Sao chép địa chỉ",
+  addressCopied: "Đã sao chép địa chỉ",
+  discoveredTitle: "Phòng trên Wi-Fi này",
+  searching: "Đang tìm phòng đang mở trong mạng...",
+  joinHost: "Vào",
+  incompatible: "Khác phiên bản game",
+  hostedBy: "trên",
+  manualTitle: "Hoặc nhập địa chỉ máy chủ phòng",
+  manualPlaceholder: "192.168.1.20:8787",
+  manualHint: "Chủ phòng thấy địa chỉ này trên màn hình của họ. Có thể bỏ phần cổng nếu là 8787.",
+  connectButton: "Kết nối",
+  connecting: "Đang kết nối tới phòng...",
+  unreachable: "Không kết nối được tới máy đó. Hãy kiểm tra hai máy cùng Wi-Fi và địa chỉ đã đúng.",
+  blocked:
+    "macOS đang chặn ứng dụng truy cập mạng nội bộ nên không tìm thấy và không kết nối được với người chơi khác. " +
+    "Hãy bật trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Mạng nội bộ (Local Network), rồi thử lại.",
+  offline: "Máy này chưa kết nối Wi-Fi hoặc mạng dây.",
+};
+
+/** Reads each string in the language chosen in Settings, at the time it is shown. */
+const LAN_COPY = new Proxy(LAN_COPY_EN as Record<keyof typeof LAN_COPY_EN, string>, {
+  get: (en, key: string) =>
+    (getLang() === "vi" ? LAN_COPY_VI : en)[key as keyof typeof LAN_COPY_EN],
+});
+
+const LAN_PROBE_ERRORS_VI: Record<LanProbeFailure, string> = {
+  "bad-address": "Địa chỉ không hợp lệ. Hãy nhập dạng 192.168.1.20 hoặc 192.168.1.20:8787.",
+  unreachable: LAN_COPY_VI.unreachable,
+  "not-a-host": "Máy đó có phản hồi nhưng không mở phòng chơi.",
+  "bad-version": "Máy chủ phòng dùng phiên bản game khác. Hãy cập nhật hai máy về cùng phiên bản.",
+  "no-room": "Máy đó hiện không có phòng nào đang chờ đối thủ.",
+};
+
 /** Why asking a LAN host for its open hall failed. */
-const LAN_PROBE_ERRORS: Record<LanProbeFailure, string> = {
+const LAN_PROBE_ERRORS_EN: Record<LanProbeFailure, string> = {
   "bad-address": "That does not look like an address. Use the form 192.168.1.20 or 192.168.1.20:8787.",
-  unreachable: LAN_COPY.unreachable,
+  unreachable: LAN_COPY_EN.unreachable,
   "not-a-host": "That computer answered, but it is not hosting a game.",
   "bad-version": "That host runs a different version of the game. Update both to the same version.",
   "no-room": "That host has no hall waiting for an opponent right now.",
 };
+
+const LAN_PROBE_ERRORS = new Proxy(LAN_PROBE_ERRORS_EN, {
+  get: (en, key: string) => (getLang() === "vi" ? LAN_PROBE_ERRORS_VI : en)[key as LanProbeFailure],
+});
 
 /** Key used for the "joining" spinner when the address was typed by hand. */
 const MANUAL_JOIN_ID = "manual";
@@ -110,6 +164,8 @@ function readInviteCode(): string {
 }
 
 export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
+  // Subscribes this screen to language changes; strings are read through L().
+  useT();
   const invite = useMemo(readInviteCode, []);
   const [tab, setTab] = useState<"host" | "join">(invite ? "join" : "host");
   const [name, setName] = useState(readStoredName);
@@ -358,17 +414,18 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
       <div className="mc-slate mc-goldleaf mc-rise flex max-h-full w-full min-h-0 max-w-md flex-col p-5 sm:p-6">
         <div className="mb-4 flex shrink-0 items-center justify-between">
           <h2 className="mc-display flex items-center gap-2 text-sm tracking-[0.28em] text-[#f0dfb6]">
-            {lan ? <Wifi size={15} /> : <Globe size={15} />} {lan ? LAN_COPY.title : "ONLINE DUEL"}
+            {lan ? <Wifi size={15} /> : <Globe size={15} />} {lan ? LAN_COPY.title : L("ONLINE DUEL", "ĐẤU QUA MẠNG")}
           </h2>
-          <button type="button" className="mc-chip px-2 py-1.5" onClick={onClose} aria-label="Close">
+          <button type="button" className="mc-chip px-2 py-1.5" onClick={onClose} aria-label={L("Close", "Đóng")} data-testid="lobby-close">
             <X size={14} />
           </button>
         </div>
         {noRelay && !lan ? (
           <p className="mb-3 shrink-0 rounded border border-[#8a6d3b]/40 bg-[#3a2d18]/40 px-3 py-2 text-xs leading-relaxed text-[#d9c489]">
-            This hosted build has no relay server, so online duels cannot connect here.
-            Computer and 2 Players work fully. For online play, run the game locally with
-            its relay (see the repository README).
+            {L(
+              "This build has no relay server, so network play cannot connect here. Playing the computer and two-player mode work fully. For LAN play, use the desktop app.",
+              "Bản này không có máy chủ trung chuyển nên không chơi qua mạng được. Chế độ đấu với máy và hai người vẫn chạy đầy đủ. Để chơi qua LAN, hãy dùng ứng dụng trên máy tính.",
+            )}
           </p>
         ) : null}
 
@@ -376,7 +433,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
           <div className="mc-fade space-y-5">
             <div className="text-center">
               <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                YOUR HALL CODE
+                {L("YOUR ROOM CODE", "MÃ PHÒNG CỦA BẠN")}
               </p>
               <p className="mc-display mc-title-glow text-5xl tracking-[0.35em] text-[#f4e3bd]">
                 {hosted.code}
@@ -395,8 +452,8 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                   ? LAN_COPY.addressCopied
                   : LAN_COPY.copyAddress
                 : copied
-                  ? "Link copied"
-                  : "Copy invite link"}
+                  ? L("Link copied", "Đã sao chép liên kết")
+                  : L("Copy invite link", "Sao chép liên kết mời")}
             </button>
 
             {lan ? (
@@ -438,12 +495,14 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
 
             <div className="flex items-center justify-center gap-2 text-sm text-[#b7a88a]">
               <Crest faction={hosted.color} size={18} active />
-              You command the {hosted.color === "w" ? "Ivory" : "Obsidian"} army
+              {hosted.color === "w"
+                ? L("You play White", "Bạn cầm quân Trắng")
+                : L("You play Black", "Bạn cầm quân Đen")}
             </div>
 
             <div className="flex items-center justify-center gap-2 text-xs italic text-[#9c8b6c]">
               <Loader2 size={13} className="animate-spin" />
-              Awaiting your opponent...
+              {L("Waiting for your opponent...", "Đang chờ đối thủ...")}
             </div>
           </div>
         ) : (
@@ -456,7 +515,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 data-testid="lobby-tab-host"
                 onClick={() => setTab("host")}
               >
-                <Swords size={14} /> {lan ? LAN_COPY.hostTab : "Host"}
+                <Swords size={14} /> {lan ? LAN_COPY.hostTab : L("Host", "Tạo phòng")}
               </button>
               <button
                 type="button"
@@ -465,20 +524,20 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 data-testid="lobby-tab-join"
                 onClick={() => setTab("join")}
               >
-                <LogIn size={14} /> {lan ? LAN_COPY.joinTab : "Join"}
+                <LogIn size={14} /> {lan ? LAN_COPY.joinTab : L("Join", "Vào phòng")}
               </button>
             </div>
 
             <div className="mc-scroll -mr-2 min-h-0 flex-auto space-y-5 overflow-y-auto pr-2">
               <div>
                 <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                  Your name
+                  {L("Your name", "Tên của bạn")}
                 </p>
                 <input
                   className="mc-input w-full px-3 py-2.5 text-sm"
                   value={name}
                   maxLength={20}
-                  placeholder="Challenger"
+                  placeholder={L("Challenger", "Kỳ thủ")}
                   onChange={(event) => persistName(event.target.value)}
                 />
               </div>
@@ -487,7 +546,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 <div className="mc-fade space-y-5">
                   <div>
                     <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                      Your banner
+                      {L("Your side", "Bạn cầm quân")}
                     </p>
                     <div className="grid grid-cols-3 gap-2">
                       {(["w", "b", "random"] as SeatPreference[]).map((option) => (
@@ -501,7 +560,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                           {option !== "random" ? (
                             <Crest faction={option} size={16} active={seat === option} />
                           ) : null}
-                          {option === "w" ? "Ivory" : option === "b" ? "Obsidian" : "Random"}
+                          {option === "w" ? L("White", "Trắng") : option === "b" ? L("Black", "Đen") : L("Random", "Ngẫu nhiên")}
                         </button>
                       ))}
                     </div>
@@ -509,7 +568,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
 
                   <div>
                     <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                      Hourglass
+                      {L("Clock", "Đồng hồ")}
                     </p>
                     <div className="grid grid-cols-4 gap-2">
                       {CLOCKS.map((option) => (
@@ -520,7 +579,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                           data-active={clock === option.value}
                           onClick={() => setClock(option.value)}
                         >
-                          {option.label}
+                          {option.value === null ? L("None", "Không") : L(`${option.value} min`, `${option.value} phút`)}
                         </button>
                       ))}
                     </div>
@@ -608,7 +667,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
               ) : (
                 <div className="mc-fade space-y-3">
                   <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                    Hall code
+                    {L("Room code", "Mã phòng")}
                   </p>
                   <input
                     className="mc-input mc-display w-full px-3 py-3 text-center text-2xl tracking-[0.4em]"
@@ -624,7 +683,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                     }}
                   />
                   <p className="text-xs italic text-[#9c8b6c]">
-                    Ask your opponent for the five-character code from their hall.
+                    {L("Ask your opponent for the five-character code of their room.", "Hỏi đối thủ mã phòng gồm năm ký tự.")}
                   </p>
                 </div>
               )}
@@ -635,7 +694,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 <p className="mt-4 text-center text-xs text-[#d98a6a]">{error}</p>
               ) : connecting ? (
                 <p className="mt-4 text-center text-xs italic text-[#9c8b6c]">
-                  {detail ?? STATUS_COPY[status]}
+                  {detail ?? statusCopy(status)}
                 </p>
               ) : null}
 
@@ -654,11 +713,11 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                 {busy ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />{" "}
-                    {lan ? (tab === "host" ? LAN_COPY.hostBusy : LAN_COPY.connecting) : "Opening the hall..."}
+                    {lan ? (tab === "host" ? LAN_COPY.hostBusy : LAN_COPY.connecting) : L("Opening the room...", "Đang mở phòng...")}
                   </>
                 ) : tab === "host" ? (
                   <>
-                    <Swords size={16} /> {lan ? LAN_COPY.hostButton : "Open a hall"}
+                    <Swords size={16} /> {lan ? LAN_COPY.hostButton : L("Open a room", "Mở phòng")}
                   </>
                 ) : lan ? (
                   <>
@@ -666,7 +725,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                   </>
                 ) : (
                   <>
-                    <LogIn size={16} /> Ride to the hall
+                    <LogIn size={16} /> {L("Join the room", "Vào phòng")}
                   </>
                 )}
               </button>

@@ -1,0 +1,324 @@
+{
+  "mode": "packaged",
+  "executable": "/Volumes/SSD2TB/covua/desktop/dist/mac-universal/Co Vua Chien Binh.app/Contents/MacOS/Co Vua Chien Binh",
+  "checks": [
+    {
+      "name": "page is served from the custom protocol",
+      "pass": true,
+      "detail": "app://covua/"
+    },
+    {
+      "name": "page is a secure context",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "window title is the Vietnamese name",
+      "pass": true,
+      "detail": "Cờ Vua Chiến Binh"
+    },
+    {
+      "name": "app.isPackaged is true",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "renderer has no Node globals (nodeIntegration off)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preload exposes window.desktop.lan",
+      "pass": true,
+      "detail": "startHost,announce,unannounce,stopHost,startBrowse,stopBrowse,onHosts,probe,checkLocalNetwork"
+    },
+    {
+      "name": "HiDPI is honoured: devicePixelRatio matches the display",
+      "pass": true,
+      "detail": "devicePixelRatio=2, display scaleFactor=2 (3440x1440@1x, 1728x1117@2x)"
+    },
+    {
+      "name": "a WebGL canvas is on screen",
+      "pass": true,
+      "detail": "{\"css\":[1280,768],\"backing\":[2560,1536]}"
+    },
+    {
+      "name": "GLB model loads over app:// with the right bytes",
+      "pass": true,
+      "detail": "/models/sengoku/k-rigged.glb 11756356 bytes, model/gltf-binary, magic \"glTF\""
+    },
+    {
+      "name": "audio answers a Range request with 206",
+      "pass": true,
+      "detail": "/audio/00baae5a-fde3-478a-8190-b1ad14d2e96d.mp3 bytes 0-1023/720606"
+    },
+    {
+      "name": "an <audio> element can play it through",
+      "pass": true,
+      "detail": "{\"ok\":true,\"duration\":45.035063}"
+    },
+    {
+      "name": "Web Audio decodes it",
+      "pass": true,
+      "detail": "45.04s, 2ch"
+    },
+    {
+      "name": "a missing asset is a 404, not index.html",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "an unknown route falls back to index.html",
+      "pass": true,
+      "detail": "{\"status\":200,\"type\":\"text/html; charset=utf-8\"}"
+    },
+    {
+      "name": "path traversal cannot leave the game folder",
+      "pass": true,
+      "detail": "{\"status\":200,\"type\":\"text/html; charset=utf-8\",\"leaked\":false}"
+    },
+    {
+      "name": "the AI Web Worker loads and replies with a move",
+      "pass": true,
+      "detail": "{\"ok\":true,\"ms\":88,\"reply\":{\"id\":7,\"from\":\"b1\",\"to\":\"c3\",\"promotion\":null,\"score\":50,\"depth\":3}}"
+    },
+    {
+      "name": "navigating to a deep link boots the SPA (react-router NotFound)",
+      "pass": true,
+      "detail": "{\"path\":\"/khong/ton/tai\",\"text\":\"404 Oops! Page not found Return to Home\"}"
+    },
+    {
+      "name": "DevTools cannot be opened in the packaged app",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "menu has no reload/DevTools entries in production",
+      "pass": true,
+      "detail": "Cờ Vua Chiến Binh: about,-,services,-,hide,hideothers,unhide,-,quit | Edit: undo,redo,-,cut,copy,paste,pasteandmatchstyle,delete,selectall,-,Substitutions,Speech | View: togglefullscreen | Window: minimize,zoom,-,front"
+    },
+    {
+      "name": "the page may enter fullscreen (HTML fullscreen API)",
+      "pass": true,
+      "detail": "entered"
+    },
+    {
+      "name": "host screen shows this machine's LAN IP and port",
+      "pass": true,
+      "detail": "192.168.110.56:8787 | 10.0.0.1:8787 (VPN) | 100.66.76.95:8787 (VPN)"
+    },
+    {
+      "name": "hosting opens a listening socket on all interfaces (0.0.0.0)",
+      "pass": true,
+      "detail": "pid 69746"
+    },
+    {
+      "name": "\"Copy address\" puts IP:port on the clipboard",
+      "pass": true,
+      "detail": "192.168.110.56:8787"
+    },
+    {
+      "name": "macOS Local Network permission is granted to the app under test",
+      "pass": true,
+      "detail": "granted"
+    },
+    {
+      "name": "dns-sd -B sees the mDNS service",
+      "pass": true,
+      "detail": "Chu Nha @ M4Max"
+    },
+    {
+      "name": "dns-sd -L resolves port and TXT (code, name, v)",
+      "pass": true,
+      "detail": "v=1 code=K9F4N name=Chu\\ Nha"
+    },
+    {
+      "name": "closing the lobby stops the relay",
+      "pass": true,
+      "detail": "Co\\x20Vua 69746 macbook   41u  IPv4 0x1bc2b9ffc50fbcf0      0t0  TCP 127.0.0.1:62769 (LISTEN)"
+    },
+    {
+      "name": "closing the lobby withdraws the mDNS service",
+      "pass": true,
+      "detail": "no services"
+    },
+    {
+      "name": "the joiner's list shows the discovered host live",
+      "pass": true,
+      "detail": "CHU NHA TRÊN M4MAX - 192.168.110.56:8787 VÀO"
+    },
+    {
+      "name": "one click on the discovered host seats both players",
+      "pass": true,
+      "detail": "[room] created 2MH3W (1 open) / [room] 2MH3W joined as b"
+    },
+    {
+      "name": "a full hall stops being advertised",
+      "pass": true,
+      "detail": "no services"
+    },
+    {
+      "name": "the relay keeps running during the game",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "quitting the host frees the port",
+      "pass": true,
+      "detail": "nothing listening on 8787"
+    },
+    {
+      "name": "a wrong address shows an error instead of spinning",
+      "pass": true,
+      "detail": "Không kết nối được tới máy đó. Hãy kiểm tra hai máy cùng Wi-Fi và địa chỉ đã đúng."
+    },
+    {
+      "name": "typing IP:port joins a host that mDNS never announced",
+      "pass": true,
+      "detail": "{\"t\":\"peer\",\"event\":\"joined\",\"color\":\"b\",\"name\":\"Challenger\"}"
+    }
+  ],
+  "facts": {
+    "basics": {
+      "href": "app://covua/",
+      "secureContext": true,
+      "devicePixelRatio": 2,
+      "canvas": {
+        "css": "1280x768",
+        "backing": "2560x1536"
+      },
+      "nodeLeak": false,
+      "desktopApi": [
+        "startHost",
+        "announce",
+        "unannounce",
+        "stopHost",
+        "startBrowse",
+        "stopBrowse",
+        "onHosts",
+        "probe",
+        "checkLocalNetwork"
+      ]
+    },
+    "display": {
+      "scaleFactor": 2,
+      "displays": [
+        "3440x1440@1x",
+        "1728x1117@2x"
+      ]
+    },
+    "canvas": {
+      "css": [
+        1280,
+        768
+      ],
+      "backing": [
+        2560,
+        1536
+      ]
+    },
+    "counts": {
+      "glb": 164,
+      "audio": 19
+    },
+    "assets": {
+      "glbFile": "/models/sengoku/k-rigged.glb",
+      "audioFile": "/audio/00baae5a-fde3-478a-8190-b1ad14d2e96d.mp3",
+      "workerFile": "/assets/engine.worker-BYfRd2Sa.js",
+      "glb": {
+        "status": 200,
+        "type": "model/gltf-binary",
+        "bytes": 11756356,
+        "magic": "glTF"
+      },
+      "audioRange": {
+        "status": 206,
+        "contentRange": "bytes 0-1023/720606",
+        "bytes": 1024
+      },
+      "audioElement": {
+        "ok": true,
+        "duration": 45.035063
+      },
+      "audioDecoded": {
+        "seconds": 45.03508333333333,
+        "channels": 2
+      },
+      "missingAsset": 404,
+      "deepLink": {
+        "status": 200,
+        "type": "text/html; charset=utf-8"
+      },
+      "traversal": {
+        "status": 200,
+        "type": "text/html; charset=utf-8",
+        "leaked": false
+      },
+      "worker": {
+        "ok": true,
+        "ms": 88,
+        "reply": {
+          "id": 7,
+          "from": "b1",
+          "to": "c3",
+          "promotion": null,
+          "score": 50,
+          "depth": 3
+        }
+      }
+    },
+    "menu": [
+      "Cờ Vua Chiến Binh: about,-,services,-,hide,hideothers,unhide,-,quit",
+      "Edit: undo,redo,-,cut,copy,paste,pasteandmatchstyle,delete,selectall,-,Substitutions,Speech",
+      "View: togglefullscreen",
+      "Window: minimize,zoom,-,front"
+    ],
+    "hostScreenAddresses": [
+      "192.168.110.56:8787",
+      "10.0.0.1:8787 (VPN)",
+      "100.66.76.95:8787 (VPN)"
+    ],
+    "lsofHosting": "COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nCo\\x20Vua 69746 macbook   20u  IPv4 0xc2097cdf94252738      0t0  TCP 127.0.0.1:62767 (LISTEN)\nCo\\x20Vua 69746 macbook   41u  IPv4 0x1bc2b9ffc50fbcf0      0t0  TCP 127.0.0.1:62769 (LISTEN)\nCo\\x20Vua 69746 macbook   76u  IPv4 0x485732836f79489a      0t0  TCP *:8787 (LISTEN)",
+    "localNetworkBlocked": false,
+    "dnsSdBrowse": "Browsing for _covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n10:15:41.864  ...STARTING...\nTimestamp     A/R    Flags  if Domain               Service Type         Instance Name\n10:15:41.864  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max\n",
+    "dnsSdLookup": "Lookup Chu Nha @ M4Max._covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n10:15:44.870  ...STARTING...\n10:15:44.870  Chu\\032Nha\\032@\\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)\n v=1 code=K9F4N name=Chu\\ Nha\n",
+    "lsofAfterQuit": "(nothing listening)",
+    "mainLog:host": [
+      "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
+      "[lan] hosting on 0.0.0.0:8787",
+      "[room] created K9F4N (1 open)",
+      "[lan] mDNS up on 192.168.110.56 (en0)",
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code K9F4N",
+      "[lan] local network: ok",
+      "[lan] hosting stopped",
+      "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
+      "[lan] hosting on 0.0.0.0:8787",
+      "[room] created 2MH3W (1 open)",
+      "[lan] mDNS up on 192.168.110.56 (en0)",
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code 2MH3W",
+      "[room] 2MH3W joined as b",
+      "Debugger ending on ws://127.0.0.1:62767/ef29cf28-1313-4f0c-9e30-f71354e3d521",
+      "For help, see: https://nodejs.org/learn/getting-started/debugging",
+      "[lan] hosting stopped"
+    ],
+    "rendererErrors:host": [
+      "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "error: 404 Error: User attempted to access non-existent route: /khong/ton/tai"
+    ],
+    "mainLog:guest": [
+      "[lan] mDNS up on 192.168.110.56 (en0)",
+      "[lan] local network: ok",
+      "Debugger ending on ws://127.0.0.1:62803/52832020-ef41-46ed-b022-034af4e873f1",
+      "For help, see: https://nodejs.org/learn/getting-started/debugging"
+    ],
+    "rendererErrors:guest": [],
+    "mainLog:typist": [
+      "[lan] mDNS up on 192.168.110.56 (en0)",
+      "[lan] local network: ok",
+      "Debugger ending on ws://127.0.0.1:62823/f871f15c-aceb-41e6-983a-c56101ba806b",
+      "For help, see: https://nodejs.org/learn/getting-started/debugging"
+    ],
+    "rendererErrors:typist": []
+  },
+  "summary": "35/35 passed, 0 failed"
+}

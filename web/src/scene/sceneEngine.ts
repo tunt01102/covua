@@ -463,6 +463,7 @@ export class SceneEngine {
   private rankBadges = true;
   private interactive = true;
   /** What to put back when the duel close-up ends (null: no duel on stage). */
+  private lastDuelMarks: [string, number][] = [];
   private duelStage: {
     position: THREE.Vector3;
     target: THREE.Vector3;
@@ -1152,6 +1153,7 @@ export class SceneEngine {
         lastBeatMs: Math.round(this.lastBeatMs),
         maxBeatMs: Math.round(this.maxBeatMs),
         lastBeatBudgetMs: Math.round(this.lastBeatBudgetMs),
+        duelMarks: this.lastDuelMarks,
         ply: this.ply,
         frameErrors: this.frameErrors,
         animationTimeouts: this.controller.getAnimationTimeouts(),
@@ -1239,7 +1241,12 @@ export class SceneEngine {
     // stops with it and the controller watchdog is what ends the turn.
     this.beat?.advance(delta);
 
-    this.tweens.update(delta);
+    // Choreography keeps wall-clock time even when frames are slow (a throttled
+    // or struggling machine): tweens get the real frame time up to a quarter
+    // second, so a cutscene authored at 7s still takes 7s at 8fps instead of
+    // playing in slow motion against its timer-based pauses and its watchdog.
+    // Particles and physics-like systems keep the tighter clamp below.
+    this.tweens.update(Math.min(0.25, rawFrameMs / 1000));
     this.hall.update(delta);
     this.battlefield.update(delta, this.camera);
     this.jungle.update(delta, this.camera);
@@ -3078,6 +3085,11 @@ export class SceneEngine {
     strikeSquare: SquareId,
     plan: DuelPlan,
   ): Promise<void> {
+    // Stage timings of the last duel, for the probe: where the seconds went.
+    const startedAt = performance.now();
+    const marks: [string, number][] = [];
+    this.lastDuelMarks = marks;
+    const mark = (label: string) => marks.push([label, Math.round(performance.now() - startedAt)]);
     const victimSpot = victim.container.position.clone();
     const axis = victimSpot.clone().sub(from).setY(0);
     if (axis.lengthSq() < 1e-6) axis.copy(to).sub(from).setY(0);
@@ -3100,9 +3112,11 @@ export class SceneEngine {
         : Promise.resolve(),
     ]);
 
+    mark("staged");
     attacker.faceTowards(victimSpot);
     victim.faceTowards(standoff);
     await Promise.all([this.transform(attacker, true), this.transform(victim, true)]);
+    mark("transformed");
     attacker.setStance(plan.attacker.style.stance);
     victim.setStance(plan.defender.style.stance);
 
@@ -3121,6 +3135,7 @@ export class SceneEngine {
         victim.setStance(null);
         blow = await this.duelFinisher(attacker, victim, strikeSquare);
       }
+      mark(beat.type === "strike" ? `strike:${beat.by}:${beat.form}/${beat.guard}` : beat.type);
     }
 
     // The field is won: the body is cleared while the victor takes the square.
@@ -3132,9 +3147,11 @@ export class SceneEngine {
       (async () => {
         // A brisk walk onto the square it has won, then stone again.
         await this.glide(attacker, attacker.container.position.clone(), to, false, 2.4);
+        mark("walked");
         await this.transform(attacker, false);
       })(),
     ]);
+    mark("cleared");
     audio.play("place", 0.5);
   }
 

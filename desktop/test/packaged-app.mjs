@@ -357,7 +357,7 @@ async function main() {
   }
 
   // ---- closing the lobby while waiting must stop hosting
-  await host.page.locator('button[aria-label="Close"]').click();
+  await host.page.locator('[data-testid="lobby-close"]').click();
   await delay(2000);
   const lsofAfterClose = await lsofListen(["-a", "-p", String(host.pid)]);
   check("closing the lobby stops the relay", !lsofAfterClose.includes(`*:${port}`), lsofAfterClose.split("\n").pop() || "no listening sockets");
@@ -381,7 +381,7 @@ async function main() {
     const item = guest.page.locator('[data-testid="lan-host-item"]').first();
     await item.waitFor({ timeout: 20_000 });
     const itemText = (await item.innerText()).replace(/\s+/g, " ");
-    check("the joiner's list shows the discovered host live", itemText.includes("Chu Nha") && itemText.includes(`${lan.address}:`), itemText);
+    check("the joiner's list shows the discovered host live", itemText.toLowerCase().includes("chu nha") && itemText.includes(`${lan.address}:`), itemText);
     await delay(500);
     await shot(guest, "03-join-discovered.png");
     await item.click();
