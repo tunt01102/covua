@@ -80,7 +80,7 @@
     {
       "name": "the AI Web Worker loads and replies with a move",
       "pass": true,
-      "detail": "{\"ok\":true,\"ms\":84,\"reply\":{\"id\":7,\"from\":\"b1\",\"to\":\"c3\",\"promotion\":null,\"score\":50,\"depth\":3}}"
+      "detail": "{\"ok\":true,\"ms\":91,\"reply\":{\"id\":7,\"from\":\"b1\",\"to\":\"c3\",\"promotion\":null,\"score\":50,\"depth\":3}}"
     },
     {
       "name": "navigating to a deep link boots the SPA (react-router NotFound)",
@@ -110,7 +110,7 @@
     {
       "name": "hosting opens a listening socket on all interfaces (0.0.0.0)",
       "pass": true,
-      "detail": "pid 30281"
+      "detail": "pid 11918"
     },
     {
       "name": "\"Copy address\" puts IP:port on the clipboard",
@@ -130,12 +130,12 @@
     {
       "name": "dns-sd -L resolves port and TXT (code, name, v)",
       "pass": true,
-      "detail": "v=1 code=Z8H9V name=Chu\\ Nha"
+      "detail": "v=1 code=X5JFR name=Chu\\ Nha"
     },
     {
       "name": "closing the lobby stops the relay",
       "pass": true,
-      "detail": "Co\\x20Vua 30281 macbook   37u  IPv4 0xc2097cdf94252738      0t0  TCP 127.0.0.1:50179 (LISTEN)"
+      "detail": "Co\\x20Vua 11918 macbook   40u  IPv4 0x28e164686a4c78db      0t0  TCP 127.0.0.1:52147 (LISTEN)"
     },
     {
       "name": "closing the lobby withdraws the mDNS service",
@@ -150,7 +150,7 @@
     {
       "name": "one click on the discovered host seats both players",
       "pass": true,
-      "detail": "[room] created FZTZB (1 open) / [room] FZTZB joined as b"
+      "detail": "[room] created SYCRZ (1 open) / [room] SYCRZ joined as w"
     },
     {
       "name": "a full hall stops being advertised",
@@ -256,7 +256,7 @@
       },
       "worker": {
         "ok": true,
-        "ms": 84,
+        "ms": 91,
         "reply": {
           "id": 7,
           "from": "b1",
@@ -278,27 +278,27 @@
       "10.0.0.1:8787 (VPN)",
       "100.66.76.95:8787 (VPN)"
     ],
-    "lsofHosting": "COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nCo\\x20Vua 30281 macbook   19u  IPv4 0xbeb2ab761655218b      0t0  TCP 127.0.0.1:50177 (LISTEN)\nCo\\x20Vua 30281 macbook   37u  IPv4 0xc2097cdf94252738      0t0  TCP 127.0.0.1:50179 (LISTEN)\nCo\\x20Vua 30281 macbook   76u  IPv4   0xe36e91f9939f29      0t0  TCP *:8787 (LISTEN)",
+    "lsofHosting": "COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nCo\\x20Vua 11918 macbook   19u  IPv4 0x38366000633bcb4e      0t0  TCP 127.0.0.1:52145 (LISTEN)\nCo\\x20Vua 11918 macbook   40u  IPv4 0x28e164686a4c78db      0t0  TCP 127.0.0.1:52147 (LISTEN)\nCo\\x20Vua 11918 macbook   76u  IPv4 0xe413313358dc5d8a      0t0  TCP *:8787 (LISTEN)",
     "localNetworkBlocked": false,
-    "dnsSdBrowse": "Browsing for _covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:19:48.562  ...STARTING...\nTimestamp     A/R    Flags  if Domain               Service Type         Instance Name\n18:19:48.562  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max\n",
-    "dnsSdLookup": "Lookup Chu Nha @ M4Max._covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:19:51.564  ...STARTING...\n18:19:51.564  Chu\\032Nha\\032@\\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)\n v=1 code=Z8H9V name=Chu\\ Nha\n",
+    "dnsSdBrowse": "Browsing for _covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:40:27.114  ...STARTING...\nTimestamp     A/R    Flags  if Domain               Service Type         Instance Name\n18:40:27.114  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max\n",
+    "dnsSdLookup": "Lookup Chu Nha @ M4Max._covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:40:30.119  ...STARTING...\n18:40:30.119  Chu\\032Nha\\032@\\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)\n v=1 code=X5JFR name=Chu\\ Nha\n",
     "lsofAfterQuit": "(nothing listening)",
     "mainLog:host": [
       "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
       "[lan] hosting on 0.0.0.0:8787",
-      "[room] created Z8H9V (1 open)",
+      "[room] created X5JFR (1 open)",
       "[lan] mDNS up on 192.168.110.56 (en0)",
-      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code Z8H9V",
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code X5JFR",
       "[lan] local network: ok",
       "[lan] hosting stopped",
       "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
       "[lan] hosting on 0.0.0.0:8787",
-      "[room] created FZTZB (1 open)",
+      "[room] created SYCRZ (1 open)",
       "[lan] mDNS up on 192.168.110.56 (en0)",
-      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code FZTZB",
-      "[room] FZTZB joined as b",
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code SYCRZ",
+      "[room] SYCRZ joined as w",
       "[lan] hosting stopped",
-      "Debugger ending on ws://127.0.0.1:50177/4418f35f-38b3-47d7-a9b1-4a431d7978c3",
+      "Debugger ending on ws://127.0.0.1:52145/796ff53e-189c-4771-aaaa-0ee206c1361e",
       "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:host": [
@@ -308,14 +308,14 @@
     "mainLog:guest": [
       "[lan] mDNS up on 192.168.110.56 (en0)",
       "[lan] local network: ok",
-      "Debugger ending on ws://127.0.0.1:50214/54413cb5-239b-44dc-a02c-883940ec8ec0",
+      "Debugger ending on ws://127.0.0.1:52174/364962bc-5262-43cd-9427-a74eb3e5c184",
       "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:guest": [],
     "mainLog:typist": [
       "[lan] mDNS up on 192.168.110.56 (en0)",
       "[lan] local network: ok",
-      "Debugger ending on ws://127.0.0.1:50236/da8213fc-2129-46df-9495-6efc2e2e3b04",
+      "Debugger ending on ws://127.0.0.1:52195/6456e525-936e-4e9f-8d00-349b2831cc4a",
       "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:typist": []

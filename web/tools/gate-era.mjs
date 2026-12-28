@@ -42,7 +42,11 @@ const EXPECTED_PIECES = 29;
 
 await mkdir(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--enable-unsafe-swiftshader"] });
+// Playwright's own download when it is there; otherwise the Chromium the other tools use.
+const cachedChrome = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const browser = await chromium
+  .launch({ args: ["--use-gl=angle", "--enable-unsafe-swiftshader"] })
+  .catch(() => chromium.launch({ executablePath: cachedChrome, args: ["--use-gl=angle", "--enable-unsafe-swiftshader"] }));
 const results = [];
 
 async function measure(era) {

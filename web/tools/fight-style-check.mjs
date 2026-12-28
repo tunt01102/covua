@@ -16,6 +16,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const style = process.argv[2] ?? "warhost";
 /** Optional: only the cases whose id starts with this (e.g. "bishop"). */
 const only = process.argv[3] ?? "";
+/** FIGHT_ERA=rome stages another era; FIGHT_DENSE=1 photographs the fight five times a second. */
+const era = process.env.FIGHT_ERA ?? "";
+const dense = Boolean(process.env.FIGHT_DENSE);
+const tag = `${style}${era ? "-" + era : ""}`;
 const shots = join(here, "../reports/fight");
 mkdirSync(shots, { recursive: true });
 let failed = 0;
@@ -47,7 +51,7 @@ const errors = [];
 page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
 page.on("console", (message) => { if (message.type() === "error") errors.push(message.text().slice(0, 200)); });
 
-await page.goto(`http://localhost:${port}/?probe=1&quality=medium${style === "ui" ? "" : `&fight=${style}`}`);
+await page.goto(`http://localhost:${port}/?probe=1&quality=medium${style === "ui" ? "" : `&fight=${style}`}${era ? `&era=${era}` : ""}`);
 await page.waitForFunction(() => window.__kg?.__engine?.pieces?.size > 0, null, { timeout: 90000 });
 for (let i = 0; i < 20 && !(await page.locator('[data-testid="main-menu"]').isVisible().catch(() => false)); i += 1) {
   await page.mouse.click(700, 450);
@@ -65,6 +69,13 @@ if (style === "ui") {
   check("choosing Warhost in Settings rebuilds the army: the rook now carries a chariot", chosen.style === "warhost" && chosen.body === "chariot" && chosen.pieces === first.pieces, JSON.stringify(chosen));
   check("the choice is shown as selected", (await page.locator('[data-testid="fight-warhost"]').getAttribute("data-active")) === "true");
   await page.screenshot({ path: join(shots, "settings-fight-style.png") });
+  // Changing the era rebuilds the whole scene: the chosen style must come through it.
+  await page.locator('[data-testid="settings-panel"] .mc-arena-card', { hasText: /La Mã|Rome/i }).first().click();
+  const restaged = await page
+    .waitForFunction(() => { const e = window.__kg?.__engine; return e && e.era === "rome" && e.pieces.size === 32; }, null, { timeout: 90000 })
+    .then(() => true, () => false);
+  const inRome = restaged ? await rook() : null;
+  check("the style survives a change of era", restaged && inRome.style === "warhost" && inRome.body === "chariot", JSON.stringify(inRome));
   await page.locator('[data-testid="fight-warriors"]').click();
   await page.waitForFunction(() => window.__kg.__engine.currentFightStyle === "warriors", null, { timeout: 10000 }).catch(() => {});
   const back = await rook();
@@ -109,8 +120,8 @@ for (const test of CASES.filter((entry) => entry.id.startsWith(only))) {
   }
   // Sample the fight: what is standing there, and a picture of it.
   const seen = [];
-  for (let i = 0; i < 9; i += 1) {
-    await page.waitForTimeout(650);
+  for (let i = 0; i < (dense ? 60 : 9); i += 1) {
+    await page.waitForTimeout(dense ? 200 : 650);
     const now = await page.evaluate(() => {
       const a = window.__attacker;
       const v = window.__victim;
@@ -118,7 +129,7 @@ for (const test of CASES.filter((entry) => entry.id.startsWith(only))) {
     });
     if (!now.on) break;
     seen.push(now);
-    if (i < 7) await page.screenshot({ path: join(shots, `${style}-${test.id}-${i + 1}.png`) });
+    if (dense || i < 7) await page.screenshot({ path: join(shots, `${tag}-${test.id}-${String(i + 1).padStart(2, "0")}.png`) });
   }
   const fighting = seen.filter((s) => !s.statue);
   check(`${test.id}: turns from a chess piece into a fighter for the duel`, fighting.length >= 2, `${fighting.length}/${seen.length} samples`);

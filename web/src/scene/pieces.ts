@@ -283,6 +283,17 @@ function oneShotSeconds(kind: PieceKind, name: "attack" | "death"): number {
  * container (board placement) → runtime (idle sway, strikes) → visual
  * (one-time scale / orientation / centring of the generated sculpt).
  */
+const crownGeometry = new Map<string, THREE.BufferGeometry>();
+/** Crown parts are shared by every crowned king and live as long as the page. */
+function sharedCrownGeometry(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  let geometry = crownGeometry.get(key);
+  if (!geometry) {
+    geometry = make();
+    crownGeometry.set(key, geometry);
+  }
+  return geometry;
+}
+
 export class PieceView {
   readonly container = new THREE.Group();
   readonly runtime = new THREE.Group();
@@ -519,12 +530,71 @@ export class PieceView {
     if (this.gilded) return;
     this.gilded = true;
     const gold = new THREE.Color(0xe2b23c);
+    // The dark army's sculpts are painted near black, and a tint only
+    // multiplies the paint: theirs is driven well past white to come out gold.
+    const lift = this.color === "b" ? 3.2 : 1.6;
     for (const material of this.materials) {
-      material.color.lerp(gold, 0.72);
+      material.color.lerp(gold, 0.72).multiplyScalar(lift);
       material.metalness = Math.max(material.metalness, 0.82);
       material.roughness = Math.min(material.roughness, 0.36);
       material.envMapIntensity = Math.max(material.envMapIntensity ?? 1, 1.5);
     }
+    this.crown();
+  }
+
+  /**
+   * Sets a golden crown on the king's head. Each era's king wears his own
+   * headgear (a helm, a headcloth, plumes); the crown goes on over it and rides
+   * the head bone, so it stays on through every swing and through the fall.
+   */
+  private crown(): void {
+    let head: THREE.Bone | null = null;
+    this.model.traverse((node) => {
+      const bone = node as THREE.Bone;
+      if (!head && bone.isBone && /head/i.test(bone.name) && !/end|top|nub/i.test(bone.name)) head = bone;
+    });
+    const bone = head as THREE.Bone | null;
+    if (!bone) return;
+    this.container.updateWorldMatrix(true, true);
+    const at = this.container.worldToLocal(bone.getWorldPosition(new THREE.Vector3()));
+    const gold = new THREE.MeshStandardMaterial({ color: 0xf0c040, metalness: 0.9, roughness: 0.26, envMapIntensity: 1.8 });
+    const jewel = new THREE.MeshStandardMaterial({ color: this.color === "w" ? 0x3f7dff : 0xff3a22, metalness: 0.2, roughness: 0.2 });
+    const uniforms: DissolveUniforms = { ...this.dissolveUniforms, uDissolveScale: { value: 40 }, uDissolveSpan: { value: new THREE.Vector2(-0.05, 0.1) } };
+    const crown = new THREE.Group();
+    crown.name = "king_crown";
+    const add = (geometry: THREE.BufferGeometry, material: THREE.MeshStandardMaterial, x: number, y: number, z: number): void => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.userData.piece = this;
+      crown.add(mesh);
+      this.meshes.push(mesh);
+    };
+    const radius = 0.082;
+    add(sharedCrownGeometry("band", () => new THREE.CylinderGeometry(radius, radius * 0.94, 0.036, 20, 1, true)), gold, 0, 0, 0);
+    for (let i = 0; i < 8; i += 1) {
+      const angle = (i / 8) * Math.PI * 2;
+      const tall = i % 2 === 0;
+      add(
+        sharedCrownGeometry(tall ? "tall" : "short", () => new THREE.ConeGeometry(0.02, tall ? 0.07 : 0.045, 6)),
+        gold,
+        Math.cos(angle) * radius,
+        0.018 + (tall ? 0.035 : 0.0225),
+        Math.sin(angle) * radius,
+      );
+      if (tall) add(sharedCrownGeometry("gem", () => new THREE.SphereGeometry(0.012, 8, 6)), jewel, Math.cos(angle) * (radius + 0.004), 0, Math.sin(angle) * (radius + 0.004));
+    }
+    gold.side = THREE.DoubleSide;
+    for (const material of [gold, jewel]) {
+      installDissolve(material, uniforms, 0.85);
+      this.materials.push(material);
+    }
+    // Stood where the top of the head is now, then handed to the head bone:
+    // attach() keeps it exactly there while making it the bone's child.
+    crown.position.set(at.x, at.y + 0.135, at.z);
+    this.container.add(crown);
+    this.container.updateWorldMatrix(true, true);
+    bone.attach(crown);
   }
 
   get isGilded(): boolean {
@@ -1241,10 +1311,13 @@ export class PieceView {
     const alarmPulse = this.alarm > 0 ? (Math.sin(elapsed * 7) * 0.5 + 0.5) * this.alarm : 0;
     const hitGlow = this.hit * this.hit * 2.6;
     for (const material of this.materials) {
-      const value = this.baseEmissive + target * 0.9 + alarmPulse * 1.5 + hitGlow;
+      // Golden armour glows faintly of its own: dark plate would otherwise
+      // only ever be as gold as the light that happens to fall on it.
+      const value = this.baseEmissive + target * 0.9 + alarmPulse * 1.5 + hitGlow + (this.gilded ? 0.42 : 0);
       material.emissiveIntensity += (value - material.emissiveIntensity) * Math.min(1, delta * 8);
       if (this.hit > 0.02) material.emissive.setHex(0xff3418);
       else if (this.alarm > 0) material.emissive.setHex(0xff2a1a);
+      else if (this.gilded) material.emissive.setHex(0xb07a18);
       else material.emissive.setHex(this.color === "w" ? 0x2a4d94 : 0x711a12);
     }
     if (this.classic) {
