@@ -183,6 +183,35 @@ interface HighlightSlot {
 }
 
 /**
+ * How much of a lamp's mirror image the polished squares keep. The lacquer's
+ * highlight is so tight that any share of it still burns out, so that layer
+ * keeps none; the stone under it keeps a faint sheen.
+ */
+const TILE_DIRECT_GLARE = 0.05;
+
+/**
+ * Polished squares mirror the hall softly (the environment map), but must not
+ * mirror the lamps themselves: seen from steeply above, the camera's own lamp
+ * and the hall's key light each came back off the board as a white burn that
+ * washed out the squares under it - d1 and e1, where the king and queen stand.
+ * Only the lamps' mirror image is cut; their ordinary light on the stone, the
+ * shadows and the soft reflection of the room are all untouched.
+ */
+function tameDirectGlare(material: THREE.MeshPhysicalMaterial): void {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <lights_fragment_end>",
+      `#include <lights_fragment_end>
+      reflectedLight.directSpecular *= ${TILE_DIRECT_GLARE.toFixed(3)};
+      #ifdef USE_CLEARCOAT
+        clearcoatSpecularDirect *= 0.0;
+      #endif`,
+    );
+  };
+  material.customProgramCacheKey = () => `tile-glare-${TILE_DIRECT_GLARE}`;
+}
+
+/**
  * The playing surface: 64 bevelled marble/basalt tiles on a carved base with a
  * bronze-trimmed, engraved border, plus the pooled highlight overlays.
  */
@@ -264,6 +293,9 @@ export class BoardView {
         roughnessMap: marble.roughnessMap,
       }),
     );
+
+    tameDirectGlare(lightMaterial);
+    tameDirectGlare(darkMaterial);
 
     this.lightTileMaterial = lightMaterial;
     this.darkTileMaterial = darkMaterial;

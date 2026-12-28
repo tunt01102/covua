@@ -177,6 +177,14 @@ interface Bed {
   target: number;
 }
 
+/**
+ * The score at the top of its slider, against everything else. Below 1 so that
+ * voices - the teacher most of all - sit clearly on top of the music.
+ */
+export const MUSIC_TRIM = 0.7;
+/** How far score and ambience are held down while the teacher is talking. */
+export const SPEECH_DUCK = 0.22;
+
 const BED_VOLUME: Record<BedName, number> = {
   ambience: 0.32,
   score: 0.34,
@@ -228,7 +236,7 @@ export class AudioManager {
       // Music has its own fader, downstream of the ducking bus, so the player can
       // turn the score down (or off) without losing the sound effects.
       this.musicFader = this.ctx.createGain();
-      this.musicFader.gain.value = this.musicLevel;
+      this.musicFader.gain.value = this.musicLevel * MUSIC_TRIM;
       this.bedBus.connect(this.musicFader);
       this.musicFader.connect(this.master);
       this.speechBus = this.ctx.createGain();
@@ -999,48 +1007,6 @@ export class AudioManager {
     this.duckBeds(0.6, 0.8);
   }
 
-  /** A war elephant's trumpet: a brassy, wavering blast that climbs and falls away. */
-  trumpet(options: StrikeSoundOptions = {}): void {
-    if (!this.ctx || !this.master || this.muted) return;
-    const ctx = this.ctx;
-    const when = ctx.currentTime + Math.max(0, options.delay ?? 0);
-    const level = 0.2 * (options.volume ?? 1);
-    const bus = this.spellBus(options.pan ?? 0, 0.4);
-    const span = 0.7;
-    const tone = ctx.createBiquadFilter();
-    tone.type = "bandpass";
-    tone.Q.value = 2.2;
-    tone.frequency.setValueAtTime(900, when);
-    tone.frequency.linearRampToValueAtTime(1700, when + span * 0.4);
-    tone.frequency.linearRampToValueAtTime(1100, when + span);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.exponentialRampToValueAtTime(level, when + 0.07);
-    gain.gain.setValueAtTime(level, when + span * 0.6);
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + span);
-    // A slow shake in the pitch is what makes it an animal and not a horn.
-    const shake = ctx.createOscillator();
-    const depth = ctx.createGain();
-    shake.frequency.value = 17;
-    depth.gain.value = 22;
-    shake.connect(depth);
-    for (const ratio of [1, 1.5, 2.02]) {
-      const reed = ctx.createOscillator();
-      reed.type = "sawtooth";
-      reed.frequency.setValueAtTime(310 * ratio, when);
-      reed.frequency.linearRampToValueAtTime(520 * ratio, when + span * 0.35);
-      reed.frequency.linearRampToValueAtTime(400 * ratio, when + span);
-      depth.connect(reed.frequency);
-      reed.connect(tone);
-      reed.start(when);
-      reed.stop(when + span + 0.05);
-    }
-    shake.start(when);
-    shake.stop(when + span + 0.05);
-    tone.connect(gain);
-    gain.connect(bus);
-  }
-
   /** Hooves drumming on stone: a short run of dull knocks, quickening. */
   hoofbeats(options: StrikeSoundOptions & { beats?: number } = {}): void {
     if (!this.ctx || !this.master || this.muted) return;
@@ -1197,7 +1163,7 @@ export class AudioManager {
     const now = this.ctx.currentTime;
     this.musicFader.gain.cancelScheduledValues(now);
     this.musicFader.gain.setValueAtTime(this.musicFader.gain.value, now);
-    this.musicFader.gain.linearRampToValueAtTime(this.musicLevel, now + 0.3);
+    this.musicFader.gain.linearRampToValueAtTime(this.musicLevel * MUSIC_TRIM, now + 0.3);
   }
 
   // ------------------------------------------------------------- narration
@@ -1280,7 +1246,7 @@ export class AudioManager {
     const gain = this.bedBus.gain;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(gain.value, now);
-    gain.linearRampToValueAtTime(down ? 0.35 : 1, now + (down ? 0.15 : 0.6));
+    gain.linearRampToValueAtTime(down ? SPEECH_DUCK : 1, now + (down ? 0.15 : 0.6));
   }
 
   get musicVolume(): number {

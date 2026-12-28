@@ -149,6 +149,8 @@ export const vi = {
   "hud.demo.versus": "{white} – {black}",
   "hud.demo.paused": "TẠM DỪNG",
   "hud.demo.next": "VÁN TIẾP THEO…",
+  "hud.demo.exit": "Thoát trình diễn",
+  "hud.demo.exit.title": "Thoát trình diễn, về menu",
 
   // ----------------------------------------------------------- move ledger
   "ledger.title": "Biên bản",
@@ -200,7 +202,7 @@ export const vi = {
   "settings.fight.warriors": "Chiến binh",
   "settings.fight.warriors.note": "Mỗi quân là một chiến binh của đạo quân mình",
   "settings.fight.warhost": "Binh chủng",
-  "settings.fight.warhost.note": "Xe chiến bắn pháo · Ngựa chiến · Voi chiến · Hậu phù thuỷ · Vua giáp vàng",
+  "settings.fight.warhost.note": "Quân cờ sống bằng kim loại: Tốt tay không · Mã kỵ thương · Tịnh song đao · Xe pháo đài · Hậu phù thuỷ · Vua đại kiếm",
   "settings.era": "Thời đại",
   "settings.era.versus": "{w} đấu với {b}",
   "settings.battleground": "Chiến trường",

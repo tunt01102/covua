@@ -14,26 +14,22 @@ describe("fighting styles", () => {
     for (const kind of KINDS) expect(beastOf("warriors", kind)).toBeNull();
   });
 
-  it("warhost: chariot with a cannon, war horse, war elephant, sorceress and golden king", () => {
-    expect(fighterLook("warhost", "r")).toEqual({ body: "chariot", attack: "cannon" });
-    expect(fighterLook("warhost", "n")).toEqual({ body: "horse", attack: "charge" });
-    expect(fighterLook("warhost", "b")).toEqual({ body: "elephant", attack: "tusk" });
+  it("warhost: every rank a living chess piece of metal, each with its own body and blow", () => {
+    expect(fighterLook("warhost", "p")).toEqual({ body: "footman", attack: "form" });
+    expect(fighterLook("warhost", "n")).toEqual({ body: "lancer", attack: "charge" });
+    expect(fighterLook("warhost", "b")).toEqual({ body: "blademaster", attack: "rush" });
+    expect(fighterLook("warhost", "r")).toEqual({ body: "bastion", attack: "cannon" });
     expect(fighterLook("warhost", "q")).toEqual({ body: "sorceress", attack: "barrage" });
-    expect(fighterLook("warhost", "k").body).toBe("goldKing");
-    // The pawn was not asked to change.
-    expect(fighterLook("warhost", "p")).toEqual(fighterLook("warriors", "p"));
+    expect(fighterLook("warhost", "k")).toEqual({ body: "sovereign", attack: "form" });
   });
 
-  it("builds a body in code only for the chariot, the horse and the elephant", () => {
-    expect(beastOf("warhost", "r")).toBe("chariot");
-    expect(beastOf("warhost", "n")).toBe("horse");
-    expect(beastOf("warhost", "b")).toBe("elephant");
-    for (const kind of ["p", "q", "k"] as const) expect(beastOf("warhost", kind)).toBeNull();
+  it("builds every warhost body in code: no rank is left as the soldier's sculpt", () => {
+    for (const kind of KINDS) expect(beastOf("warhost", kind)).toBe(fighterLook("warhost", kind).body);
   });
 
-  it("gives the five named ranks five different bodies", () => {
-    const bodies = (["r", "n", "b", "q", "k"] as const).map((kind) => fighterLook("warhost", kind).body);
-    expect(new Set(bodies).size).toBe(5);
+  it("gives the six ranks six different bodies", () => {
+    const bodies = KINDS.map((kind) => fighterLook("warhost", kind).body);
+    expect(new Set(bodies).size).toBe(6);
     expect(bodies).not.toContain("soldier");
   });
 

@@ -1,10 +1,10 @@
-// The "warhost" fighting style on the real board: each of the five ranks it
-// changes is sent to capture, and the duel is checked and photographed.
+// The "warhost" fighting style on the real board: each of the six ranks
+// is sent to capture, and the duel is checked and photographed.
 //   node tools/fight-style-check.mjs            (Chromium against the production build in dist/)
 //   node tools/fight-style-check.mjs warriors   (the same captures in the original style: the body checks must then fail)
 //   node tools/fight-style-check.mjs ui         (switching the style in Settings, both ways)
-// Screenshots land in reports/fight/ for a human to look at - whether a horse
-// built from boxes reads as a horse is not something an assertion can judge.
+// Screenshots land in reports/fight/ for a human to look at - whether a lancer
+// built in code reads as a lancer is not something an assertion can judge.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -26,15 +26,16 @@ let failed = 0;
 const check = (name, ok, detail = "") => { if (!ok) failed += 1; console.log(`[${ok ? "PASS" : "FAIL"}] ${name}${detail ? " :: " + detail : ""}`); };
 
 const CASES = [
-  { id: "rook-w", fen: "4k3/8/8/8/R2r4/8/8/4K3 w - - 0 1", from: "a4", to: "d4", body: "chariot" },
-  { id: "knight-w", fen: "4k3/8/8/3n4/8/2N5/8/4K3 w - - 0 1", from: "c3", to: "d5", body: "horse" },
-  { id: "bishop-w", fen: "4k3/p7/8/8/5b2/8/P7/2B1K3 w - - 0 1", from: "c1", to: "f4", body: "elephant" },
-  { id: "queen-w", fen: "4k3/8/3q4/8/8/8/8/3QK3 w - - 0 1", from: "d1", to: "d6", body: null, gilded: false },
-  { id: "king-w", fen: "4k3/8/8/8/8/8/4q3/4K3 w - - 0 1", from: "e1", to: "e2", body: null, gilded: true },
-  { id: "rook-b", fen: "4k3/8/8/r2R4/8/8/8/4K3 b - - 0 1", from: "a5", to: "d5", body: "chariot" },
-  { id: "knight-b", fen: "4k3/8/2n5/8/3N4/8/8/4K3 b - - 0 1", from: "c6", to: "d4", body: "horse" },
-  { id: "bishop-b", fen: "2b1k3/p7/8/5B2/8/8/P7/4K3 b - - 0 1", from: "c8", to: "f5", body: "elephant" },
-  { id: "king-b", fen: "4k3/4Q3/8/8/8/8/8/4K3 b - - 0 1", from: "e8", to: "e7", body: null, gilded: true },
+  { id: "pawn-w", fen: "4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1", from: "e4", to: "d5", body: "footman" },
+  { id: "rook-w", fen: "4k3/8/8/8/R2r4/8/8/4K3 w - - 0 1", from: "a4", to: "d4", body: "bastion" },
+  { id: "knight-w", fen: "4k3/8/8/3n4/8/2N5/8/4K3 w - - 0 1", from: "c3", to: "d5", body: "lancer" },
+  { id: "bishop-w", fen: "4k3/p7/8/8/5b2/8/P7/2B1K3 w - - 0 1", from: "c1", to: "f4", body: "blademaster" },
+  { id: "queen-w", fen: "4k3/8/3q4/8/8/8/8/3QK3 w - - 0 1", from: "d1", to: "d6", body: "sorceress" },
+  { id: "king-w", fen: "4k3/8/8/8/8/8/4q3/4K3 w - - 0 1", from: "e1", to: "e2", body: "sovereign" },
+  { id: "rook-b", fen: "4k3/8/8/r2R4/8/8/8/4K3 b - - 0 1", from: "a5", to: "d5", body: "bastion" },
+  { id: "knight-b", fen: "4k3/8/2n5/8/3N4/8/8/4K3 b - - 0 1", from: "c6", to: "d4", body: "lancer" },
+  { id: "bishop-b", fen: "2b1k3/p7/8/5B2/8/8/P7/4K3 b - - 0 1", from: "c8", to: "f5", body: "blademaster" },
+  { id: "king-b", fen: "4k3/4Q3/8/8/8/8/8/4K3 b - - 0 1", from: "e8", to: "e7", body: "sovereign" },
 ];
 
 const port = 4193;
@@ -66,7 +67,7 @@ if (style === "ui") {
   await page.locator('[data-testid="fight-warhost"]').click();
   await page.waitForFunction(() => window.__kg.__engine.currentFightStyle === "warhost", null, { timeout: 10000 }).catch(() => {});
   const chosen = await rook();
-  check("choosing Warhost in Settings rebuilds the army: the rook now carries a chariot", chosen.style === "warhost" && chosen.body === "chariot" && chosen.pieces === first.pieces, JSON.stringify(chosen));
+  check("choosing Warhost in Settings rebuilds the army: the rook now carries a bastion", chosen.style === "warhost" && chosen.body === "bastion" && chosen.pieces === first.pieces, JSON.stringify(chosen));
   check("the choice is shown as selected", (await page.locator('[data-testid="fight-warhost"]').getAttribute("data-active")) === "true");
   await page.screenshot({ path: join(shots, "settings-fight-style.png") });
   // Changing the era rebuilds the whole scene: the chosen style must come through it.
@@ -75,7 +76,7 @@ if (style === "ui") {
     .waitForFunction(() => { const e = window.__kg?.__engine; return e && e.era === "rome" && e.pieces.size === 32; }, null, { timeout: 90000 })
     .then(() => true, () => false);
   const inRome = restaged ? await rook() : null;
-  check("the style survives a change of era", restaged && inRome.style === "warhost" && inRome.body === "chariot", JSON.stringify(inRome));
+  check("the style survives a change of era", restaged && inRome.style === "warhost" && inRome.body === "bastion", JSON.stringify(inRome));
   await page.locator('[data-testid="fight-warriors"]').click();
   await page.waitForFunction(() => window.__kg.__engine.currentFightStyle === "warriors", null, { timeout: 10000 }).catch(() => {});
   const back = await rook();
@@ -107,11 +108,10 @@ for (const test of CASES.filter((entry) => entry.id.startsWith(only))) {
     const a = window.__attacker;
     const contacts = window.__kg.combat().contactsResolved;
     void e.controller.tryMove(from, to);
-    return { statue: a.isStatue, body: a.beastBody, gilded: a.isGilded, contacts };
+    return { statue: a.isStatue, body: a.beastBody, contacts };
   }, [test.from, test.to]);
   check(`${test.id}: rests on the board as a chess piece`, before.statue === true);
   if (test.body) check(`${test.id}: carries a ${test.body} to fight as`, before.body === test.body, `body=${before.body}`);
-  if (test.gilded !== undefined) check(`${test.id}: ${test.gilded ? "is" : "is not"} in golden armour`, before.gilded === test.gilded, `gilded=${before.gilded}`);
 
   const staged = await page.locator('[data-testid="duel-letterbox"][data-on="true"]').waitFor({ timeout: 20000 }).then(() => true, () => false);
   if (!staged) {

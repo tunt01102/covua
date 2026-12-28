@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  The warhost's six bodies side by side, for looking at while they are being
+  shaped. Served by the dev server only:
+    bun run dev, then open /tools/beast-gallery.html
+    ?color=b        the dark army            ?only=lancer   one body, close up
+    ?tilt=-0.2      held in the wind-up      ?tilt=0.34     held at the end of the blow
+    ?speed=1.2      walking                  ?yaw=0.6       turned (radians)
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Warhost gallery</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #10131c; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script type="module">
+      import * as THREE from "three";
+      import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+      import { buildBeast } from "/src/scene/beasts.ts";
+
+      const params = new URLSearchParams(location.search);
+      const color = params.get("color") === "b" ? "b" : "w";
+      const only = params.get("only");
+      const tilt = Number(params.get("tilt") ?? 0);
+      const speed = Number(params.get("speed") ?? 0);
+      const yaw = Number(params.get("yaw") ?? 0.45);
+      const bodies = ["footman", "lancer", "blademaster", "bastion", "sorceress", "sovereign"].filter((body) => !only || body === only);
+
+      const canvas = document.getElementById("c");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(2);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x10131c);
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.7;
+      const key = new THREE.DirectionalLight(0xffe2b8, 2.4);
+      key.position.set(2.5, 4, 3);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.camera.left = -4; key.shadow.camera.right = 4; key.shadow.camera.top = 3; key.shadow.camera.bottom = -1;
+      scene.add(key, new THREE.HemisphereLight(0x8fa8d8, 0x1a1410, 0.6));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x232838, roughness: 0.9 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const beasts = bodies.map((body, index) => {
+        const beast = buildBeast(body, color);
+        beast.group.position.x = (index - (bodies.length - 1) / 2) * 0.95;
+        beast.group.rotation.y = yaw;
+        scene.add(beast.group);
+        return beast;
+      });
+      const camera = new THREE.PerspectiveCamera(only ? 30 : 24, 1, 0.1, 100);
+      const fit = () => {
+        renderer.setSize(innerWidth, innerHeight, false);
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+      };
+      addEventListener("resize", fit);
+      fit();
+      if (only) { camera.position.set(0, 0.8, 2.5); camera.lookAt(0, 0.6, 0); }
+      else { camera.position.set(0, 1.0, 4.3); camera.lookAt(0, 0.6, 0); }
+
+      const clock = new THREE.Clock();
+      let elapsed = 0;
+      const frame = () => {
+        const delta = Math.min(0.05, clock.getDelta());
+        elapsed += delta;
+        for (const beast of beasts) beast.update(delta, { speed, tilt, elapsed });
+        renderer.render(scene, camera);
+        window.__frames = (window.__frames ?? 0) + 1;
+        requestAnimationFrame(frame);
+      };
+      frame();
+    </script>
+  </body>
+</html>

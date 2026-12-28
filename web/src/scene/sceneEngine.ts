@@ -470,7 +470,7 @@ export class SceneEngine {
   private captureCinematics = true;
   /** How the pieces look and strike in a duel (core/fightStyle.ts). */
   private fightStyle: FightStyle = DEFAULT_FIGHT_STYLE;
-  /** The war chariot's shot, made the first time a cannon is fired. */
+  /** The bastion's shot, made the first time its gun is fired. */
   private cannonball: THREE.Mesh | null = null;
   private rotateBoard = true;
   private rankBadges = true;
@@ -3123,10 +3123,11 @@ export class SceneEngine {
     if (axis.lengthSq() < 1e-6) axis.set(0, 0, 1);
     axis.normalize();
     // Casters stop well short; everyone else closes to arm's length.
-    // A chariot, a horse or an elephant is as long as a tile: give them room,
-    // or the two bodies stand inside one another.
-    const bulky = attacker.beastBody !== null || victim.beastBody !== null;
-    const reach = TILE * (plan.attacker.style.ranged ? 1.6 : bulky ? 1.04 : 0.68);
+    // The bastion is nearly a tile wide and the lancer's lance a tile long:
+    // give them room, or the two bodies stand inside one another.
+    const bulky = [attacker.beastBody, victim.beastBody].some((body) => body === "bastion" || body === "lancer");
+    const metal = attacker.beastBody !== null || victim.beastBody !== null;
+    const reach = TILE * (plan.attacker.style.ranged ? 1.6 : bulky ? 1.04 : metal ? 0.8 : 0.68);
     const gap = from.distanceTo(victimSpot);
     const standoff = gap <= reach + 0.02 ? from.clone() : victimSpot.clone().addScaledVector(axis, -reach);
 
@@ -3278,14 +3279,14 @@ export class SceneEngine {
       await Promise.all([reaction, wait(0.25)]);
       return;
     }
-    if (attack === "tusk") {
-      const home = await this.tuskCharge(striker, guarderSpot, direction);
+    if (attack === "rush") {
+      const home = await this.rushIn(striker, guarderSpot, direction);
       const reaction = this.guardReaction(guarder, guard, direction);
       await this.lunge(striker, direction, 0.7);
       this.guardImpact(guarder, guard, chest, 0.85, false);
-      this.tuskDust(guarderSpot, 0.6);
+      this.groundDust(guarderSpot, 0.6);
       this.recover(striker, direction, 0.7);
-      await Promise.all([reaction, this.tuskReturn(striker, home)]);
+      await Promise.all([reaction, this.rushBack(striker, home)]);
       return;
     }
 
@@ -3359,7 +3360,7 @@ export class SceneEngine {
       await this.lunge(striker, direction, profile.heft);
     }
     this.guardImpact(guarder, guard, chest, Math.min(1, 0.55 + profile.power * 0.25), false);
-    if (attack === "charge") this.tuskDust(guarderSpot, 0.4);
+    if (attack === "charge") this.groundDust(guarderSpot, 0.4);
     if (!clip) this.recover(striker, direction, profile.heft);
     await Promise.all([reaction, hop ?? Promise.resolve(), wait(clip ? Math.min(0.3, strike.duration - strike.impact) : 0.2)]);
     striker.container.position.copy(strikerSpot);
@@ -3367,8 +3368,8 @@ export class SceneEngine {
   }
 
   /**
-   * The war chariot fires. The gun is laid on the target, goes off in flame and
-   * smoke with the whole car thrown back on its wheels, and the ball is across
+   * The bastion fires. The gun is laid on the target, goes off in flame and
+   * smoke with the whole tower thrown back on its heels, and the ball is across
    * the gap almost before the smoke has left the muzzle. Resolves as it lands.
    */
   private async cannonShot(striker: PieceView, target: THREE.Vector3, direction: THREE.Vector3, power: number): Promise<void> {
@@ -3428,14 +3429,14 @@ export class SceneEngine {
   }
 
   /**
-   * The war elephant comes on: a trumpet, the trunk thrown up, and the whole
-   * weight of it driven across the gap to tusk range. Returns where it started
+   * The blademaster comes on: blades thrown wide with a hiss of steel, then a
+   * sprint across the gap to cutting range. Returns where it started
    * from, so it can be walked back after the blow.
    */
-  private async tuskCharge(striker: PieceView, targetSpot: THREE.Vector3, direction: THREE.Vector3): Promise<THREE.Vector3> {
+  private async rushIn(striker: PieceView, targetSpot: THREE.Vector3, direction: THREE.Vector3): Promise<THREE.Vector3> {
     const home = striker.container.position.clone();
-    audio.trumpet({ pan: this.stereoPan(home) });
-    // Close enough that the lunge behind it puts the tusks on the body, never through it.
+    audio.bladeWhoosh({ pan: this.stereoPan(home), volume: 0.8, weight: 0.4 });
+    // Close enough that the lunge behind it puts the blades on the body, never through it.
     const stop = targetSpot.clone().addScaledVector(direction, -TILE * 0.98);
     stop.y = home.y;
     const run = Math.max(0, stop.clone().sub(home).dot(direction));
@@ -3454,8 +3455,8 @@ export class SceneEngine {
     return home;
   }
 
-  /** Walks the elephant back off the body to the mark it charged from. */
-  private async tuskReturn(striker: PieceView, home: THREE.Vector3): Promise<void> {
+  /** Walks the blademaster back off the body to the mark it ran from. */
+  private async rushBack(striker: PieceView, home: THREE.Vector3): Promise<void> {
     const from = striker.container.position.clone();
     if (from.distanceTo(home) > 0.02) {
       await wait(0.2);
@@ -3473,7 +3474,7 @@ export class SceneEngine {
   }
 
   /** Dust and chips thrown up where a great weight has come down on the stone. */
-  private tuskDust(at: THREE.Vector3, strength: number): void {
+  private groundDust(at: THREE.Vector3, strength: number): void {
     const settings = QUALITY_SETTINGS[this.preset];
     this.effects.spawnSmoke(at.clone().setY(BOARD_TOP + 0.14), {
       count: Math.max(3, Math.round(settings.captureParticles * 0.25 * strength)),
@@ -3661,14 +3662,14 @@ export class SceneEngine {
     victim.faceTowards(attackerSpot);
 
     const attack = fighterLook(this.fightStyle, attacker.kind).attack;
-    if (attack === "cannon" || attack === "tusk") {
+    if (attack === "cannon" || attack === "rush") {
       const impact = victimSpot.clone().setY(0.55);
       let home: THREE.Vector3 | null = null;
       if (attack === "cannon") {
         await wait(0.2);
         await this.cannonShot(attacker, impact, direction, 1.25);
       } else {
-        home = await this.tuskCharge(attacker, victimSpot, direction);
+        home = await this.rushIn(attacker, victimSpot, direction);
         await this.lunge(attacker, direction, 1);
       }
       const power = attack === "cannon" ? 1.3 : 1.2;
@@ -3687,9 +3688,9 @@ export class SceneEngine {
         height: BOARD_TOP + 0.03,
         echo: true,
       });
-      this.tuskDust(victimSpot, 1);
-      if (attack === "tusk") this.recover(attacker, direction, 1);
-      await Promise.all([this.slay(victim, direction), home ? this.tuskReturn(attacker, home) : wait(0.3)]);
+      this.groundDust(victimSpot, 1);
+      if (attack === "rush") this.recover(attacker, direction, 1);
+      await Promise.all([this.slay(victim, direction), home ? this.rushBack(attacker, home) : wait(0.3)]);
       return direction;
     }
 
@@ -4226,17 +4227,28 @@ export class SceneEngine {
     }
     const pieceHit = this.raycaster.intersectObjects(colliders, false)[0] ?? null;
     const tileHit = this.raycaster.intersectObjects(this.board.tiles, false)[0] ?? null;
+    /** The square the pointer is over on the board itself, whatever stands in front of it. */
+    const ground = tileHit ? ((tileHit.object.userData.square as SquareId | undefined) ?? null) : this.squareUnderRay();
 
+    let body: { square: SquareId; piece: PieceView } | null = null;
     if (pieceHit && (!tileHit || pieceHit.distance <= tileHit.distance)) {
       const piece = (pieceHit.object.userData.piece as PieceView | undefined) ?? null;
       const square = piece ? this.squareOf(piece) : null;
-      if (square) return { square, piece };
+      if (piece && square) body = { square, piece };
     }
 
-    const square = tileHit
-      ? ((tileHit.object.userData.square as SquareId | undefined) ?? null)
-      : this.squareUnderRay();
-    return { square, piece: square ? (this.pieces.get(square) ?? null) : null };
+    // With a piece in hand the player is choosing where it goes. Seen from the
+    // player's side a figure stands in front of the squares behind it, so a
+    // press on the square a knight may jump to (a3, c3) passes through the pawn
+    // in front (a2, c2) first. A square the piece may go to therefore wins over
+    // the body of a figure it may not go to. A figure that can itself be
+    // captured still wins when it is the one in front.
+    if (ground && this.selected && this.legalTargets.has(ground) && !(body && this.legalTargets.has(body.square))) {
+      return { square: ground, piece: this.pieces.get(ground) ?? null };
+    }
+
+    if (body) return body;
+    return { square: ground, piece: ground ? (this.pieces.get(ground) ?? null) : null };
   }
 
   private squareUnderRay(): SquareId | null {

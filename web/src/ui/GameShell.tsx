@@ -12,7 +12,7 @@ import { readReviewState } from "../scene/reviewState";
 import { SceneEngine, type CameraPreset, type DuelBanner } from "../scene/sceneEngine";
 import { pieceOfSide, t as translate, useT } from "../i18n";
 import { GameOverModal } from "./GameOverModal";
-import { Hud } from "./Hud";
+import { ExitDemoButton, Hud } from "./Hud";
 import { MainMenu, type MatchConfig } from "./MainMenu";
 import { OnlineBridge } from "../net/onlineBridge";
 import type { ConnectionStatus } from "../net/onlineClient";
@@ -891,6 +891,7 @@ export function GameShell() {
             onDemoLoop={handleDemoLoop}
             onDemoRestart={handleDemoRestart}
             onToggleCinema={() => setCinema(true)}
+            onExitDemo={returnToMenu}
           />
           </div>
         ) : null}
@@ -908,6 +909,9 @@ export function GameShell() {
             <Clapperboard size={15} />
           </button>
         ) : null}
+
+        {/* With the interface hidden for filming the way out is still there. */}
+        {phase === "playing" && cinema && snapshot.mode === "demo" ? <ExitDemoButton onClick={returnToMenu} floating /> : null}
 
         {promotionOpen ? (
           <div className="mc-fade pointer-events-none absolute inset-x-0 top-1/2 flex justify-center">

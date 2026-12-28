@@ -50,6 +50,8 @@ interface HudProps {
   onDemoLoop: (loop: boolean) => void;
   onDemoRestart: () => void;
   onToggleCinema: () => void;
+  /** Leaves the showcase for the menu: the red cross in the corner. */
+  onExitDemo: () => void;
 }
 
 const DEMO_SPEEDS: { label: string; value: number }[] = [
@@ -96,6 +98,7 @@ export function Hud({
   onDemoLoop,
   onDemoRestart,
   onToggleCinema,
+  onExitDemo,
 }: HudProps) {
   const t = useT();
   const [chronicleOpen, setChronicleOpen] = useState(false);
@@ -370,6 +373,7 @@ export function Hud({
           <IconButton title={t("hud.settings")} onClick={onSettings}>
             <SettingsIcon size={16} />
           </IconButton>
+          {demo ? <ExitDemoButton onClick={onExitDemo} /> : null}
         </div>
       </div>
 
@@ -519,6 +523,23 @@ function ClockFace({
         <p className={`mc-display text-sm ${urgent ? "text-[#ff8f7d]" : "text-[#f2e2bd]"}`}>{formatClock(ms)}</p>
       </div>
     </div>
+  );
+}
+
+/** The way out of the showcase: big, red and always in the top right corner. */
+export function ExitDemoButton({ onClick, floating }: { onClick: () => void; floating?: boolean }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={`mc-exit-x pointer-events-auto ${floating ? "mc-exit-x-floating" : ""}`}
+      data-testid="demo-exit"
+      onClick={onClick}
+      title={t("hud.demo.exit.title")}
+      aria-label={t("hud.demo.exit")}
+    >
+      <X size={26} strokeWidth={3.2} />
+    </button>
   );
 }
 

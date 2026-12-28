@@ -30,6 +30,7 @@ Cờ Vua Chiến Binh được ghép và phát triển từ các dự án mã ng
 
 ## Phần viết mới trong dự án này
 
-Bộ quân cờ cổ điển 3D dựng bằng mã (`web/src/scene/classicPieces.ts`), kịch bản giao đấu theo từng loại quân và từng phe
+Bộ quân cờ cổ điển 3D dựng bằng mã (`web/src/scene/classicPieces.ts`), sáu dũng sĩ kim loại của phong cách Binh chủng dựng bằng mã
+(`web/src/scene/beasts.ts`, không dùng mô hình hay hình ảnh của bên thứ ba), kịch bản giao đấu theo từng loại quân và từng phe
 (`web/src/core/duel.ts`), hoạt cảnh giao đấu và biến hình (`web/src/scene/sceneEngine.ts`), năm cấp độ máy (`web/src/ai/`),
 giao diện Việt/Anh, ứng dụng macOS và chơi qua LAN (`desktop/`).

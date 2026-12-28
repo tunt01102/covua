@@ -146,6 +146,8 @@ export const en: Record<MessageKey, string> = {
   "hud.demo.versus": "{white} vs {black}",
   "hud.demo.paused": "PAUSED",
   "hud.demo.next": "NEXT GAME…",
+  "hud.demo.exit": "Leave the showcase",
+  "hud.demo.exit.title": "Leave the showcase and go back to the menu",
 
   // ----------------------------------------------------------- move ledger
   "ledger.title": "Moves",
@@ -197,7 +199,7 @@ export const en: Record<MessageKey, string> = {
   "settings.fight.warriors": "Warriors",
   "settings.fight.warriors.note": "Every piece is a soldier of its army",
   "settings.fight.warhost": "Warhost",
-  "settings.fight.warhost.note": "Cannon chariot · War horse · War elephant · Sorceress queen · Golden king",
+  "settings.fight.warhost.note": "Living chess pieces of metal: footman · lancer · blademaster · cannon bastion · sorceress · sovereign",
   "settings.era": "Era",
   "settings.era.versus": "{w} vs {b}",
   "settings.battleground": "Battleground",

@@ -6,8 +6,8 @@
  * A new `say` cuts off whatever was being said. Recorded lines are clips under
  * `public/voice/<lang>/`. A line with the learner's name in it is played from
  * the stored recording when there is one (audio/nameVoice.ts); until then the
- * system voice reads it, so the name is still heard; and where there is no
- * system voice for the language the recorded line without a name is used.
+ * recorded line without the name is said. Every line is in the one teacher's
+ * voice: the computer's own voice is never used, not even to say a name.
  */
 
 import { useSyncExternalStore } from "react";
@@ -23,7 +23,7 @@ export type Utterance = { clip: string } | { reaction: ReactionId };
 
 export interface NarratorState {
   enabled: boolean;
-  /** What is being said right now: a clip id, "named:<reaction>" or "system:<reaction>". Null when silent. */
+  /** What is being said right now: a clip id or "named:<reaction>". Null when silent. */
   speaking: string | null;
 }
 
@@ -41,8 +41,6 @@ export interface NarratorDeps {
    * not be played at all (not audio, or sound is off).
    */
   play(bytes: ArrayBuffer, cacheKey: string, gain: number, onStart: () => void): Promise<boolean | null>;
-  /** Reads text with the system voice. Null when there is no voice for the language; else true when it finished. */
-  systemSpeak(lang: VoiceLang, text: string): Promise<boolean | null>;
   stop(): void;
   ready(): Promise<void>;
   loadEnabled(): boolean;
@@ -143,12 +141,10 @@ export class Narrator {
         if (played !== null) return played;
         // A stored recording that will not play: carry on as if there were none.
       }
-      this.mark(`system:${id}`);
-      const spoken = await this.deps.systemSpeak(lang, text);
-      if (turn !== this.turn) return false;
-      if (spoken !== null) return spoken;
-      // No system voice for this language: fall through to the recorded line.
-      this.heard.pop();
+      // Not recorded in the teacher's voice yet (or never, on a computer that
+      // cannot make it): the recorded line without the name is said instead.
+      // A second voice is never brought in to say the name - the whole school
+      // is taught in one voice.
     }
     return this.sayClip(turn, lang, reactionId(id));
   }
@@ -197,58 +193,8 @@ async function play(bytes: ArrayBuffer, cacheKey: string, gain: number, onStart:
   return audio.speak(buffer, gain);
 }
 
-/** Gentle female voices to prefer when the system has several for a language. */
-const PREFERRED: Record<VoiceLang, readonly string[]> = {
-  vi: ["Linh"],
-  en: ["Ava", "Zoe", "Samantha", "Allison", "Susan", "Karen", "Moira", "Tessa"],
-};
-
-function systemVoice(lang: VoiceLang): SpeechSynthesisVoice | null {
-  if (typeof speechSynthesis === "undefined") return null;
-  const voices = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(lang));
-  if (voices.length === 0) return null;
-  for (const wanted of PREFERRED[lang]) {
-    const match = voices.find((voice) => voice.name.startsWith(wanted));
-    if (match) return match;
-  }
-  return voices[0];
-}
-
-let pendingUtterance: SpeechSynthesisUtterance | null = null;
-
-function systemSpeak(lang: VoiceLang, text: string): Promise<boolean | null> {
-  const voice = systemVoice(lang);
-  if (!voice || audio.isMuted) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    utterance.rate = 0.95;
-    audio.holdBeds(true);
-    let settled = false;
-    const end = (finished: boolean) => () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(guard);
-      if (pendingUtterance === utterance) pendingUtterance = null;
-      audio.holdBeds(false);
-      resolve(finished);
-    };
-    // Chromium sometimes never reports the end of an utterance, which would
-    // leave the rest of the lesson waiting behind a greeting: allow a generous
-    // time for the length of the line, then move on.
-    const guard = setTimeout(end(true), 3000 + text.length * 140);
-    utterance.onend = end(true);
-    utterance.onerror = end(false);
-    // Held on to: an utterance nothing refers to can be collected mid-sentence and never end.
-    pendingUtterance = utterance;
-    speechSynthesis.speak(utterance);
-  });
-}
-
 function stopAll(): void {
   audio.stopSpeech();
-  if (typeof speechSynthesis !== "undefined" && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
 }
 
 export const narrator = new Narrator({
@@ -257,7 +203,6 @@ export const narrator = new Narrator({
   loadClip,
   namedClip: (lang, text) => nameVoice.clip(lang, text),
   play,
-  systemSpeak,
   stop: stopAll,
   ready: () => audio.unlock(),
   loadEnabled: () => {
@@ -290,6 +235,4 @@ if (typeof window !== "undefined") {
   if (typeof Worker !== "undefined") nameVoice.setProvider("en", englishNameSynth);
   // Lets the end-to-end flow check what was actually said.
   Object.assign(window, { __covuaNarrator: narrator, __covuaNameVoice: nameVoice });
-  // The system voice list loads late in Chromium; asking once starts it.
-  if (typeof speechSynthesis !== "undefined") speechSynthesis.getVoices();
 }

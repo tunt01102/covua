@@ -118,21 +118,19 @@ const label = (buffer: ArrayBuffer): string => new TextDecoder().decode(buffer);
 interface Rig {
   narrator: Narrator;
   played: string[];
-  system: string[];
   named: Map<string, ArrayBuffer>;
   /** Resolves the clip being played: true = to the end. */
   finish: (finished?: boolean) => void;
-  options: { name: string | null; lang: VoiceLang; systemVoice: boolean; missing: Set<string>; broken: Set<string>; auto: boolean; enabled: boolean };
+  options: { name: string | null; lang: VoiceLang; missing: Set<string>; broken: Set<string>; auto: boolean; enabled: boolean };
   stops: number;
 }
 
 function rig(overrides: Partial<Rig["options"]> = {}): Rig {
-  const options = { name: "Po" as string | null, lang: "vi" as VoiceLang, systemVoice: true, missing: new Set<string>(), broken: new Set<string>(), auto: true, enabled: true, ...overrides };
+  const options = { name: "Po" as string | null, lang: "vi" as VoiceLang, missing: new Set<string>(), broken: new Set<string>(), auto: true, enabled: true, ...overrides };
   const played: string[] = [];
-  const system: string[] = [];
   const named = new Map<string, ArrayBuffer>();
   let pending: ((finished: boolean) => void) | null = null;
-  const out = { played, system, named, options, stops: 0 } as Rig;
+  const out = { played, named, options, stops: 0 } as Rig;
   const deps: NarratorDeps = {
     lang: () => options.lang,
     name: () => options.name,
@@ -147,11 +145,6 @@ function rig(overrides: Partial<Rig["options"]> = {}): Rig {
       return new Promise((resolve) => {
         pending = resolve;
       });
-    },
-    systemSpeak: async (_lang, text) => {
-      if (!options.systemVoice) return null;
-      system.push(text);
-      return true;
     },
     stop: () => {
       out.stops += 1;
@@ -195,23 +188,30 @@ describe("narrator", () => {
     r.named.set(namedKey("vi", "Giỏi lắm, Po!"), bytes("recorded: Giỏi lắm, Po!"));
     await r.narrator.say([{ reaction: "praise1" }]);
     expect(r.played).toEqual(["recorded: Giỏi lắm, Po!"]);
-    expect(r.system).toEqual([]);
     expect(r.narrator.heard).toEqual(["named:praise1"]);
   });
 
-  it("has the system voice say the name until the recording is ready", async () => {
+  it("keeps to the teacher's voice until the recording with the name is ready: the recorded line without the name", async () => {
     const r = rig();
-    await r.narrator.say([{ reaction: "hello" }, { clip: introId("rook") }]);
-    expect(r.system).toEqual(["Chào Po!"]);
-    expect(r.played).toEqual(["vi/lesson.rook.intro"]);
-    expect(r.narrator.heard).toEqual(["system:hello", "lesson.rook.intro"]);
+    await r.narrator.say([{ reaction: "hello" }, { reaction: "praise1" }, { clip: introId("rook") }]);
+    expect(r.played).toEqual(["vi/say.hello", "vi/say.praise1", "vi/lesson.rook.intro"]);
+    expect(r.narrator.heard).toEqual(["say.hello", "say.praise1", "lesson.rook.intro"]);
   });
 
-  it("falls back to the recorded line without a name when nothing can say the name", async () => {
-    const r = rig({ systemVoice: false });
-    await r.narrator.say([{ reaction: "bye" }]);
-    expect(r.played).toEqual(["vi/say.bye"]);
-    expect(r.narrator.heard).toEqual(["say.bye"]);
+  it("never uses the computer's own voice, in either language", async () => {
+    const spoken: unknown[] = [];
+    const real = (globalThis as { speechSynthesis?: unknown }).speechSynthesis;
+    (globalThis as { speechSynthesis?: unknown }).speechSynthesis = { speak: (u: unknown) => spoken.push(u), getVoices: () => [{ name: "Linh", lang: "vi-VN" }, { name: "Ava", lang: "en-US" }], cancel: () => {} };
+    try {
+      for (const lang of ["vi", "en"] as const) {
+        const r = rig({ lang });
+        await r.narrator.say([{ reaction: "hello" }, { reaction: "praise1" }, { reaction: "praise2" }, { reaction: "praise3" }, { reaction: "praise4" }, { reaction: "done" }, { reaction: "bye" }]);
+        expect(r.played).toEqual(["hello", "praise1", "praise2", "praise3", "praise4", "done", "bye"].map((id) => `${lang}/say.${id}`));
+      }
+      expect(spoken).toEqual([]);
+    } finally {
+      (globalThis as { speechSynthesis?: unknown }).speechSynthesis = real;
+    }
   });
 
   it("never tries to say the placeholder name, and lines without a name stay recorded", async () => {
@@ -220,9 +220,7 @@ describe("narrator", () => {
     const named = rig();
     await named.narrator.say([{ reaction: "stars3" }]);
     expect(r.played).toEqual(["vi/say.hello"]);
-    expect(r.system).toEqual([]);
     expect(named.played).toEqual(["vi/say.stars3"]);
-    expect(named.system).toEqual([]);
   });
 
   it("is cut off by the next thing to say", async () => {
@@ -267,8 +265,8 @@ describe("narrator", () => {
     const r = rig({ broken: new Set(["damaged"]) });
     r.named.set(namedKey("vi", "Chào Po!"), bytes("damaged"));
     await r.narrator.say([{ reaction: "hello" }]);
-    expect(r.system).toEqual(["Chào Po!"]);
-    expect(r.narrator.heard).toEqual(["system:hello"]);
+    expect(r.played).toEqual(["vi/say.hello"]);
+    expect(r.narrator.heard).toEqual(["say.hello"]);
   });
 });
 

@@ -291,7 +291,7 @@ check("finishing school with all gold stars earns the four school badges and a n
 await page.waitForTimeout(400);
 await page.screenshot({ path: join(shots, "09-school-all-gold.png") });
 check("every greeting, every word of praise and every goodbye calls the learner by name", calledByName.length > LESSONS.length * 3 && calledByName.every(Boolean), `${calledByName.filter(Boolean).length}/${calledByName.length}`);
-// With a name, the greeting is the stored recording, the system voice, or (no voice at all) the plain recording - never silence.
+// With a name, the greeting is the stored recording or, until that is ready, the plain recording - never silence, never another voice.
 const greetings = (await heard(page)).filter((id) => /(^say\.|:)hello$/.test(id));
 check("the learner was greeted out loud at the start of each lesson", greetings.length >= LESSONS.length, `${greetings.length} greetings: ${[...new Set(greetings)].join(",")}`);
 check("no page errors during the whole flow", errors.length === 0, errors.join(" | "));

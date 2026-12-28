@@ -3,7 +3,7 @@
 //
 // The voice lives in a MediaForge service on the same computer. Where there is
 // none (any Mac but the author's, most likely) every call answers null and the
-// game falls back to the system voice, so nothing here is required to play.
+// game says the recorded line without the name, so nothing here is required to play.
 
 const SERVICE = process.env.COVUA_VOICE_URL ?? "http://127.0.0.1:8765";
 const VOICE = "stock-nu-bac-tin-tuc";

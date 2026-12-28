@@ -24,7 +24,7 @@ Bản cài: `desktop/dist/Co Vua Chien Binh-1.0.0-universal.dmg` (chạy trên c
 | Đấu với máy | Mới bắt đầu, Dễ, Trung bình, Khó, Chuyên gia. Hai cấp cao nhất dùng Stockfish. |
 | Hai người | Hai người chơi trên cùng một máy, camera xoay theo lượt. |
 | Chơi qua mạng LAN | Một máy **Tạo phòng**, máy kia **Vào phòng**. Phòng tự hiện trong danh sách; nếu không thấy, gõ địa chỉ IP hiện trên màn hình chủ phòng. |
-| Trình diễn | Hai máy tự đấu với nhau. |
+| Trình diễn | Hai máy tự đấu với nhau. Nút **X đỏ** ở góc trên bên phải thoát về menu (vẫn hiện khi ẩn giao diện để quay phim). |
 
 ### Học cờ
 
@@ -34,7 +34,7 @@ Nút **Học cờ** trên menu mở Trường cờ: 16 bài tự học cho ngư�
 
 **Cô giáo giảng bằng giọng nói.** Mỗi bài mở đầu bằng lời chào và lời giới thiệu, rồi đọc từng yêu cầu; đi đúng thì khen,
 đi sai thì động viên, hết bài thì chúc mừng và hẹn bài sau. Tiếng Việt dùng giọng "Nữ · Bắc · Tin tức", tiếng Anh dùng
-giọng nữ nhẹ nhàng Kokoro "Heart". Nhạc nền tự nhỏ lại khi cô đang nói. Nút loa trên bảng bài học bật/tắt giọng, nút
+giọng nữ nhẹ nhàng Kokoro "Heart". Cả trường chỉ dùng đúng một giọng đó cho mỗi ngôn ngữ, không bao giờ dùng giọng của máy. Nhạc nền tự nhỏ hẳn lại khi cô đang nói. Nút loa trên bảng bài học bật/tắt giọng, nút
 loa cạnh câu hỏi cho nghe lại.
 
 **Gọi tên người học.** Trường cờ hỏi tên người chơi (hoặc đặt ở mục Thành tích). Có tên rồi thì cô luôn gọi tên:
@@ -43,12 +43,12 @@ clip thu sẵn trong `web/public/voice/`; câu có tên thì không thu sẵn đ
 
 | Ngôn ngữ | Câu có tên được đọc bằng | Khi không có |
 | --- | --- | --- |
-| Tiếng Anh | Chính giọng Kokoro "Heart", chạy ngay trong ứng dụng, không cần mạng (cần `web/public/voice-model/`, xem Phát triển) | Giọng hệ thống của máy |
-| Tiếng Việt | Chính giọng "Nữ · Bắc · Tin tức", nếu máy có dịch vụ MediaForge đang chạy (`COVUA_VOICE_URL`, mặc định `http://127.0.0.1:8765`) | Giọng hệ thống của máy (Linh) |
+| Tiếng Anh | Chính giọng Kokoro "Heart", chạy ngay trong ứng dụng, không cần mạng (cần `web/public/voice-model/`, xem Phát triển) | Câu thu sẵn không có tên, cùng giọng |
+| Tiếng Việt | Chính giọng "Nữ · Bắc · Tin tức", nếu máy có dịch vụ MediaForge đang chạy (`COVUA_VOICE_URL`, mặc định `http://127.0.0.1:8765`) | Câu thu sẵn không có tên, cùng giọng |
 
 Lần đầu gặp một cái tên, câu có tên được chuẩn bị ở nền (tiếng Anh vài giây một câu, tiếng Việt lâu hơn); trong lúc
-chờ, giọng hệ thống đọc thay để tên vẫn được gọi. Máy không có giọng hệ thống cho ngôn ngữ đó thì dùng câu thu sẵn
-không có tên ("Chào bạn!").
+chờ, và trên máy không tạo được câu có tên, cô nói câu thu sẵn không có tên ("Chào bạn!", "Giỏi lắm!"). Lời khen vì thế
+luôn cùng một giọng với phần còn lại của bài học.
 
 ### Thành tích và xếp hạng
 
@@ -109,9 +109,12 @@ Trong Cài đặt có mục **Phong cách chiến đấu** (mã: `web/src/core/f
 | Phong cách | Khi giao đấu |
 | --- | --- |
 | Chiến binh (mặc định) | Như trên: mỗi quân là một chiến binh của đạo quân mình. |
-| Binh chủng | **Xe** là xe chiến chở đại bác, bắn pháo. **Mã** là ngựa chiến, chồm lên xung phong. **Tịnh** là voi chiến có bành, rống rồi lao tới húc ngà. **Hậu** là phù thuỷ, tung cả loạt phép nhiều màu. **Vua** là hiệp sĩ giáp vàng đội vương miện. Tốt vẫn là lính bộ. |
+| Binh chủng | Quân cờ sống bằng kim loại, mỗi quân một dũng sĩ. **Tốt** là lính giáp trơn đánh tay không. **Mã** đội mũ đầu ngựa, chân móng sắt, cầm thương dài xung phong. **Tịnh** đội mũ nhọn của quân Tịnh, hai cẳng tay là hai lưỡi đao, sau đầu có vầng hào quang thép. **Xe** là một toà tháp biết đi: tường gạch, lỗ châu mai, hai tấm khiên lớn và họng pháo giữa ngực. **Hậu** là phù thuỷ đội vương miện nhọn, áo choàng dài, tung cả loạt phép nhiều màu. **Vua** cao lớn nhất, đội vương miện có thánh giá, khoác áo choàng, cầm đại kiếm. |
 
-Xe chiến, ngựa và voi được dựng bằng mã (`web/src/scene/beasts.ts`), không dùng mô hình tải về, nên có dáng khối đơn giản.
+Cả sáu thân hình được dựng bằng mã (`web/src/scene/beasts.ts`): giáp tiện tròn, tấm cắt vát cạnh, có khớp hông, gối, vai,
+khuỷu, cổ và eo để bước đi, lấy đà và ra đòn. Không dùng mô hình tải về hay mô hình do AI sinh. Ý tưởng "quân cờ hoá thành
+dũng sĩ kim loại" lấy cảm hứng từ truyện phiêu lưu; hình dáng từng quân là thiết kế riêng của game, dựa trên chính quân cờ
+cổ điển mà nó đại diện. Xem cả sáu thân hình cạnh nhau: `bun run dev` rồi mở `/tools/beast-gallery.html`.
 Phong cách chỉ đổi hình và hiệu ứng: ai đánh lúc nào, ai thắng vẫn do `duel.ts` quyết định, nên hai máy chơi LAN có thể
 chọn hai phong cách khác nhau mà vẫn thấy cùng một trận.
 
