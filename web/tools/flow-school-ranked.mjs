@@ -91,7 +91,8 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: join(shots, "01-school.png") });
 check("the teacher welcomes the learner to the school", await hears(page, "say.hall", 15000), (await heard(page)).join(","));
 check("a learner with no name yet is asked for one", await page.locator('[data-testid="school-name-form"]').isVisible());
-check("the school lists every lesson", (await page.locator('[data-testid^="lesson-"]').count()) >= 15, `${await page.locator('[data-testid^="lesson-"]').count()} lessons`);
+check("the school is laid out in three levels", (await page.locator('[data-testid="level-basic"], [data-testid="level-intermediate"], [data-testid="level-advanced"]').count()) === 3 && (await page.locator('[data-testid="level-advanced"] [data-testid="lesson-lucena"]').count()) === 1);
+check("the school lists every lesson", (await page.locator('[data-testid^="lesson-"]').count()) === LESSONS.length, `${await page.locator('[data-testid^="lesson-"]').count()} lessons`);
 await page.locator('[data-testid="lesson-rook"]').click();
 await stage(page, "playing");
 await page.waitForTimeout(1200);
@@ -251,7 +252,7 @@ for (const lesson of LESSONS) {
     await stage(page, "playing");
     await page.waitForTimeout(700);
     const [from, to] = step.hint;
-    if (lesson.id === "promotion") {
+    if (step.goal.kind === "move" && step.goal.accept[0].length === 5) {
       // By mouse, through the real promotion picker.
       await clickSquare(page, from);
       await clickSquare(page, to);
@@ -267,7 +268,7 @@ for (const lesson of LESSONS) {
         const r = e.canvas.getBoundingClientRect();
         return { x: r.left + ((w.x + 1) / 2) * r.width, y: r.top + ((1 - w.y) / 2) * r.height };
       });
-      await page.screenshot({ path: join(shots, "08-promotion-picker.png") });
+      if (lesson.id === "promotion") await page.screenshot({ path: join(shots, "08-promotion-picker.png") });
       await page.mouse.move(queen.x, queen.y);
       await page.mouse.click(queen.x, queen.y);
     } else {
@@ -285,7 +286,7 @@ for (const lesson of LESSONS) {
   await page.locator('[data-testid="school"]').waitFor();
 }
 const graduate = await stored(page);
-check("all 16 lessons can be completed on the real board", walked.length === LESSONS.length && LESSONS.every((l) => graduate.lessons[l.id] === 3), `${walked.length} walked; stars=${JSON.stringify(graduate.lessons)}`);
+check(`all ${LESSONS.length} lessons can be completed on the real board`, walked.length === LESSONS.length && LESSONS.every((l) => graduate.lessons[l.id] === 3), `${walked.length} walked; stars=${JSON.stringify(graduate.lessons)}`);
 check("the promotion lesson, done by mouse through the picker, made a queen", graduate.lessons.promotion === 3);
 check("finishing school with all gold stars earns the four school badges and a new title", ["school-first", "school-half", "school-all", "school-stars"].every((id) => graduate.badges[id]) && graduate.points === LESSONS.length * 9 && graduate.name === "Bé Na", `points=${graduate.points} badges=${Object.keys(graduate.badges)}`);
 await page.waitForTimeout(400);

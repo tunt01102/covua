@@ -28,8 +28,22 @@ Bản cài: `desktop/dist/Co Vua Chien Binh-1.0.0-universal.dmg` (chạy trên c
 
 ### Học cờ
 
-Nút **Học cờ** trên menu mở Trường cờ: 16 bài tự học cho người chưa biết gì, chia 5 chương (làm quen quân cờ, nước đi
-đặc biệt, chiếu và chiếu hết, đòn chiến thuật, mở đầu ván cờ). Mỗi bài đặt một thế cờ lên bàn 3D và yêu cầu một nước đi;
+Nút **Học cờ** trên menu mở Trường cờ: 60 bài tự học, đi từ người chưa biết gì tới nâng cao, chia ba cấp độ và 13 chương:
+
+- **Cơ bản** (21 bài): làm quen quân cờ, nước đi đặc biệt, chiếu và chiếu hết (hết nước đi là hoà, chiếu hết bằng hai Xe,
+  chiếu hết hàng cuối), đòn chiến thuật (giá trị quân cờ, đòn đánh đôi), mở đầu ván cờ.
+- **Trung cấp** (28 bài): các thế khai cuộc (Ý, Tây Ban Nha, Scotland, Gambit Hậu, London, cách gặp Phòng thủ Sicilia,
+  Pháp và Ấn Độ cổ), bẫy khai cuộc (chiếu hết kẻ khờ, chiếu hết học trò và cách chống, bẫy Légal, đòn Gan Rán), chiến
+  thuật trung cuộc (tấn công mở, chiếu đôi, loại bỏ quân bảo vệ, đánh lạc hướng, dụ quân, tấn công quân bị ghim), các thế
+  phòng thủ (cứu quân, mở lối thoát cho Vua, hơn quân thì đổi quân, chiếu mãi để hoà, thí quân để hoà), tàn cuộc cơ bản
+  (chiếu hết bằng Hậu, bằng Xe, quy tắc hình vuông, thế đối Vua).
+- **Nâng cao** (11 bài): các thế tấn công (Hậu–Tịnh nhắm h7, bốn thế chiếu hết mẫu, chiếu hết ngạt, hai Xe trên hàng bảy,
+  món quà Hy Lạp), chiến lược trung cuộc (cột mở, hàng bảy, tiền đồn), tàn cuộc nâng cao (phá vỡ hàng Tốt, thế Lucena,
+  thế Philidor).
+
+Người học luôn cầm quân Trắng, nên các phòng thủ của Đen (Sicilia, Pháp, Ấn Độ cổ) được dạy từ phía Trắng: cách đối phó
+với chúng. Mọi thế cờ và mọi đáp án được kiểm bằng luật cờ trong `lessons.test.ts`; `node tools/lesson-check.mjs` hỏi thêm
+Stockfish về từng bước. Mỗi bài đặt một thế cờ lên bàn 3D và yêu cầu một nước đi;
 đi sai thì xếp lại và thử tiếp, có nút Gợi ý làm sáng ô cần đi. Không sai và không dùng gợi ý được 3 sao.
 
 **Cô giáo giảng bằng giọng nói.** Mỗi bài mở đầu bằng lời chào và lời giới thiệu, rồi đọc từng yêu cầu; đi đúng thì khen,

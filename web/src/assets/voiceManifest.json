@@ -5,6 +5,34 @@
   },
   "clips": {
     "vi": {
+      "lesson.back-rank.intro": {
+        "hash": "c51715b8",
+        "seconds": 9.99
+      },
+      "lesson.back-rank.s1": {
+        "hash": "51345c0b",
+        "seconds": 5.02
+      },
+      "lesson.back-rank.s2": {
+        "hash": "63122ddc",
+        "seconds": 6.6
+      },
+      "lesson.battery.intro": {
+        "hash": "5745ca9b",
+        "seconds": 9.47
+      },
+      "lesson.battery.s1": {
+        "hash": "60fc6faa",
+        "seconds": 6.23
+      },
+      "lesson.battery.s2": {
+        "hash": "14bca469",
+        "seconds": 5.07
+      },
+      "lesson.battery.s3": {
+        "hash": "bd4446f0",
+        "seconds": 3.15
+      },
       "lesson.bishop.intro": {
         "hash": "2f493714",
         "seconds": 6.52
@@ -17,6 +45,30 @@
         "hash": "a7bdabaf",
         "seconds": 3.42
       },
+      "lesson.breakthrough.intro": {
+        "hash": "9ae64422",
+        "seconds": 10.25
+      },
+      "lesson.breakthrough.s1": {
+        "hash": "025fc73d",
+        "seconds": 2.41
+      },
+      "lesson.breakthrough.s2": {
+        "hash": "ddbf17bb",
+        "seconds": 3.51
+      },
+      "lesson.breakthrough.s3": {
+        "hash": "db910457",
+        "seconds": 4.71
+      },
+      "lesson.breakthrough.s4": {
+        "hash": "ed38e764",
+        "seconds": 3.64
+      },
+      "lesson.breakthrough.s5": {
+        "hash": "b0f4beb4",
+        "seconds": 2.04
+      },
       "lesson.castling.intro": {
         "hash": "e6bd88b4",
         "seconds": 4.54
@@ -28,6 +80,94 @@
       "lesson.castling.s2": {
         "hash": "8f1cec91",
         "seconds": 8.58
+      },
+      "lesson.decoy.intro": {
+        "hash": "caad22b5",
+        "seconds": 8.25
+      },
+      "lesson.decoy.s1": {
+        "hash": "b750cd6a",
+        "seconds": 4.54
+      },
+      "lesson.decoy.s2": {
+        "hash": "95265d67",
+        "seconds": 5.13
+      },
+      "lesson.decoy.s3": {
+        "hash": "f1fb1e79",
+        "seconds": 3.22
+      },
+      "lesson.defend-scholars.intro": {
+        "hash": "e89d2717",
+        "seconds": 10.22
+      },
+      "lesson.defend-scholars.s1": {
+        "hash": "fdf1874a",
+        "seconds": 6.5
+      },
+      "lesson.defend-scholars.s2": {
+        "hash": "69ece029",
+        "seconds": 5.55
+      },
+      "lesson.deflection.intro": {
+        "hash": "ce0def63",
+        "seconds": 8.43
+      },
+      "lesson.deflection.s1": {
+        "hash": "94835b10",
+        "seconds": 7.15
+      },
+      "lesson.deflection.s2": {
+        "hash": "6d59aeb4",
+        "seconds": 2.98
+      },
+      "lesson.discovered.intro": {
+        "hash": "5285c74d",
+        "seconds": 9.45
+      },
+      "lesson.discovered.s1": {
+        "hash": "e2a63201",
+        "seconds": 6.52
+      },
+      "lesson.discovered.s2": {
+        "hash": "e387ed7a",
+        "seconds": 3.05
+      },
+      "lesson.double-attack.intro": {
+        "hash": "ee710a80",
+        "seconds": 7.78
+      },
+      "lesson.double-attack.s1": {
+        "hash": "197383ae",
+        "seconds": 5.78
+      },
+      "lesson.double-attack.s2": {
+        "hash": "75711b3a",
+        "seconds": 5.36
+      },
+      "lesson.double-attack.s3": {
+        "hash": "856d5bd8",
+        "seconds": 3.72
+      },
+      "lesson.double-check.intro": {
+        "hash": "f58b42bf",
+        "seconds": 9.11
+      },
+      "lesson.double-check.s1": {
+        "hash": "2b83db89",
+        "seconds": 6.79
+      },
+      "lesson.double-check.s2": {
+        "hash": "ffd99a86",
+        "seconds": 4.6
+      },
+      "lesson.double-check.s3": {
+        "hash": "3191c7a9",
+        "seconds": 6.67
+      },
+      "lesson.double-check.s4": {
+        "hash": "29f7e316",
+        "seconds": 2.9
       },
       "lesson.en-passant.intro": {
         "hash": "55c0743d",
@@ -53,6 +193,30 @@
         "hash": "453e0431",
         "seconds": 4.98
       },
+      "lesson.escape-square.intro": {
+        "hash": "5ed04881",
+        "seconds": 9.93
+      },
+      "lesson.escape-square.s1": {
+        "hash": "99fcd27b",
+        "seconds": 5.11
+      },
+      "lesson.fools-mate.intro": {
+        "hash": "92752a09",
+        "seconds": 8.9
+      },
+      "lesson.fools-mate.s1": {
+        "hash": "3874d8d6",
+        "seconds": 2.98
+      },
+      "lesson.fools-mate.s2": {
+        "hash": "98bd2bbe",
+        "seconds": 5.43
+      },
+      "lesson.fools-mate.s3": {
+        "hash": "6fb8e5b7",
+        "seconds": 5.3
+      },
       "lesson.fork.intro": {
         "hash": "8060ae5d",
         "seconds": 4.81
@@ -65,6 +229,94 @@
         "hash": "65e5b4c4",
         "seconds": 3.68
       },
+      "lesson.french.intro": {
+        "hash": "5ec36a2a",
+        "seconds": 9.21
+      },
+      "lesson.french.s1": {
+        "hash": "87299348",
+        "seconds": 1.57
+      },
+      "lesson.french.s2": {
+        "hash": "73e40866",
+        "seconds": 5.09
+      },
+      "lesson.french.s3": {
+        "hash": "859445ae",
+        "seconds": 5.93
+      },
+      "lesson.french.s4": {
+        "hash": "cf4061b9",
+        "seconds": 4.63
+      },
+      "lesson.french.s5": {
+        "hash": "d37a63cc",
+        "seconds": 3.17
+      },
+      "lesson.french.s6": {
+        "hash": "00971f4c",
+        "seconds": 4.16
+      },
+      "lesson.fried-liver.intro": {
+        "hash": "02152c32",
+        "seconds": 8.71
+      },
+      "lesson.fried-liver.s1": {
+        "hash": "22cadc22",
+        "seconds": 3.97
+      },
+      "lesson.fried-liver.s2": {
+        "hash": "b05bd2ab",
+        "seconds": 3.61
+      },
+      "lesson.fried-liver.s3": {
+        "hash": "81bc9207",
+        "seconds": 4.96
+      },
+      "lesson.fried-liver.s4": {
+        "hash": "d4cdf2e2",
+        "seconds": 6.22
+      },
+      "lesson.fried-liver.s5": {
+        "hash": "436e82a3",
+        "seconds": 5.95
+      },
+      "lesson.greek-gift.intro": {
+        "hash": "b7e0ea3c",
+        "seconds": 13.21
+      },
+      "lesson.greek-gift.s1": {
+        "hash": "f6896cdb",
+        "seconds": 2.67
+      },
+      "lesson.greek-gift.s2": {
+        "hash": "c06d219d",
+        "seconds": 3.47
+      },
+      "lesson.greek-gift.s3": {
+        "hash": "ba91c716",
+        "seconds": 5.05
+      },
+      "lesson.greek-gift.s4": {
+        "hash": "2116f8db",
+        "seconds": 4.56
+      },
+      "lesson.greek-gift.s5": {
+        "hash": "9444d4e2",
+        "seconds": 2.16
+      },
+      "lesson.greek-gift.s6": {
+        "hash": "aefb921b",
+        "seconds": 3.59
+      },
+      "lesson.greek-gift.s7": {
+        "hash": "3aeca6c9",
+        "seconds": 1.47
+      },
+      "lesson.greek-gift.s8": {
+        "hash": "3ba0add1",
+        "seconds": 3.24
+      },
       "lesson.hanging.intro": {
         "hash": "b63858a7",
         "seconds": 3.83
@@ -72,6 +324,34 @@
       "lesson.hanging.s1": {
         "hash": "0206d80a",
         "seconds": 7.49
+      },
+      "lesson.italian.intro": {
+        "hash": "2fc86e69",
+        "seconds": 7.97
+      },
+      "lesson.italian.s1": {
+        "hash": "c3781a97",
+        "seconds": 4.06
+      },
+      "lesson.italian.s2": {
+        "hash": "3ec219b3",
+        "seconds": 3.21
+      },
+      "lesson.italian.s3": {
+        "hash": "bc8b7de5",
+        "seconds": 5.68
+      },
+      "lesson.italian.s4": {
+        "hash": "d332dc1f",
+        "seconds": 4.46
+      },
+      "lesson.italian.s5": {
+        "hash": "782fd05b",
+        "seconds": 5.05
+      },
+      "lesson.italian.s6": {
+        "hash": "688f57a8",
+        "seconds": 5.62
       },
       "lesson.king.intro": {
         "hash": "db50a6e1",
@@ -85,6 +365,34 @@
         "hash": "01198eb3",
         "seconds": 5.74
       },
+      "lesson.kings-indian.intro": {
+        "hash": "d7121bb2",
+        "seconds": 8.63
+      },
+      "lesson.kings-indian.s1": {
+        "hash": "75d5317b",
+        "seconds": 1.53
+      },
+      "lesson.kings-indian.s2": {
+        "hash": "2b254e8c",
+        "seconds": 2.33
+      },
+      "lesson.kings-indian.s3": {
+        "hash": "ac349723",
+        "seconds": 1.66
+      },
+      "lesson.kings-indian.s4": {
+        "hash": "82b876c5",
+        "seconds": 5.22
+      },
+      "lesson.kings-indian.s5": {
+        "hash": "cb59cc74",
+        "seconds": 1.49
+      },
+      "lesson.kings-indian.s6": {
+        "hash": "bd97177c",
+        "seconds": 4.75
+      },
       "lesson.knight.intro": {
         "hash": "ab023411",
         "seconds": 3.72
@@ -96,6 +404,98 @@
       "lesson.knight.s2": {
         "hash": "32d6dc97",
         "seconds": 3.53
+      },
+      "lesson.ladder-mate.intro": {
+        "hash": "ac775769",
+        "seconds": 7.93
+      },
+      "lesson.ladder-mate.s1": {
+        "hash": "cd61c069",
+        "seconds": 6.46
+      },
+      "lesson.ladder-mate.s2": {
+        "hash": "ddf72157",
+        "seconds": 5.99
+      },
+      "lesson.ladder-mate.s3": {
+        "hash": "b2768b3b",
+        "seconds": 3.8
+      },
+      "lesson.legals-mate.intro": {
+        "hash": "83e1da0e",
+        "seconds": 10.01
+      },
+      "lesson.legals-mate.s1": {
+        "hash": "cc080720",
+        "seconds": 5.09
+      },
+      "lesson.legals-mate.s2": {
+        "hash": "15488f74",
+        "seconds": 4.42
+      },
+      "lesson.legals-mate.s3": {
+        "hash": "1ba6452f",
+        "seconds": 3.4
+      },
+      "lesson.london.intro": {
+        "hash": "75bd5209",
+        "seconds": 9.17
+      },
+      "lesson.london.s1": {
+        "hash": "75d5317b",
+        "seconds": 1.53
+      },
+      "lesson.london.s2": {
+        "hash": "04bcd392",
+        "seconds": 5.32
+      },
+      "lesson.london.s3": {
+        "hash": "cfb9db79",
+        "seconds": 2.88
+      },
+      "lesson.london.s4": {
+        "hash": "cb59cc74",
+        "seconds": 1.49
+      },
+      "lesson.london.s5": {
+        "hash": "d696e839",
+        "seconds": 3.91
+      },
+      "lesson.london.s6": {
+        "hash": "41d0cbe3",
+        "seconds": 5.11
+      },
+      "lesson.lucena.intro": {
+        "hash": "ead82c3b",
+        "seconds": 11.64
+      },
+      "lesson.lucena.s1": {
+        "hash": "e33226ab",
+        "seconds": 3.97
+      },
+      "lesson.lucena.s2": {
+        "hash": "de81dbc1",
+        "seconds": 5.62
+      },
+      "lesson.lucena.s3": {
+        "hash": "b39ca603",
+        "seconds": 2.92
+      },
+      "lesson.lucena.s4": {
+        "hash": "6a52b892",
+        "seconds": 3.07
+      },
+      "lesson.lucena.s5": {
+        "hash": "7c4527f4",
+        "seconds": 2.43
+      },
+      "lesson.lucena.s6": {
+        "hash": "3ea1d047",
+        "seconds": 2.5
+      },
+      "lesson.lucena.s7": {
+        "hash": "bfde0e32",
+        "seconds": 7.15
       },
       "lesson.mate-in-one.intro": {
         "hash": "0e0fb410",
@@ -112,6 +512,34 @@
       "lesson.mate-in-one.s3": {
         "hash": "f2fe1905",
         "seconds": 4.63
+      },
+      "lesson.mate-nets.intro": {
+        "hash": "fd423583",
+        "seconds": 9.26
+      },
+      "lesson.mate-nets.s1": {
+        "hash": "3f73f47b",
+        "seconds": 8.27
+      },
+      "lesson.mate-nets.s2": {
+        "hash": "0d47a637",
+        "seconds": 8.04
+      },
+      "lesson.mate-nets.s3": {
+        "hash": "571bb76f",
+        "seconds": 6.52
+      },
+      "lesson.mate-nets.s4": {
+        "hash": "d1c9d42c",
+        "seconds": 6.86
+      },
+      "lesson.open-file.intro": {
+        "hash": "7ed78040",
+        "seconds": 8.77
+      },
+      "lesson.open-file.s1": {
+        "hash": "1d59083f",
+        "seconds": 5.8
       },
       "lesson.opening.intro": {
         "hash": "385c62da",
@@ -133,6 +561,54 @@
         "hash": "427fbc8f",
         "seconds": 7.07
       },
+      "lesson.opposition.intro": {
+        "hash": "5246ef4a",
+        "seconds": 9.87
+      },
+      "lesson.opposition.s1": {
+        "hash": "37290e82",
+        "seconds": 9.68
+      },
+      "lesson.opposition.s2": {
+        "hash": "15fe256f",
+        "seconds": 5.11
+      },
+      "lesson.opposition.s3": {
+        "hash": "7fd8b7cf",
+        "seconds": 3.02
+      },
+      "lesson.opposition.s4": {
+        "hash": "2549b1d8",
+        "seconds": 7.03
+      },
+      "lesson.outpost.intro": {
+        "hash": "1b0ebd45",
+        "seconds": 8.92
+      },
+      "lesson.outpost.s1": {
+        "hash": "d0f2b39f",
+        "seconds": 7.82
+      },
+      "lesson.pawn-square.intro": {
+        "hash": "7a90f60b",
+        "seconds": 11.24
+      },
+      "lesson.pawn-square.s1": {
+        "hash": "685a3ad9",
+        "seconds": 5.82
+      },
+      "lesson.pawn-square.s2": {
+        "hash": "08498f61",
+        "seconds": 2.98
+      },
+      "lesson.pawn-square.s3": {
+        "hash": "7e509dbd",
+        "seconds": 2.23
+      },
+      "lesson.pawn-square.s4": {
+        "hash": "f79c36f7",
+        "seconds": 3.61
+      },
       "lesson.pawn.intro": {
         "hash": "105389e6",
         "seconds": 4.79
@@ -144,6 +620,50 @@
       "lesson.pawn.s2": {
         "hash": "de8f3a35",
         "seconds": 4.27
+      },
+      "lesson.perpetual.intro": {
+        "hash": "66d6d671",
+        "seconds": 8.84
+      },
+      "lesson.perpetual.s1": {
+        "hash": "13ffbf8a",
+        "seconds": 5.61
+      },
+      "lesson.perpetual.s2": {
+        "hash": "ecd6d994",
+        "seconds": 3.8
+      },
+      "lesson.perpetual.s3": {
+        "hash": "6c4c22e5",
+        "seconds": 7.03
+      },
+      "lesson.philidor.intro": {
+        "hash": "58f2c000",
+        "seconds": 12.44
+      },
+      "lesson.philidor.s1": {
+        "hash": "8c531f1c",
+        "seconds": 6.37
+      },
+      "lesson.philidor.s2": {
+        "hash": "bf34bf3d",
+        "seconds": 7.09
+      },
+      "lesson.philidor.s3": {
+        "hash": "dcbe7c41",
+        "seconds": 8.67
+      },
+      "lesson.pin-attack.intro": {
+        "hash": "da3a3735",
+        "seconds": 7.66
+      },
+      "lesson.pin-attack.s1": {
+        "hash": "7438b554",
+        "seconds": 5
+      },
+      "lesson.pin-attack.s2": {
+        "hash": "6cfe8685",
+        "seconds": 3.21
       },
       "lesson.pin.intro": {
         "hash": "834705bf",
@@ -161,6 +681,22 @@
         "hash": "10d7cdbe",
         "seconds": 6.5
       },
+      "lesson.queen-mate.intro": {
+        "hash": "b127a575",
+        "seconds": 10.2
+      },
+      "lesson.queen-mate.s1": {
+        "hash": "e6839554",
+        "seconds": 5.4
+      },
+      "lesson.queen-mate.s2": {
+        "hash": "2493e3bd",
+        "seconds": 4.92
+      },
+      "lesson.queen-mate.s3": {
+        "hash": "57462794",
+        "seconds": 6.52
+      },
       "lesson.queen.intro": {
         "hash": "54bc7f3c",
         "seconds": 4.42
@@ -172,6 +708,62 @@
       "lesson.queen.s2": {
         "hash": "b856a0d6",
         "seconds": 3.26
+      },
+      "lesson.queens-gambit.intro": {
+        "hash": "f6a6207f",
+        "seconds": 8.79
+      },
+      "lesson.queens-gambit.s1": {
+        "hash": "7d6789e8",
+        "seconds": 2.82
+      },
+      "lesson.queens-gambit.s2": {
+        "hash": "dcaeed07",
+        "seconds": 4.6
+      },
+      "lesson.queens-gambit.s3": {
+        "hash": "5208ed9a",
+        "seconds": 6.04
+      },
+      "lesson.queens-gambit.s4": {
+        "hash": "c38639ed",
+        "seconds": 2.9
+      },
+      "lesson.queens-gambit.s5": {
+        "hash": "27f3293d",
+        "seconds": 3.32
+      },
+      "lesson.queens-gambit.s6": {
+        "hash": "28df1ef0",
+        "seconds": 4.42
+      },
+      "lesson.remove-defender.intro": {
+        "hash": "7823b537",
+        "seconds": 8.31
+      },
+      "lesson.remove-defender.s1": {
+        "hash": "ff128336",
+        "seconds": 5.3
+      },
+      "lesson.remove-defender.s2": {
+        "hash": "9ae9198a",
+        "seconds": 3.47
+      },
+      "lesson.rook-mate.intro": {
+        "hash": "7fbc8252",
+        "seconds": 8.92
+      },
+      "lesson.rook-mate.s1": {
+        "hash": "00b0e8f0",
+        "seconds": 5.59
+      },
+      "lesson.rook-mate.s2": {
+        "hash": "89683eef",
+        "seconds": 7.11
+      },
+      "lesson.rook-mate.s3": {
+        "hash": "e364df70",
+        "seconds": 3.43
       },
       "lesson.rook.intro": {
         "hash": "6551e6c4",
@@ -185,6 +777,130 @@
         "hash": "20bb5ad5",
         "seconds": 3.85
       },
+      "lesson.ruy-lopez.intro": {
+        "hash": "df55a4db",
+        "seconds": 9.87
+      },
+      "lesson.ruy-lopez.s1": {
+        "hash": "a8251614",
+        "seconds": 5.43
+      },
+      "lesson.ruy-lopez.s2": {
+        "hash": "5206c9e2",
+        "seconds": 5.22
+      },
+      "lesson.ruy-lopez.s3": {
+        "hash": "9fff4aef",
+        "seconds": 4.79
+      },
+      "lesson.ruy-lopez.s4": {
+        "hash": "8a04ac5e",
+        "seconds": 3.26
+      },
+      "lesson.ruy-lopez.s5": {
+        "hash": "dae702cc",
+        "seconds": 5.3
+      },
+      "lesson.save-piece.intro": {
+        "hash": "43aecda7",
+        "seconds": 8.5
+      },
+      "lesson.save-piece.s1": {
+        "hash": "3b6fe8ad",
+        "seconds": 5.36
+      },
+      "lesson.save-piece.s2": {
+        "hash": "5814e3bc",
+        "seconds": 6.33
+      },
+      "lesson.save-piece.s3": {
+        "hash": "46a209dc",
+        "seconds": 5.91
+      },
+      "lesson.scholars-mate.intro": {
+        "hash": "d5e02496",
+        "seconds": 10.83
+      },
+      "lesson.scholars-mate.s1": {
+        "hash": "87299348",
+        "seconds": 1.57
+      },
+      "lesson.scholars-mate.s2": {
+        "hash": "07064bd0",
+        "seconds": 4.25
+      },
+      "lesson.scholars-mate.s3": {
+        "hash": "dea57ef4",
+        "seconds": 4.35
+      },
+      "lesson.scholars-mate.s4": {
+        "hash": "f3e6e4c2",
+        "seconds": 5.36
+      },
+      "lesson.scotch.intro": {
+        "hash": "dcd920a2",
+        "seconds": 7.7
+      },
+      "lesson.scotch.s1": {
+        "hash": "7aaff58d",
+        "seconds": 3.8
+      },
+      "lesson.scotch.s2": {
+        "hash": "38bf48e4",
+        "seconds": 3.4
+      },
+      "lesson.scotch.s3": {
+        "hash": "c2c11496",
+        "seconds": 4.56
+      },
+      "lesson.scotch.s4": {
+        "hash": "32bfc40b",
+        "seconds": 5.55
+      },
+      "lesson.scotch.s5": {
+        "hash": "e842a6a6",
+        "seconds": 4.12
+      },
+      "lesson.seventh-rank.intro": {
+        "hash": "66b8565b",
+        "seconds": 7.62
+      },
+      "lesson.seventh-rank.s1": {
+        "hash": "b6db02ca",
+        "seconds": 4.56
+      },
+      "lesson.seventh-rank.s2": {
+        "hash": "8a8eb0ff",
+        "seconds": 7.05
+      },
+      "lesson.sicilian.intro": {
+        "hash": "e167a9b3",
+        "seconds": 10.37
+      },
+      "lesson.sicilian.s1": {
+        "hash": "87299348",
+        "seconds": 1.57
+      },
+      "lesson.sicilian.s2": {
+        "hash": "80ca55f6",
+        "seconds": 3.68
+      },
+      "lesson.sicilian.s3": {
+        "hash": "2b9f7909",
+        "seconds": 2.71
+      },
+      "lesson.sicilian.s4": {
+        "hash": "d85e0d1a",
+        "seconds": 3.87
+      },
+      "lesson.sicilian.s5": {
+        "hash": "455ab384",
+        "seconds": 4.18
+      },
+      "lesson.sicilian.s6": {
+        "hash": "db9abebe",
+        "seconds": 5
+      },
       "lesson.skewer.intro": {
         "hash": "e93b7620",
         "seconds": 4.54
@@ -196,6 +912,78 @@
       "lesson.skewer.s2": {
         "hash": "850bb514",
         "seconds": 3.97
+      },
+      "lesson.smothered.intro": {
+        "hash": "c8211592",
+        "seconds": 8.43
+      },
+      "lesson.smothered.s1": {
+        "hash": "5d909e1f",
+        "seconds": 7.02
+      },
+      "lesson.smothered.s2": {
+        "hash": "ed275828",
+        "seconds": 3.87
+      },
+      "lesson.stalemate-trick.intro": {
+        "hash": "c177acce",
+        "seconds": 9.59
+      },
+      "lesson.stalemate-trick.s1": {
+        "hash": "7e87dd90",
+        "seconds": 9.13
+      },
+      "lesson.stalemate.intro": {
+        "hash": "d5657cbf",
+        "seconds": 9.55
+      },
+      "lesson.stalemate.s1": {
+        "hash": "a53737ad",
+        "seconds": 7.42
+      },
+      "lesson.stalemate.s2": {
+        "hash": "9a4f6856",
+        "seconds": 5.72
+      },
+      "lesson.swine-mate.intro": {
+        "hash": "58d112aa",
+        "seconds": 8.96
+      },
+      "lesson.swine-mate.s1": {
+        "hash": "00613d88",
+        "seconds": 3.51
+      },
+      "lesson.swine-mate.s2": {
+        "hash": "08c90dd7",
+        "seconds": 4.98
+      },
+      "lesson.swine-mate.s3": {
+        "hash": "d4cf249a",
+        "seconds": 4.65
+      },
+      "lesson.trade-ahead.intro": {
+        "hash": "b99a7da9",
+        "seconds": 8.48
+      },
+      "lesson.trade-ahead.s1": {
+        "hash": "8487f199",
+        "seconds": 4.12
+      },
+      "lesson.trade-ahead.s2": {
+        "hash": "7f181b4c",
+        "seconds": 5.64
+      },
+      "lesson.values.intro": {
+        "hash": "8e5228d0",
+        "seconds": 9.99
+      },
+      "lesson.values.s1": {
+        "hash": "16b7b4bb",
+        "seconds": 6.82
+      },
+      "lesson.values.s2": {
+        "hash": "05b2043e",
+        "seconds": 7.49
       },
       "say.bye": {
         "hash": "c2c7cd6c",
@@ -255,6 +1043,34 @@
       }
     },
     "en": {
+      "lesson.back-rank.intro": {
+        "hash": "12895741",
+        "seconds": 12.87
+      },
+      "lesson.back-rank.s1": {
+        "hash": "4d504649",
+        "seconds": 6.52
+      },
+      "lesson.back-rank.s2": {
+        "hash": "1015b267",
+        "seconds": 7.9
+      },
+      "lesson.battery.intro": {
+        "hash": "305e5e0e",
+        "seconds": 12.57
+      },
+      "lesson.battery.s1": {
+        "hash": "534e2506",
+        "seconds": 8.55
+      },
+      "lesson.battery.s2": {
+        "hash": "88e6f3f7",
+        "seconds": 6.27
+      },
+      "lesson.battery.s3": {
+        "hash": "e8b057a4",
+        "seconds": 3.52
+      },
       "lesson.bishop.intro": {
         "hash": "8912f9e6",
         "seconds": 7.47
@@ -267,6 +1083,30 @@
         "hash": "8c41e52d",
         "seconds": 4.39
       },
+      "lesson.breakthrough.intro": {
+        "hash": "11bcfe89",
+        "seconds": 12.15
+      },
+      "lesson.breakthrough.s1": {
+        "hash": "cb5e79f3",
+        "seconds": 2.65
+      },
+      "lesson.breakthrough.s2": {
+        "hash": "bdf289a0",
+        "seconds": 4.47
+      },
+      "lesson.breakthrough.s3": {
+        "hash": "e45339ad",
+        "seconds": 5.9
+      },
+      "lesson.breakthrough.s4": {
+        "hash": "a199ed22",
+        "seconds": 4.45
+      },
+      "lesson.breakthrough.s5": {
+        "hash": "22841068",
+        "seconds": 3.32
+      },
       "lesson.castling.intro": {
         "hash": "c526caeb",
         "seconds": 5.85
@@ -278,6 +1118,94 @@
       "lesson.castling.s2": {
         "hash": "fca85914",
         "seconds": 10.5
+      },
+      "lesson.decoy.intro": {
+        "hash": "18bf6db2",
+        "seconds": 9.92
+      },
+      "lesson.decoy.s1": {
+        "hash": "27419898",
+        "seconds": 6.1
+      },
+      "lesson.decoy.s2": {
+        "hash": "207f5139",
+        "seconds": 7.92
+      },
+      "lesson.decoy.s3": {
+        "hash": "af348774",
+        "seconds": 4
+      },
+      "lesson.defend-scholars.intro": {
+        "hash": "8e0fd697",
+        "seconds": 13.62
+      },
+      "lesson.defend-scholars.s1": {
+        "hash": "588c1acf",
+        "seconds": 8.22
+      },
+      "lesson.defend-scholars.s2": {
+        "hash": "f36b6ae5",
+        "seconds": 6.97
+      },
+      "lesson.deflection.intro": {
+        "hash": "759b1a91",
+        "seconds": 9.27
+      },
+      "lesson.deflection.s1": {
+        "hash": "31b7d322",
+        "seconds": 9.52
+      },
+      "lesson.deflection.s2": {
+        "hash": "5340864b",
+        "seconds": 3.62
+      },
+      "lesson.discovered.intro": {
+        "hash": "d63da63a",
+        "seconds": 11.47
+      },
+      "lesson.discovered.s1": {
+        "hash": "a7407740",
+        "seconds": 8.95
+      },
+      "lesson.discovered.s2": {
+        "hash": "e6ab05f7",
+        "seconds": 4.67
+      },
+      "lesson.double-attack.intro": {
+        "hash": "6a55accd",
+        "seconds": 10.35
+      },
+      "lesson.double-attack.s1": {
+        "hash": "5911061d",
+        "seconds": 7.2
+      },
+      "lesson.double-attack.s2": {
+        "hash": "32eb16c3",
+        "seconds": 6.85
+      },
+      "lesson.double-attack.s3": {
+        "hash": "0cfae88d",
+        "seconds": 4.64
+      },
+      "lesson.double-check.intro": {
+        "hash": "131a1eea",
+        "seconds": 10.9
+      },
+      "lesson.double-check.s1": {
+        "hash": "3d252dfb",
+        "seconds": 8.49
+      },
+      "lesson.double-check.s2": {
+        "hash": "56ba44f4",
+        "seconds": 5.75
+      },
+      "lesson.double-check.s3": {
+        "hash": "e63f737e",
+        "seconds": 9.82
+      },
+      "lesson.double-check.s4": {
+        "hash": "f9b0cb48",
+        "seconds": 4.32
       },
       "lesson.en-passant.intro": {
         "hash": "2e99b570",
@@ -303,6 +1231,30 @@
         "hash": "9c7edfbd",
         "seconds": 6.32
       },
+      "lesson.escape-square.intro": {
+        "hash": "be7b8d51",
+        "seconds": 11.95
+      },
+      "lesson.escape-square.s1": {
+        "hash": "26ace2db",
+        "seconds": 8.02
+      },
+      "lesson.fools-mate.intro": {
+        "hash": "7808ccc7",
+        "seconds": 11.55
+      },
+      "lesson.fools-mate.s1": {
+        "hash": "8a48b2b7",
+        "seconds": 4.55
+      },
+      "lesson.fools-mate.s2": {
+        "hash": "c3a49382",
+        "seconds": 6.35
+      },
+      "lesson.fools-mate.s3": {
+        "hash": "3c922094",
+        "seconds": 7.65
+      },
       "lesson.fork.intro": {
         "hash": "47072627",
         "seconds": 5.75
@@ -315,6 +1267,94 @@
         "hash": "989e4b48",
         "seconds": 4.45
       },
+      "lesson.french.intro": {
+        "hash": "80ac0107",
+        "seconds": 11.17
+      },
+      "lesson.french.s1": {
+        "hash": "a8a26338",
+        "seconds": 2.25
+      },
+      "lesson.french.s2": {
+        "hash": "d7eea000",
+        "seconds": 6.87
+      },
+      "lesson.french.s3": {
+        "hash": "247dc902",
+        "seconds": 7.45
+      },
+      "lesson.french.s4": {
+        "hash": "ef54c8ca",
+        "seconds": 5.25
+      },
+      "lesson.french.s5": {
+        "hash": "c80c86d6",
+        "seconds": 4.8
+      },
+      "lesson.french.s6": {
+        "hash": "314fa3c0",
+        "seconds": 6.02
+      },
+      "lesson.fried-liver.intro": {
+        "hash": "9916672b",
+        "seconds": 11.15
+      },
+      "lesson.fried-liver.s1": {
+        "hash": "ed7c2335",
+        "seconds": 5.32
+      },
+      "lesson.fried-liver.s2": {
+        "hash": "6fefb64d",
+        "seconds": 4.89
+      },
+      "lesson.fried-liver.s3": {
+        "hash": "2d3455c1",
+        "seconds": 7.15
+      },
+      "lesson.fried-liver.s4": {
+        "hash": "5bcb8f42",
+        "seconds": 7.87
+      },
+      "lesson.fried-liver.s5": {
+        "hash": "10212f07",
+        "seconds": 7.07
+      },
+      "lesson.greek-gift.intro": {
+        "hash": "89e12c4e",
+        "seconds": 18.15
+      },
+      "lesson.greek-gift.s1": {
+        "hash": "885871dc",
+        "seconds": 4.47
+      },
+      "lesson.greek-gift.s2": {
+        "hash": "86ca4b35",
+        "seconds": 5.07
+      },
+      "lesson.greek-gift.s3": {
+        "hash": "709e9c56",
+        "seconds": 6.82
+      },
+      "lesson.greek-gift.s4": {
+        "hash": "0a6dd2b8",
+        "seconds": 7.12
+      },
+      "lesson.greek-gift.s5": {
+        "hash": "227042b6",
+        "seconds": 3.52
+      },
+      "lesson.greek-gift.s6": {
+        "hash": "3597b779",
+        "seconds": 5
+      },
+      "lesson.greek-gift.s7": {
+        "hash": "3a0d10e2",
+        "seconds": 2.15
+      },
+      "lesson.greek-gift.s8": {
+        "hash": "019b126d",
+        "seconds": 5.6
+      },
       "lesson.hanging.intro": {
         "hash": "69e63bb3",
         "seconds": 5.05
@@ -322,6 +1362,34 @@
       "lesson.hanging.s1": {
         "hash": "5745f792",
         "seconds": 10.6
+      },
+      "lesson.italian.intro": {
+        "hash": "ffa3598e",
+        "seconds": 11.47
+      },
+      "lesson.italian.s1": {
+        "hash": "d9704b53",
+        "seconds": 4.77
+      },
+      "lesson.italian.s2": {
+        "hash": "8f753f74",
+        "seconds": 4.37
+      },
+      "lesson.italian.s3": {
+        "hash": "89eeeec1",
+        "seconds": 7.9
+      },
+      "lesson.italian.s4": {
+        "hash": "b448571a",
+        "seconds": 5.62
+      },
+      "lesson.italian.s5": {
+        "hash": "078210cf",
+        "seconds": 6.35
+      },
+      "lesson.italian.s6": {
+        "hash": "7dac1c0e",
+        "seconds": 6.57
       },
       "lesson.king.intro": {
         "hash": "42884ac0",
@@ -335,6 +1403,34 @@
         "hash": "70efcefe",
         "seconds": 8.32
       },
+      "lesson.kings-indian.intro": {
+        "hash": "f5e618d5",
+        "seconds": 11.72
+      },
+      "lesson.kings-indian.s1": {
+        "hash": "174d37eb",
+        "seconds": 2.27
+      },
+      "lesson.kings-indian.s2": {
+        "hash": "b8ad1c53",
+        "seconds": 3.4
+      },
+      "lesson.kings-indian.s3": {
+        "hash": "3918e31e",
+        "seconds": 2.27
+      },
+      "lesson.kings-indian.s4": {
+        "hash": "efc0a6b1",
+        "seconds": 6.12
+      },
+      "lesson.kings-indian.s5": {
+        "hash": "9af581a5",
+        "seconds": 2.22
+      },
+      "lesson.kings-indian.s6": {
+        "hash": "c0c7cc19",
+        "seconds": 5.8
+      },
       "lesson.knight.intro": {
         "hash": "1cf6640f",
         "seconds": 6.15
@@ -346,6 +1442,98 @@
       "lesson.knight.s2": {
         "hash": "df313b37",
         "seconds": 4.64
+      },
+      "lesson.ladder-mate.intro": {
+        "hash": "e8de599c",
+        "seconds": 10.65
+      },
+      "lesson.ladder-mate.s1": {
+        "hash": "aaeb34c3",
+        "seconds": 7.42
+      },
+      "lesson.ladder-mate.s2": {
+        "hash": "c0061543",
+        "seconds": 8.65
+      },
+      "lesson.ladder-mate.s3": {
+        "hash": "d0a6283e",
+        "seconds": 5.37
+      },
+      "lesson.legals-mate.intro": {
+        "hash": "6758e9db",
+        "seconds": 11.27
+      },
+      "lesson.legals-mate.s1": {
+        "hash": "409ee393",
+        "seconds": 6.57
+      },
+      "lesson.legals-mate.s2": {
+        "hash": "cf152bb1",
+        "seconds": 6.82
+      },
+      "lesson.legals-mate.s3": {
+        "hash": "150b7ea6",
+        "seconds": 5.62
+      },
+      "lesson.london.intro": {
+        "hash": "003e811a",
+        "seconds": 13.37
+      },
+      "lesson.london.s1": {
+        "hash": "174d37eb",
+        "seconds": 2.27
+      },
+      "lesson.london.s2": {
+        "hash": "8b0746f2",
+        "seconds": 7.7
+      },
+      "lesson.london.s3": {
+        "hash": "9fa5afa0",
+        "seconds": 4.62
+      },
+      "lesson.london.s4": {
+        "hash": "9af581a5",
+        "seconds": 2.22
+      },
+      "lesson.london.s5": {
+        "hash": "5a3702e0",
+        "seconds": 5.55
+      },
+      "lesson.london.s6": {
+        "hash": "a8cc6d98",
+        "seconds": 5.6
+      },
+      "lesson.lucena.intro": {
+        "hash": "df96844c",
+        "seconds": 15.1
+      },
+      "lesson.lucena.s1": {
+        "hash": "637b95f7",
+        "seconds": 5.12
+      },
+      "lesson.lucena.s2": {
+        "hash": "dabfaa12",
+        "seconds": 6.65
+      },
+      "lesson.lucena.s3": {
+        "hash": "f6d421bc",
+        "seconds": 3.72
+      },
+      "lesson.lucena.s4": {
+        "hash": "a7d2fbea",
+        "seconds": 4.02
+      },
+      "lesson.lucena.s5": {
+        "hash": "eb2c9432",
+        "seconds": 3.02
+      },
+      "lesson.lucena.s6": {
+        "hash": "fa19b5fa",
+        "seconds": 3.3
+      },
+      "lesson.lucena.s7": {
+        "hash": "3a992b9d",
+        "seconds": 9.07
       },
       "lesson.mate-in-one.intro": {
         "hash": "c93c3a8b",
@@ -362,6 +1550,34 @@
       "lesson.mate-in-one.s3": {
         "hash": "14c6d3fc",
         "seconds": 5.87
+      },
+      "lesson.mate-nets.intro": {
+        "hash": "fe4a8714",
+        "seconds": 10.22
+      },
+      "lesson.mate-nets.s1": {
+        "hash": "b96ef3f9",
+        "seconds": 10.15
+      },
+      "lesson.mate-nets.s2": {
+        "hash": "f9dab604",
+        "seconds": 9.99
+      },
+      "lesson.mate-nets.s3": {
+        "hash": "53adb2dc",
+        "seconds": 8.67
+      },
+      "lesson.mate-nets.s4": {
+        "hash": "78f9c862",
+        "seconds": 8.37
+      },
+      "lesson.open-file.intro": {
+        "hash": "4a077ab5",
+        "seconds": 12.5
+      },
+      "lesson.open-file.s1": {
+        "hash": "3cf16b77",
+        "seconds": 7.67
       },
       "lesson.opening.intro": {
         "hash": "969a7e11",
@@ -383,6 +1599,54 @@
         "hash": "09b8d094",
         "seconds": 9.35
       },
+      "lesson.opposition.intro": {
+        "hash": "06aa3957",
+        "seconds": 12.62
+      },
+      "lesson.opposition.s1": {
+        "hash": "1ad7aa26",
+        "seconds": 10.92
+      },
+      "lesson.opposition.s2": {
+        "hash": "3c8d0f25",
+        "seconds": 5.67
+      },
+      "lesson.opposition.s3": {
+        "hash": "70703819",
+        "seconds": 4.1
+      },
+      "lesson.opposition.s4": {
+        "hash": "1cee928a",
+        "seconds": 9.27
+      },
+      "lesson.outpost.intro": {
+        "hash": "85f56421",
+        "seconds": 12.32
+      },
+      "lesson.outpost.s1": {
+        "hash": "694c624a",
+        "seconds": 8.99
+      },
+      "lesson.pawn-square.intro": {
+        "hash": "2aac5f57",
+        "seconds": 12.8
+      },
+      "lesson.pawn-square.s1": {
+        "hash": "252374bf",
+        "seconds": 6.7
+      },
+      "lesson.pawn-square.s2": {
+        "hash": "0974c579",
+        "seconds": 5.4
+      },
+      "lesson.pawn-square.s3": {
+        "hash": "4c2b2b30",
+        "seconds": 3.55
+      },
+      "lesson.pawn-square.s4": {
+        "hash": "9125863d",
+        "seconds": 4.92
+      },
       "lesson.pawn.intro": {
         "hash": "6575ce4b",
         "seconds": 6.85
@@ -394,6 +1658,50 @@
       "lesson.pawn.s2": {
         "hash": "2c3fcc70",
         "seconds": 6.17
+      },
+      "lesson.perpetual.intro": {
+        "hash": "704b6770",
+        "seconds": 13.05
+      },
+      "lesson.perpetual.s1": {
+        "hash": "76bd236e",
+        "seconds": 6.92
+      },
+      "lesson.perpetual.s2": {
+        "hash": "7df5f9a5",
+        "seconds": 5.4
+      },
+      "lesson.perpetual.s3": {
+        "hash": "6fabf80a",
+        "seconds": 9.85
+      },
+      "lesson.philidor.intro": {
+        "hash": "7ca6adc1",
+        "seconds": 16.62
+      },
+      "lesson.philidor.s1": {
+        "hash": "86298604",
+        "seconds": 8.1
+      },
+      "lesson.philidor.s2": {
+        "hash": "e9cfff58",
+        "seconds": 8.97
+      },
+      "lesson.philidor.s3": {
+        "hash": "bbeb3404",
+        "seconds": 11.85
+      },
+      "lesson.pin-attack.intro": {
+        "hash": "65df08fe",
+        "seconds": 7.22
+      },
+      "lesson.pin-attack.s1": {
+        "hash": "8426d404",
+        "seconds": 5.62
+      },
+      "lesson.pin-attack.s2": {
+        "hash": "35f18d41",
+        "seconds": 3.7
       },
       "lesson.pin.intro": {
         "hash": "adf53bf2",
@@ -411,6 +1719,22 @@
         "hash": "e04f7c32",
         "seconds": 7.92
       },
+      "lesson.queen-mate.intro": {
+        "hash": "1bd26c8a",
+        "seconds": 13.55
+      },
+      "lesson.queen-mate.s1": {
+        "hash": "f1c3d99d",
+        "seconds": 7.55
+      },
+      "lesson.queen-mate.s2": {
+        "hash": "55675fa6",
+        "seconds": 6.87
+      },
+      "lesson.queen-mate.s3": {
+        "hash": "8260f8b9",
+        "seconds": 8.12
+      },
       "lesson.queen.intro": {
         "hash": "bddbb683",
         "seconds": 5.65
@@ -422,6 +1746,62 @@
       "lesson.queen.s2": {
         "hash": "ad4ee833",
         "seconds": 4.67
+      },
+      "lesson.queens-gambit.intro": {
+        "hash": "91e10f5b",
+        "seconds": 10.82
+      },
+      "lesson.queens-gambit.s1": {
+        "hash": "2ba0c267",
+        "seconds": 3.97
+      },
+      "lesson.queens-gambit.s2": {
+        "hash": "bd976fe5",
+        "seconds": 5.95
+      },
+      "lesson.queens-gambit.s3": {
+        "hash": "e656301c",
+        "seconds": 7.07
+      },
+      "lesson.queens-gambit.s4": {
+        "hash": "ec819586",
+        "seconds": 4.3
+      },
+      "lesson.queens-gambit.s5": {
+        "hash": "0411fa26",
+        "seconds": 4.3
+      },
+      "lesson.queens-gambit.s6": {
+        "hash": "44d3a982",
+        "seconds": 5.07
+      },
+      "lesson.remove-defender.intro": {
+        "hash": "441b39a4",
+        "seconds": 9.92
+      },
+      "lesson.remove-defender.s1": {
+        "hash": "e04be4c0",
+        "seconds": 5.9
+      },
+      "lesson.remove-defender.s2": {
+        "hash": "b6ee43b0",
+        "seconds": 4.27
+      },
+      "lesson.rook-mate.intro": {
+        "hash": "e2ea8289",
+        "seconds": 13.45
+      },
+      "lesson.rook-mate.s1": {
+        "hash": "9d9cb511",
+        "seconds": 7.35
+      },
+      "lesson.rook-mate.s2": {
+        "hash": "5877ba73",
+        "seconds": 9.27
+      },
+      "lesson.rook-mate.s3": {
+        "hash": "efd2f4ff",
+        "seconds": 4.27
       },
       "lesson.rook.intro": {
         "hash": "0894761b",
@@ -435,6 +1815,130 @@
         "hash": "1e231b05",
         "seconds": 5.47
       },
+      "lesson.ruy-lopez.intro": {
+        "hash": "70fc7390",
+        "seconds": 11.12
+      },
+      "lesson.ruy-lopez.s1": {
+        "hash": "78614288",
+        "seconds": 7.05
+      },
+      "lesson.ruy-lopez.s2": {
+        "hash": "69725baa",
+        "seconds": 7.25
+      },
+      "lesson.ruy-lopez.s3": {
+        "hash": "34d298ff",
+        "seconds": 6.62
+      },
+      "lesson.ruy-lopez.s4": {
+        "hash": "33cac1cb",
+        "seconds": 4.3
+      },
+      "lesson.ruy-lopez.s5": {
+        "hash": "886e71d7",
+        "seconds": 6.87
+      },
+      "lesson.save-piece.intro": {
+        "hash": "c9f3c52b",
+        "seconds": 9.55
+      },
+      "lesson.save-piece.s1": {
+        "hash": "533cfe67",
+        "seconds": 6.05
+      },
+      "lesson.save-piece.s2": {
+        "hash": "78cc3fc8",
+        "seconds": 6.97
+      },
+      "lesson.save-piece.s3": {
+        "hash": "4640461b",
+        "seconds": 6.45
+      },
+      "lesson.scholars-mate.intro": {
+        "hash": "d42adf94",
+        "seconds": 13.85
+      },
+      "lesson.scholars-mate.s1": {
+        "hash": "a8a26338",
+        "seconds": 2.25
+      },
+      "lesson.scholars-mate.s2": {
+        "hash": "ef84fd74",
+        "seconds": 6.12
+      },
+      "lesson.scholars-mate.s3": {
+        "hash": "52280fe7",
+        "seconds": 5.37
+      },
+      "lesson.scholars-mate.s4": {
+        "hash": "3ae3142d",
+        "seconds": 7.65
+      },
+      "lesson.scotch.intro": {
+        "hash": "77e86827",
+        "seconds": 9.15
+      },
+      "lesson.scotch.s1": {
+        "hash": "8324ee96",
+        "seconds": 4.55
+      },
+      "lesson.scotch.s2": {
+        "hash": "b52d83a2",
+        "seconds": 4.55
+      },
+      "lesson.scotch.s3": {
+        "hash": "48603ca8",
+        "seconds": 5.85
+      },
+      "lesson.scotch.s4": {
+        "hash": "8afa44eb",
+        "seconds": 7.57
+      },
+      "lesson.scotch.s5": {
+        "hash": "795c95fc",
+        "seconds": 6.17
+      },
+      "lesson.seventh-rank.intro": {
+        "hash": "c1113fb6",
+        "seconds": 9.9
+      },
+      "lesson.seventh-rank.s1": {
+        "hash": "d51d6b4e",
+        "seconds": 6.4
+      },
+      "lesson.seventh-rank.s2": {
+        "hash": "207126a5",
+        "seconds": 8.65
+      },
+      "lesson.sicilian.intro": {
+        "hash": "91cbd724",
+        "seconds": 14.7
+      },
+      "lesson.sicilian.s1": {
+        "hash": "a8a26338",
+        "seconds": 2.25
+      },
+      "lesson.sicilian.s2": {
+        "hash": "26484905",
+        "seconds": 4.45
+      },
+      "lesson.sicilian.s3": {
+        "hash": "4d5194c5",
+        "seconds": 3.67
+      },
+      "lesson.sicilian.s4": {
+        "hash": "b9c4b752",
+        "seconds": 5.72
+      },
+      "lesson.sicilian.s5": {
+        "hash": "83d2a31a",
+        "seconds": 5.47
+      },
+      "lesson.sicilian.s6": {
+        "hash": "4f0cf25e",
+        "seconds": 6.4
+      },
       "lesson.skewer.intro": {
         "hash": "39d180ef",
         "seconds": 5.45
@@ -446,6 +1950,78 @@
       "lesson.skewer.s2": {
         "hash": "53653b5b",
         "seconds": 5.2
+      },
+      "lesson.smothered.intro": {
+        "hash": "fed49ab3",
+        "seconds": 11.87
+      },
+      "lesson.smothered.s1": {
+        "hash": "068367e7",
+        "seconds": 9.47
+      },
+      "lesson.smothered.s2": {
+        "hash": "8742418d",
+        "seconds": 5.8
+      },
+      "lesson.stalemate-trick.intro": {
+        "hash": "84c7a8c6",
+        "seconds": 10.1
+      },
+      "lesson.stalemate-trick.s1": {
+        "hash": "d4771538",
+        "seconds": 11.47
+      },
+      "lesson.stalemate.intro": {
+        "hash": "d883e6d1",
+        "seconds": 10.77
+      },
+      "lesson.stalemate.s1": {
+        "hash": "4d624bfc",
+        "seconds": 9.37
+      },
+      "lesson.stalemate.s2": {
+        "hash": "efb7b586",
+        "seconds": 7.5
+      },
+      "lesson.swine-mate.intro": {
+        "hash": "64edb109",
+        "seconds": 9.75
+      },
+      "lesson.swine-mate.s1": {
+        "hash": "17c4f0d4",
+        "seconds": 5.37
+      },
+      "lesson.swine-mate.s2": {
+        "hash": "526654d3",
+        "seconds": 7.5
+      },
+      "lesson.swine-mate.s3": {
+        "hash": "9821cc81",
+        "seconds": 6.2
+      },
+      "lesson.trade-ahead.intro": {
+        "hash": "75ea20ff",
+        "seconds": 11.9
+      },
+      "lesson.trade-ahead.s1": {
+        "hash": "adabaea4",
+        "seconds": 5.27
+      },
+      "lesson.trade-ahead.s2": {
+        "hash": "ba470cfb",
+        "seconds": 6.77
+      },
+      "lesson.values.intro": {
+        "hash": "46ab5fcf",
+        "seconds": 13.07
+      },
+      "lesson.values.s1": {
+        "hash": "02e554c3",
+        "seconds": 8.47
+      },
+      "lesson.values.s2": {
+        "hash": "08d3e987",
+        "seconds": 10.02
       },
       "say.bye": {
         "hash": "91383e8a",

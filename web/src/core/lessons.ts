@@ -1,5 +1,8 @@
 /**
- * The chess school: a short self-study course for a complete beginner.
+ * The chess school: a self-study course in three stages, from a complete
+ * beginner's first moves (this file and lessonsBasicMore.ts) through openings,
+ * tactics, defence and endgames (lessonsIntermediate.ts) to attacking
+ * patterns, strategy and theoretical endgames (lessonsAdvanced.ts).
  *
  * A lesson is a list of steps. Each step puts a position on the board, says
  * what to do in one or two sentences, and names a goal. The learner plays
@@ -11,55 +14,51 @@
  */
 
 import { Chess } from "chess.js";
-import type { PieceKind } from "./types";
+import { START, type Chapter, type Lesson, type LessonGoal, type Level } from "./lessonKit";
+import { BASIC_MORE } from "./lessonsBasicMore";
+import { INTERMEDIATE } from "./lessonsIntermediate";
+import { ADVANCED } from "./lessonsAdvanced";
 import type { Words } from "./progress";
 
-export type LessonGoal =
-  /** Play one of these moves, in UCI form ("e2e4", "a7a8q"). */
-  | { kind: "move"; accept: string[] }
-  /** Any legal move with this kind of piece. */
-  | { kind: "piece"; piece: PieceKind }
-  /** Any move that delivers checkmate. */
-  | { kind: "mate" };
+export type { Chapter, Lesson, LessonGoal, LessonStep, Level } from "./lessonKit";
 
-export interface LessonStep {
-  /** Position to set up. Omitted: carry on from where the last step ended. */
-  fen?: string;
-  say: Words;
-  goal: LessonGoal;
-  /** Squares lit by the hint button, most important first. */
-  hint: string[];
-  /** The opponent's scripted answer once the goal is met (UCI). */
-  reply?: string;
-}
-
-export interface Lesson {
-  id: string;
-  chapter: string;
-  title: Words;
-  /** One line shown on the lesson card. */
-  about: Words;
-  /** The teacher's opening words: shown and spoken before the first step. */
-  intro: Words;
-  steps: LessonStep[];
-}
-
-export interface Chapter {
-  id: string;
-  title: Words;
-}
-
-export const CHAPTERS: readonly Chapter[] = [
-  { id: "pieces", title: { vi: "Làm quen quân cờ", en: "Meet the Pieces" } },
-  { id: "special", title: { vi: "Nước đi đặc biệt", en: "Special Moves" } },
-  { id: "check", title: { vi: "Chiếu và chiếu hết", en: "Check and Checkmate" } },
-  { id: "tactics", title: { vi: "Đòn chiến thuật", en: "Tactics" } },
-  { id: "opening", title: { vi: "Mở đầu ván cờ", en: "Starting a Game" } },
+/** The three stages of the course, in the order they are studied. */
+export const LEVELS: readonly { id: Level; title: Words; about: Words }[] = [
+  {
+    id: "basic",
+    title: { vi: "Cơ bản", en: "Beginner" },
+    about: { vi: "Luật chơi, cách đi quân và những đòn đầu tiên", en: "The rules, how the pieces move and the first tricks" },
+  },
+  {
+    id: "intermediate",
+    title: { vi: "Trung cấp", en: "Intermediate" },
+    about: { vi: "Các thế khai cuộc, chiến thuật, phòng thủ và tàn cuộc cơ bản", en: "Openings, tactics, defence and the basic endgames" },
+  },
+  {
+    id: "advanced",
+    title: { vi: "Nâng cao", en: "Advanced" },
+    about: { vi: "Các thế tấn công, chiến lược và tàn cuộc lý thuyết", en: "Attacking patterns, strategy and the theoretical endgames" },
+  },
 ];
 
-const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+export const CHAPTERS: readonly Chapter[] = [
+  { id: "pieces", level: "basic", title: { vi: "Làm quen quân cờ", en: "Meet the Pieces" } },
+  { id: "special", level: "basic", title: { vi: "Nước đi đặc biệt", en: "Special Moves" } },
+  { id: "check", level: "basic", title: { vi: "Chiếu và chiếu hết", en: "Check and Checkmate" } },
+  { id: "tactics", level: "basic", title: { vi: "Đòn chiến thuật", en: "Tactics" } },
+  { id: "opening", level: "basic", title: { vi: "Mở đầu ván cờ", en: "Starting a Game" } },
+  { id: "openings", level: "intermediate", title: { vi: "Các thế khai cuộc", en: "The Openings" } },
+  { id: "traps", level: "intermediate", title: { vi: "Bẫy khai cuộc", en: "Opening Traps" } },
+  { id: "tactics2", level: "intermediate", title: { vi: "Chiến thuật trung cuộc", en: "Middlegame Tactics" } },
+  { id: "defence", level: "intermediate", title: { vi: "Các thế phòng thủ", en: "Defence" } },
+  { id: "endgame", level: "intermediate", title: { vi: "Tàn cuộc cơ bản", en: "Basic Endgames" } },
+  { id: "attack", level: "advanced", title: { vi: "Các thế tấn công", en: "Attacking Patterns" } },
+  { id: "strategy", level: "advanced", title: { vi: "Chiến lược trung cuộc", en: "Middlegame Strategy" } },
+  { id: "endgame2", level: "advanced", title: { vi: "Tàn cuộc nâng cao", en: "Advanced Endgames" } },
+];
 
-export const LESSONS: readonly Lesson[] = [
+
+const FIRST_LESSONS: readonly Lesson[] = [
   // ------------------------------------------------------------- the pieces
   {
     id: "rook",
@@ -550,6 +549,15 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
 ];
+
+/**
+ * Every lesson, in the order it is studied: chapter by chapter, and inside a
+ * chapter in the order written. Ids never change - stars and recorded clips
+ * are keyed by them.
+ */
+export const LESSONS: readonly Lesson[] = CHAPTERS.flatMap((chapter) =>
+  [...FIRST_LESSONS, ...BASIC_MORE, ...INTERMEDIATE, ...ADVANCED].filter((lesson) => lesson.chapter === chapter.id),
+);
 
 export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
 

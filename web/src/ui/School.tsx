@@ -4,7 +4,7 @@ import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, Volume2, Vo
 import { audio } from "../audio/audioManager";
 import { narrator, useNarrator, warmNameVoice } from "../audio/narrator";
 import type { GameController } from "../core/gameController";
-import { CHAPTERS, LESSONS, LESSON_IDS, lessonsIn, meetsGoal, stepPositions, type Lesson } from "../core/lessons";
+import { CHAPTERS, LESSONS, LESSON_IDS, LEVELS, lessonsIn, meetsGoal, stepPositions, type Lesson } from "../core/lessons";
 import { PRAISES, RETRIES, introId, reactionText, rotate, speakableName, stepId, type ReactionId } from "../core/narration";
 import { getActiveProfile, renameProfile, saveProfile, useActiveProfile } from "../core/profileStore";
 import { recordLesson, starsFor, type Reward } from "../core/progress";
@@ -117,16 +117,30 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
         </div>
         <p className="mb-4 shrink-0 text-sm italic text-[#b7a88a]">
           {L(
-            `Learn chess step by step, from how each piece moves to your first checkmates. ${profile.name} has finished ${done} of ${LESSON_IDS.length} lessons.`,
-            `Tự học cờ vua từng bước, từ cách đi của mỗi quân tới những nước chiếu hết đầu tiên. ${profile.name} đã học xong ${done}/${LESSON_IDS.length} bài.`,
+            `Learn chess step by step, from how each piece moves to openings, attack, defence and endgames. ${profile.name} has finished ${done} of ${LESSON_IDS.length} lessons.`,
+            `Tự học cờ vua từng bước, từ cách đi của mỗi quân tới khai cuộc, tấn công, phòng thủ và tàn cuộc. ${profile.name} đã học xong ${done}/${LESSON_IDS.length} bài.`,
           )}
         </p>
         {speakableName(profile.name) ? null : <NamePrompt profileId={profile.id} />}
         <div className="mc-scroll -mr-2 min-h-0 flex-auto space-y-5 overflow-y-auto pr-2">
-          {CHAPTERS.map((chapter, index) => (
+          {LEVELS.map((level) => {
+            const ids = LESSONS.filter((lesson) => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)?.level === level.id).map((lesson) => lesson.id);
+            const finished = ids.filter((id) => (profile.lessons[id] ?? 0) > 0).length;
+            return (
+              <div key={level.id} className="space-y-4" data-testid={`level-${level.id}`}>
+                <div className="flex items-baseline justify-between gap-3 border-b border-[#8a652255] pb-1.5">
+                  <span>
+                    <span className="mc-display text-sm tracking-[0.2em] text-[#f2e2bd]">{pick(level.title).toUpperCase()}</span>
+                    <span className="ml-2 text-xs italic text-[#9c8b6c]">{pick(level.about)}</span>
+                  </span>
+                  <span className="mc-display shrink-0 text-[0.65rem] tracking-[0.14em] text-[#c8ab74]" data-testid={`level-${level.id}-count`}>
+                    {finished}/{ids.length}
+                  </span>
+                </div>
+              {CHAPTERS.filter((chapter) => chapter.level === level.id).map((chapter) => (
             <section key={chapter.id}>
               <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">
-                {L("CHAPTER", "CHƯƠNG")} {index + 1} · {pick(chapter.title).toUpperCase()}
+                {L("CHAPTER", "CHƯƠNG")} {CHAPTERS.indexOf(chapter) + 1} · {pick(chapter.title).toUpperCase()}
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {lessonsIn(chapter.id).map((lesson) => {
@@ -153,7 +167,10 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
                 })}
               </div>
             </section>
-          ))}
+              ))}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
