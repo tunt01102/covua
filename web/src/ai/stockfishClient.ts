@@ -10,6 +10,8 @@ import type { StockfishLevel } from "./levels";
 
 const ENGINE_FILE = "engine/stockfish-19-lite-single.js";
 const START_TIMEOUT_MS = 10_000;
+/** Never used by analyse(): the type asks for one. */
+const ANALYSIS_FALLBACK = { engine: "builtin", depth: 3, budgetMs: 600, quiescence: true, blunder: 0 } as const;
 
 function engineUrl(): string {
   const base = import.meta.env?.BASE_URL ?? "/";
@@ -126,6 +128,16 @@ export class StockfishClient {
       worker.postMessage(`position fen ${fen}`);
       worker.postMessage(`go movetime ${level.moveTimeMs}`);
     });
+  }
+
+  /**
+   * Scores a position at full strength for the post-game analysis: centipawns
+   * for the side to move and the engine's own move in coordinate form.
+   */
+  async analyse(fen: string, moveTimeMs: number): Promise<{ score: number; best: string | null } | null> {
+    const move = await this.bestMove(fen, { engine: "stockfish", skill: 20, moveTimeMs, fallback: ANALYSIS_FALLBACK });
+    if (!move) return null;
+    return { score: move.score, best: `${move.from}${move.to}${move.promotion ?? ""}` };
   }
 
   /** Resolves once the engine has drained every earlier command (UCI isready/readyok). */

@@ -25,9 +25,23 @@ import { Achievements } from "./Achievements";
 import { LessonRunner, SchoolPicker } from "./School";
 import { useRanked } from "./useRanked";
 import type { Lesson } from "../core/lessons";
+import { getActiveProfile } from "../core/profileStore";
+import { GRADES, playerPairing, tierOf, type Tournament, type Violation } from "../core/tournament";
+import { TournamentHall, type TournamentView } from "./Tournament";
+import { TournamentGameOver, TournamentLeaveDialog } from "./TournamentGame";
+import { closeGame, findTournament, requestAnalysis, saveBoard, type GameClosed } from "./tournamentActions";
 import "./medieval.css";
 
-type Phase = "loading" | "menu" | "lobby" | "playing" | "school" | "lesson" | "achievements";
+type Phase = "loading" | "menu" | "lobby" | "playing" | "school" | "lesson" | "achievements" | "tournament";
+
+/** The tournament game on the board right now. */
+interface TourneySeat {
+  profileId: string;
+  id: string;
+  round: number;
+  rounds: number;
+  opponent: string;
+}
 
 const ATTRACT_DELAY_MS = 30_000;
 
@@ -106,6 +120,20 @@ export function GameShell() {
   /** Last duel shown, so the banner keeps its text while it animates out. */
   const lastDuel = useRef<DuelBanner | null>(null);
   if (duel) lastDuel.current = duel;
+
+  // -------------------------------------------------------------- tournament
+  /** Set while a tournament game is on the board. */
+  const [seat, setSeat] = useState<TourneySeat | null>(null);
+  const seatRef = useRef<TourneySeat | null>(null);
+  seatRef.current = seat;
+  /** Where the tournament screens open: the hall, an event or a game's analysis. */
+  const [tourneyView, setTourneyView] = useState<TournamentView>({ kind: "hall" });
+  /** The result of the tournament game that has just ended. */
+  const [tourneyOver, setTourneyOver] = useState<GameClosed | null>(null);
+  const [leaveAsk, setLeaveAsk] = useState(false);
+  /** Rule breaches of the game on the board, in order. */
+  const violationLog = useRef<Violation[]>([]);
+  const closedGame = useRef(false);
 
   // ------------------------------------------------------------------ online
   /** Live online session. Null in every offline mode. */
@@ -367,6 +395,147 @@ export function GameShell() {
     setPhase("school");
   }, [controller, settings.rotateBoard]);
 
+  // -------------------------------------------------------------- tournament
+  const openTournaments = useCallback(
+    (view: TournamentView = { kind: "hall" }) => {
+      stopAttract();
+      audio.blip("press");
+      setTourneyView(view);
+      setPhase("tournament");
+    },
+    [stopAttract],
+  );
+
+  /** Sits the player down to their game of the current round (or the adjourned one). */
+  const startTournamentGame = useCallback(
+    (tournament: Tournament) => {
+      const current = playerPairing(tournament);
+      if (!current || !current.opponent.grade) return;
+      stopAttract();
+      setDuel(null);
+      void audio.unlock();
+      audio.blip("press");
+      ranked.cancel();
+      const tier = tierOf(tournament.tier);
+      const grade = GRADES[current.opponent.grade];
+      const saved = tournament.saved && tournament.saved.round === tournament.rounds.length ? tournament.saved : null;
+      violationLog.current = saved ? saved.log.map((entry) => ({ ...entry })) : [];
+      closedGame.current = false;
+      setTourneyOver(null);
+      setLeaveAsk(false);
+      const engine = engineRef.current;
+      engine?.setAttract(false);
+      engine?.setInteractive(true);
+      engine?.setShowcase(false);
+      engine?.setCameraPreset(current.colour === "b" ? "black" : "white");
+      setSeat({
+        profileId: getActiveProfile().id,
+        id: tournament.id,
+        round: tournament.rounds.length,
+        rounds: tier.rounds,
+        opponent: current.opponent.name,
+      });
+      controller.start({
+        mode: "ai",
+        difficulty: grade.base,
+        level: grade.level,
+        playerColor: current.colour,
+        clockMinutes: tier.minutes,
+        incrementSeconds: tier.increment,
+        rules: "tournament",
+        resume: saved ? { sans: saved.sans, whiteMs: saved.whiteMs, blackMs: saved.blackMs, violations: saved.violations } : undefined,
+      });
+      setPhase("playing");
+    },
+    [controller, stopAttract, ranked.cancel],
+  );
+
+  /** Leaves the board for the tournament screens. */
+  const backToTournament = useCallback(
+    (view: TournamentView) => {
+      controller.stop();
+      const engine = engineRef.current;
+      engine?.setTacticalView(false);
+      engine?.setInteractive(false);
+      engine?.setCameraPreset("cinematic");
+      setCinema(false);
+      setDuel(null);
+      setSeat(null);
+      setTourneyOver(null);
+      setLeaveAsk(false);
+      setTourneyView(view);
+      setPhase("tournament");
+    },
+    [controller],
+  );
+
+  /** Adjourns the game: it is stored with its clocks and can be finished later. */
+  const adjournGame = useCallback(() => {
+    const current = seatRef.current;
+    if (!current) return;
+    if (engineRef.current?.isHoldingPiece()) {
+      setNotice(translate("tournament.adjourn.holding"));
+      setTimeout(() => setNotice(null), 5000);
+      setLeaveAsk(false);
+      return;
+    }
+    const stored = saveBoard(current.profileId, current.id, controller.getSnapshot(), violationLog.current);
+    if (!stored) {
+      setNotice(translate("tournament.saveFailed"));
+      setTimeout(() => setNotice(null), 6000);
+      setLeaveAsk(false);
+      return;
+    }
+    backToTournament({ kind: "event", id: current.id });
+  }, [backToTournament, controller]);
+
+  // Rule breaches: written down as they happen and shown to the player.
+  useEffect(
+    () =>
+      controller.on("violation", (event) => {
+        violationLog.current.push({ kind: event.kind, ply: event.ply, penalty: event.penalty });
+        const current = seatRef.current;
+        if (current) saveBoard(current.profileId, current.id, controller.getSnapshot(), violationLog.current);
+        setNotice(
+          translate(event.kind === "touch" ? "tournament.violation.touch" : event.penalty === "loss" ? "tournament.violation.loss" : "tournament.violation.illegal"),
+        );
+        setTimeout(() => setNotice(null), 6000);
+      }),
+    [controller],
+  );
+
+  // The game is stored after every move, so closing the app never costs a game.
+  const plies = snapshot.sanList.length;
+  useEffect(() => {
+    const current = seatRef.current;
+    if (!current || snapshot.status !== "playing" || snapshot.rules !== "tournament") return;
+    saveBoard(current.profileId, current.id, controller.getSnapshot(), violationLog.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plies, snapshot.status, snapshot.rules, controller]);
+
+  // Closing the window mid-game stores the clocks as they stand.
+  useEffect(() => {
+    const store = (): void => {
+      const current = seatRef.current;
+      const now = controller.getSnapshot();
+      if (current && now.status === "playing" && now.rules === "tournament") saveBoard(current.profileId, current.id, now, violationLog.current);
+    };
+    window.addEventListener("pagehide", store);
+    return () => window.removeEventListener("pagehide", store);
+  }, [controller]);
+
+  // When the game ends its result goes into the event and the next round is drawn.
+  useEffect(() => {
+    const current = seatRef.current;
+    if (!current || snapshot.rules !== "tournament" || snapshot.status !== "over" || snapshot.busy || closedGame.current) return;
+    closedGame.current = true;
+    const closed = closeGame(current.profileId, current.id, snapshot, violationLog.current);
+    if (!closed) return;
+    setLeaveAsk(false);
+    setTourneyOver(closed);
+    if (closed.record.sans.length > 0) requestAnalysis(current.profileId, current.id, closed.record.id);
+  }, [snapshot]);
+
   /** Tears down the online session. Safe to call when there is none. */
   const endOnline = useCallback(() => {
     bridgeRef.current?.dispose();
@@ -441,6 +610,9 @@ export function GameShell() {
     engine?.setCameraPreset("cinematic");
     setCinema(false);
     setDuel(null);
+    setSeat(null);
+    setTourneyOver(null);
+    setLeaveAsk(false);
     ranked.cancel();
     setPhase("menu");
   }, [controller, endOnline, ranked.cancel]);
@@ -604,6 +776,7 @@ export function GameShell() {
             onPlayOnline={() => setPhase("lobby")}
             onOpenSettings={() => setShowSettings(true)}
             onOpenSchool={openSchool}
+            onOpenTournament={() => openTournaments({ kind: "hall" })}
             onOpenAchievements={() => {
               stopAttract();
               setPhase("achievements");
@@ -616,6 +789,28 @@ export function GameShell() {
         {phase === "school" ? <SchoolPicker onPick={startLesson} onClose={() => setPhase("menu")} /> : null}
 
         {phase === "achievements" ? <Achievements onClose={() => setPhase("menu")} /> : null}
+
+        {phase === "tournament" ? (
+          <TournamentHall
+            key={`${tourneyView.kind}-${"id" in tourneyView ? tourneyView.id : ""}-${"gameId" in tourneyView ? tourneyView.gameId : ""}`}
+            initial={tourneyView}
+            onClose={() => setPhase("menu")}
+            onPlay={startTournamentGame}
+          />
+        ) : null}
+
+        {phase === "playing" && seat ? (
+          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2" data-testid="tournament-banner">
+            <span className="mc-net" data-state="connected">
+              {t("tournament.banner", { round: seat.round, rounds: seat.rounds, opponent: seat.opponent })}
+              {snapshot.violations.illegal + snapshot.violations.touch > 0 ? (
+                <b className="ml-2 text-[#ff9a8a]" data-testid="tournament-breaches" data-illegal={snapshot.violations.illegal} data-touch={snapshot.violations.touch}>
+                  {t("tournament.breaches", { illegal: snapshot.violations.illegal, touch: snapshot.violations.touch })}
+                </b>
+              ) : null}
+            </span>
+          </div>
+        ) : null}
 
         {phase === "lesson" && lesson ? (
           <>
@@ -666,7 +861,7 @@ export function GameShell() {
             snapshot={snapshot}
             muted={settings.muted}
             fps={fps}
-            onNewGame={returnToMenu}
+            onNewGame={seat ? () => setLeaveAsk(true) : returnToMenu}
             onUndo={handleUndo}
             onResign={handleResign}
             onToggleSound={() => setSettings((current) => ({ ...current, muted: !current.muted }))}
@@ -735,7 +930,37 @@ export function GameShell() {
           />
         ) : null}
 
-        {phase === "playing" && !cinema && snapshot.status === "over" && snapshot.result && !snapshot.demo?.autoRematch ? (
+        {phase === "playing" && seat && leaveAsk && snapshot.status === "playing" ? (
+          <TournamentLeaveDialog
+            onAdjourn={adjournGame}
+            onResign={() => {
+              setLeaveAsk(false);
+              controller.resign();
+            }}
+            onStay={() => setLeaveAsk(false)}
+          />
+        ) : null}
+
+        {phase === "playing" && seat && tourneyOver && snapshot.result ? (
+          <TournamentGameOver
+            closed={tourneyOver}
+            result={snapshot.result}
+            playerColor={snapshot.playerColor}
+            violations={violationLog.current}
+            onStandings={() => backToTournament({ kind: "event", id: tourneyOver.tournament.id })}
+            onReview={() => backToTournament({ kind: "review", id: tourneyOver.tournament.id, gameId: tourneyOver.record.id })}
+            onNext={
+              tourneyOver.tournament.status === "active"
+                ? () => {
+                    const latest = findTournament(seat.profileId, seat.id);
+                    if (latest) startTournamentGame(latest);
+                  }
+                : null
+            }
+          />
+        ) : null}
+
+        {phase === "playing" && !seat && !cinema && snapshot.status === "over" && snapshot.result && !snapshot.demo?.autoRematch ? (
           <GameOverModal
             result={snapshot.result}
             pgn={snapshot.pgn}

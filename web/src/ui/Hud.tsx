@@ -259,15 +259,17 @@ export function Hud({
             </IconButton>
           ) : (
             <>
-              <IconButton title={t("hud.undo")} onClick={onUndo} disabled={!snapshot.canUndo}>
-                <RotateCcw size={16} />
-              </IconButton>
+              {snapshot.rules === "tournament" ? null : (
+                <IconButton title={t("hud.undo")} onClick={onUndo} disabled={!snapshot.canUndo}>
+                  <RotateCcw size={16} />
+                </IconButton>
+              )}
               <IconButton title={t("hud.resign")} onClick={onResign} disabled={snapshot.status !== "playing"} danger>
                 <Flag size={16} />
               </IconButton>
             </>
           )}
-          <IconButton title={t("hud.newGame")} onClick={onNewGame}>
+          <IconButton title={snapshot.rules === "tournament" ? t("hud.leaveGame") : t("hud.newGame")} onClick={onNewGame}>
             <Swords size={16} />
           </IconButton>
           <IconButton title={muted ? t("hud.unmute") : t("hud.mute")} onClick={onToggleSound}>

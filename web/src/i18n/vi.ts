@@ -181,6 +181,16 @@ export const vi = {
   "reason.insufficient": "Không đủ quân để chiếu hết",
   "reason.fiftymove": "Luật 50 nước",
   "reason.draw": "Hai bên hoà",
+  "reason.illegal": "Đi nước sai luật lần thứ hai — xử thua",
+  "reason.forfeit": "Bỏ cuộc — không thi đấu",
+  "tournament.banner": "Vòng {round}/{rounds} · gặp {opponent}",
+  "tournament.breaches": "Lỗi: {illegal}/2 sai luật · {touch} chạm quân",
+  "tournament.violation.touch": "Chạm quân phải đi: bạn đã chọn quân này nên phải đi nó. Đã ghi một lỗi.",
+  "tournament.violation.illegal": "Nước đi sai luật! Cảnh cáo: đối thủ được cộng 2 phút. Thêm một lần nữa sẽ bị xử thua.",
+  "tournament.violation.loss": "Nước đi sai luật lần thứ hai: ván đấu bị xử thua.",
+  "tournament.adjourn.holding": "Bạn đang cầm một quân: hãy đi nước đó rồi mới được hoãn ván.",
+  "tournament.saveFailed": "Máy không lưu được ván đấu, nên chưa thể hoãn.",
+  "hud.leaveGame": "Rời ván đấu",
 
   // -------------------------------------------------------------- settings
   "settings.title": "Cài đặt",

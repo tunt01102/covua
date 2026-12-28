@@ -17,7 +17,7 @@ import { GROUP_TITLE } from "./badgeIcons";
 import { BadgeMedal, RankBar } from "./RewardCard";
 
 const L = (en: string, vi: string): string => (getLang() === "vi" ? vi : en);
-const GROUPS: BadgeGroup[] = ["wins", "opponent", "speed", "style", "streak", "spirit", "school"];
+const GROUPS: BadgeGroup[] = ["tournament", "wins", "opponent", "speed", "style", "streak", "spirit", "school"];
 
 /** The trophy room: who is playing, their title, their record and every badge. */
 export function Achievements({ onClose }: { onClose: () => void }) {

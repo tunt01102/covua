@@ -2,11 +2,13 @@ import { ChevronsUp } from "lucide-react";
 import { nextRank, rankFor, type Badge, type Reward } from "../core/progress";
 import { getLang, pick, useT } from "../i18n";
 import { GROUP_TINT, badgeIcon } from "./badgeIcons";
+import { TrophyMedal } from "./TrophyArt";
 
 const L = (en: string, vi: string): string => (getLang() === "vi" ? vi : en);
 
 /** One badge as a medallion with its name; `earned` false draws it locked. */
 export function BadgeMedal({ badge, earned, size = 44 }: { badge: Badge; earned: boolean; size?: number }) {
+  if (badge.trophy) return <TrophyMedal icon={badge.icon} tier={badge.trophy.tier} kind={badge.trophy.kind} earned={earned} size={Math.round(size * 1.25)} />;
   const Icon = badgeIcon(badge.icon);
   const tint = GROUP_TINT[badge.group];
   return (

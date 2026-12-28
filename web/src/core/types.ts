@@ -36,7 +36,25 @@ export type EndReason =
   | "threefold"
   | "insufficient"
   | "fiftymove"
-  | "draw";
+  | "draw"
+  /** Tournament play: a second illegal move loses the game (FIDE 7.5.5). */
+  | "illegal"
+  /** Tournament play: the game was never played or was walked away from. */
+  | "forfeit";
+
+/** The six competitions, lowest first. See core/tournament.ts. */
+export type TierId = "class" | "school" | "city" | "national" | "asia" | "world";
+
+/** Which rule book a game is played under. */
+export type RuleSet = "casual" | "tournament";
+
+/** Rule breaches recorded against the human player in a tournament game. */
+export interface ViolationCount {
+  /** Illegal moves attempted. The second one loses the game. */
+  illegal: number;
+  /** Times the player tried to let go of a touched piece. */
+  touch: number;
+}
 
 export interface GameResult {
   /** Winner, or null for a draw. */
@@ -47,6 +65,8 @@ export interface GameResult {
 export interface ClockState {
   enabled: boolean;
   initialMs: number;
+  /** Added to the mover's clock after each move (Fischer increment). */
+  incrementMs?: number;
   whiteMs: number;
   blackMs: number;
 }
@@ -112,6 +132,10 @@ export interface GameSnapshot {
   demoRound: number;
   /** Online only: both seats are filled and the relay is accepting moves. */
   networkReady: boolean;
+  /** Rule book in force. "tournament" = clock, touch-move, no take-backs. */
+  rules: RuleSet;
+  /** Breaches by the human player so far (tournament rules only). */
+  violations: ViolationCount;
 }
 
 /** Everything the renderer needs to animate one played move. */

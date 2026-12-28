@@ -54,10 +54,40 @@ không có tên ("Chào bạn!").
 
 Mọi ván **đấu với máy** đều được tính điểm cho người chơi đang chọn. Điểm quyết định danh hiệu, từ Tân binh tới Vua cờ
 (10 bậc). Thắng cấp càng cao càng nhiều điểm (10, 20, 40, 70, 120); hoà được 30%; thua vẫn được 2 điểm; thắng mà có đi lại
-thì được một nửa. Có 38 huy hiệu theo số trận thắng, đối thủ đã hạ, tốc độ (tính bằng số nước đi và thời gian nghĩ của người
+thì được một nửa. Có 38 huy hiệu (chưa kể 16 huy hiệu thi đấu giải) theo số trận thắng, đối thủ đã hạ, tốc độ (tính bằng số nước đi và thời gian nghĩ của người
 chơi, không tính hoạt cảnh), cách thắng (chiếu hết bằng quân nào, phong cấp, nhập thành, giữ được Hậu...), chuỗi thắng,
 tinh thần kiên trì và việc học ở Trường cờ. Nút **Thành tích** hiện danh hiệu, thống kê và toàn bộ huy hiệu, và cho thêm
 tới 8 người chơi, mỗi người một bảng thành tích riêng. Ván hai người, LAN và trình diễn không tính điểm.
+
+### Thi đấu giải
+
+Nút **Thi đấu giải** ở menu mở sáu giải, từ thấp lên cao. Muốn vào giải trên phải từng vô địch giải ngay dưới.
+
+| Giải | Đối thủ máy | Trình độ | Số vòng | Đồng hồ |
+| --- | --- | --- | --- | --- |
+| Lớp | 9 | 2 Mới bắt đầu, 5 Dễ, 2 Trung bình | 5 | 15 phút + 10 giây |
+| Trường | 13 | 3 Dễ, 7 Trung bình, 3 Khó | 5 | 15 phút + 10 giây |
+| Thành phố | 17 | 4 Trung bình, 9 Khó, 4 Rất khó | 6 | 25 phút + 10 giây |
+| Quốc gia | 21 | 5 Khó, 11 Rất khó, 5 Chuyên gia | 7 | 25 phút + 10 giây |
+| Châu Á | 25 | 4 Rất khó, 19 Chuyên gia, 2 Siêu đại kiện tướng | 8 | 45 phút + 15 giây |
+| Thế giới | 29 | toàn Siêu đại kiện tướng (Stockfish dốc toàn lực, nghĩ 3 giây mỗi nước) | 9 | 45 phút + 15 giây |
+
+- **Thể thức:** hệ Thuỵ Sĩ. Mỗi vòng gặp một đối thủ cùng điểm chưa từng gặp, màu quân được chia cân bằng. Thắng 1, hoà ½,
+  thua 0; bằng điểm thì xét Buchholz, rồi Sonneborn-Berger, rồi số ván thắng. Ván của người chơi là ván thật; ván giữa
+  hai máy được định đoạt theo trình độ và lưu lại. Đây là bản rút gọn của hệ Thuỵ Sĩ, không phải thuật toán bốc thăm
+  "Dutch" đầy đủ của FIDE.
+- **Luật trong ván giải:** có đồng hồ cộng giây, hết giờ là thua (hoà nếu đối thủ không còn đủ quân chiếu hết); chạm quân
+  phải đi; đi nước sai luật lần đầu bị cảnh cáo và đối thủ được cộng 2 phút, lần thứ hai bị xử thua; không đi lại. Mọi
+  lỗi được ghi vào biên bản ván đấu. Lặp thế ba lần và luật 50 nước được xử hoà tự động (luật FIDE yêu cầu kỳ thủ tự đòi).
+- **Lưu và tiếp tục:** ván đang đấu được lưu sau mỗi nước, kể cả đồng hồ và số lỗi; có thể hoãn ván rồi đấu tiếp lần
+  sau. Rút khỏi giải, hoặc tham gia giải mới khi giải cũ chưa xong, thì các trận chưa đấu bị xử thua bỏ cuộc và giải cũ
+  vẫn nằm trong lịch sử (giữ 12 giải gần nhất cho mỗi người chơi).
+- **Phân tích:** sau mỗi ván, Stockfish chấm từng nước: Thiên tài, Tốt nhất, Tốt, Chưa chính xác, Sai lầm, Sai lầm
+  nghiêm trọng, kèm nước nên đi và độ chính xác của hai bên. "Thiên tài" là nước tốt nhất có thí quân khi ván cờ chưa
+  thắng rõ. Mỗi nước chỉ được nghĩ rất ngắn nên kết quả để tham khảo.
+- **Phần thưởng:** mỗi giải có cúp cho nhà vô địch và huy chương cho ba hạng đầu, giải càng cao cúp càng lộng lẫy; thêm
+  bốn huy hiệu (đấu hết một giải, fair-play, vô địch bất bại, toàn thắng). Vô địch được danh hiệu của giải (Vô địch lớp
+  ... Vô địch thế giới) hiện ở menu, và 60 đến 1200 điểm xếp hạng. Mỗi ván giải cũng tính điểm như một ván đấu với máy.
 
 Trong Cài đặt: đổi ngôn ngữ (Tiếng Việt / English), chọn thời đại của chiến binh (Trung cổ, La Mã, Nhật Bản, Ai Cập),
 chiến trường, mức đồ hoạ, âm lượng nhạc nền, bật/tắt hoạt cảnh giao đấu.
@@ -100,6 +130,7 @@ cd web && node tools/voice/probe-english-name.mjs  # kiểm tra giọng Anh đ�
 cd desktop && npm install && npm run dist # build web rồi đóng gói .dmg universal
 cd desktop && npm run test:app            # kiểm tra ứng dụng đã đóng gói (LAN, mDNS, hiển thị)
 cd desktop && node test/duel-in-app.mjs   # kiểm tra hoạt cảnh giao đấu và Stockfish trong ứng dụng
+cd web && node tools/flow-tournament.mjs   # luồng thi đấu giải trên trình duyệt thật (thêm --electron <exe> để chạy trong ứng dụng)
 cd web && node tools/flow-school-ranked.mjs --electron "../desktop/dist/mac-universal/Co Vua Chien Binh.app/Contents/MacOS/Co Vua Chien Binh"
                                           # bài học, thưởng khi thắng máy, lưu thành tích qua lần mở lại
 ```

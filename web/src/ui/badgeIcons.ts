@@ -1,5 +1,5 @@
 import {
-  ArrowUpCircle, Award, BadgeCheck, BookOpen, Castle, Crown, Feather, Flame, Footprints, Gem, GraduationCap, Heart,
+  ArrowUpCircle, Award, BadgeCheck, BookOpen, Castle, Crown, Feather, Flag, Flame, Footprints, Gem, GraduationCap, Handshake, Heart,
   Home, Infinity as InfinityIcon, Leaf, Medal, Moon, Mountain, RefreshCw, Rocket, Scale, ScrollText, Shield,
   ShieldCheck, Sparkles, Sprout, Star, Stars, Sword, Swords, Timer, TrendingUp, Trophy, Wand, Wind, Zap,
   type LucideIcon,
@@ -7,7 +7,7 @@ import {
 import type { BadgeGroup } from "../core/progress";
 
 const ICONS: Record<string, LucideIcon> = {
-  ArrowUpCircle, Award, BadgeCheck, BookOpen, Castle, Crown, Feather, Flame, Footprints, Gem, GraduationCap, Heart,
+  ArrowUpCircle, Award, BadgeCheck, BookOpen, Castle, Crown, Feather, Flag, Flame, Footprints, Gem, GraduationCap, Handshake, Heart,
   Home, Infinity: InfinityIcon, Leaf, Medal, Moon, Mountain, RefreshCw, Rocket, Scale, ScrollText, Shield,
   ShieldCheck, Sparkles, Sprout, Star, Stars, Sword, Swords, Timer, TrendingUp, Trophy, Wand, Wind, Zap,
 };
@@ -25,6 +25,7 @@ export const GROUP_TINT: Record<BadgeGroup, string> = {
   streak: "#f08a3c",
   spirit: "#6cc98a",
   school: "#f0d36a",
+  tournament: "#f3c94f",
 };
 
 export const GROUP_TITLE: Record<BadgeGroup, { vi: string; en: string }> = {
@@ -35,4 +36,5 @@ export const GROUP_TITLE: Record<BadgeGroup, { vi: string; en: string }> = {
   streak: { vi: "Chuỗi thắng", en: "Winning Runs" },
   spirit: { vi: "Tinh thần", en: "Spirit" },
   school: { vi: "Trường cờ", en: "Chess School" },
+  tournament: { vi: "Thi đấu", en: "Tournaments" },
 };

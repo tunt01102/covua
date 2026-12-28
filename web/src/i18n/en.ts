@@ -178,6 +178,16 @@ export const en: Record<MessageKey, string> = {
   "reason.insufficient": "Insufficient material",
   "reason.fiftymove": "Fifty-move rule",
   "reason.draw": "Drawn position",
+  "reason.illegal": "Second illegal move — game forfeited",
+  "reason.forfeit": "Forfeit — the game was not played",
+  "tournament.banner": "Round {round}/{rounds} · against {opponent}",
+  "tournament.breaches": "Breaches: {illegal}/2 illegal · {touch} touch-move",
+  "tournament.violation.touch": "Touch-move: you picked this piece up, so you must move it. One breach recorded.",
+  "tournament.violation.illegal": "Illegal move! Warning: your opponent gets 2 extra minutes. One more loses the game.",
+  "tournament.violation.loss": "Second illegal move: the game is lost.",
+  "tournament.adjourn.holding": "You have a piece in hand: play that move before adjourning.",
+  "tournament.saveFailed": "This computer could not store the game, so it cannot be adjourned.",
+  "hud.leaveGame": "Leave the game",
 
   // -------------------------------------------------------------- settings
   "settings.title": "Settings",

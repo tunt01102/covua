@@ -8,6 +8,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { createProfile, reviveProfile, type Profile } from "./progress";
+import { removeTournaments } from "./tournamentStore";
 
 export const PROFILES_KEY = "covua.profiles.v1";
 export const MAX_PROFILES = 8;
@@ -57,6 +58,16 @@ function read(): ProfileBook {
     text = null;
   }
   book = parseBook(text);
+  // A brand-new player gets a random id. It is stored at once, because other
+  // records (a tournament in progress) are filed under it and must still be
+  // found after a restart.
+  if (text === null) {
+    try {
+      globalThis.localStorage?.setItem(PROFILES_KEY, JSON.stringify(book));
+    } catch {
+      // Storage unavailable: progress lasts for this session only.
+    }
+  }
   return book;
 }
 
@@ -111,6 +122,7 @@ export function removeProfile(id: string): void {
   const current = read();
   if (current.profiles.length <= 1) return;
   const profiles = current.profiles.filter((profile) => profile.id !== id);
+  removeTournaments(id);
   write({ active: current.active === id ? profiles[0].id : current.active, profiles });
 }
 

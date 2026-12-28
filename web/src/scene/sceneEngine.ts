@@ -29,6 +29,7 @@ import {
 } from "../core/combatMachine";
 import { rng } from "../core/rng";
 import { buildDuel, seedOf, type DuelPlan, type Guard, type StrikeForm } from "../core/duel";
+import { judgeTap } from "../core/fairPlay";
 import { DEFAULT_FIGHT_STYLE, fighterLook, type FightStyle } from "../core/fightStyle";
 import { Ease, type Easing, TweenManager, wait } from "./tween";
 
@@ -4328,6 +4329,33 @@ export class SceneEngine {
     this.updatePointer(event);
     const { square, piece } = this.pickTarget();
 
+    // Competition rules: a touched piece must be moved, and a move the piece
+    // cannot make is an illegal move. core/fairPlay.ts decides; the controller
+    // keeps the count and applies the penalty.
+    if (this.controller.isTournament()) {
+      const state = this.controller.getSnapshot();
+      if (state.status !== "playing" || !this.controller.isHumanTurn()) return;
+      const verdict = judgeTap({
+        holding: this.selected !== null,
+        canMove: this.legalTargets.size > 0,
+        offBoard: !square,
+        sameSquare: square !== null && square === this.selected,
+        legalTarget: square !== null && this.legalTargets.has(square),
+        ownPiece: Boolean(piece && piece.color === state.turn),
+      });
+      if (verdict === "move" && this.selected && square) void this.commitMove(this.selected, square);
+      else if (verdict === "select" && square && piece) this.selectWithTap(square, piece);
+      else if (verdict === "release") this.clearSelection();
+      else if (verdict === "touch") {
+        audio.blip("deny");
+        this.controller.reportTouchViolation();
+      } else if (verdict === "illegal" && this.selected) {
+        void this.rejectMove(this.selected);
+        this.controller.reportIllegalMove();
+      }
+      return;
+    }
+
     if (!square) {
       this.clearSelection();
       return;
@@ -4356,6 +4384,11 @@ export class SceneEngine {
 
     if (piece && piece.color === snapshot.turn) this.selectWithTap(square, piece);
   };
+
+  /** A piece is in hand. Under touch-move it must be played before the game can be adjourned. */
+  isHoldingPiece(): boolean {
+    return this.selected !== null && this.legalTargets.size > 0;
+  }
 
   /** Selecting by tap: the figure stands to attention with a dry wooden tick. */
   private selectWithTap(square: SquareId, piece: PieceView): void {

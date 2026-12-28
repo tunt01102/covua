@@ -16,10 +16,14 @@ import {
   type LedgerMove,
   type MoveEvent,
   type PieceKind,
+  type RuleSet,
   type SquareId,
+  type ViolationCount,
   PIECE_VALUE,
 } from "./types";
 import { AiClient } from "../ai/aiClient";
+import type { Level } from "../ai/levels";
+import { canStillMate, illegalPenalty } from "./fairPlay";
 
 export interface StartOptions {
   mode: GameMode;
@@ -33,6 +37,24 @@ export interface StartOptions {
    * falls back to the standard opening rather than throwing.
    */
   fen?: string | null;
+  /** Exact engine settings for the opponent; overrides `difficulty` (tournament opponents). */
+  level?: Level;
+  /** Seconds added to the mover's clock after every move. */
+  incrementSeconds?: number;
+  /** "tournament": no take-backs, touch-move, illegal-move penalties, FIDE flag-fall. */
+  rules?: RuleSet;
+  /** Picks up an adjourned game: the moves so far, the clocks and the breaches. */
+  resume?: { sans: string[]; whiteMs: number; blackMs: number; violations: ViolationCount };
+}
+
+/** A rule breach by the human player, as it happens. */
+export interface ViolationEvent {
+  kind: "illegal" | "touch";
+  /** Half-moves played when it happened. */
+  ply: number;
+  /** For an illegal move: a warning (opponent gains time) or the loss of the game. */
+  penalty?: "warning" | "loss";
+  count: ViolationCount;
 }
 
 export const DEFAULT_DEMO: DemoOptions = {
@@ -52,6 +74,7 @@ interface ControllerEvents {
   gameover: GameResult;
   reset: StartOptions;
   illegal: { from: SquareId; to: SquareId };
+  violation: ViolationEvent;
 }
 
 const CLOCK_TICK_MS = 100;
@@ -93,7 +116,8 @@ export class GameController extends Emitter<ControllerEvents> {
     playerColor: "w",
     clockMinutes: null,
   };
-  private clock: ClockState = { enabled: false, initialMs: 0, whiteMs: 0, blackMs: 0 };
+  private clock: ClockState = { enabled: false, initialMs: 0, incrementMs: 0, whiteMs: 0, blackMs: 0 };
+  private violations: ViolationCount = { illegal: 0, touch: 0 };
   private result: GameResult | null = null;
   private thinking = false;
   private busy = false;
@@ -257,9 +281,24 @@ export class GameController extends Emitter<ControllerEvents> {
     this.clock = {
       enabled: options.clockMinutes !== null,
       initialMs: ms,
+      incrementMs: Math.max(0, options.incrementSeconds ?? 0) * 1000,
       whiteMs: ms,
       blackMs: ms,
     };
+    this.violations = { illegal: 0, touch: 0 };
+    if (options.resume) {
+      // An adjourned game is rebuilt move by move so the ledger and the
+      // repetition count are the real ones, not a bare position.
+      try {
+        for (const san of options.resume.sans) this.chess.move(san);
+        this.clock.whiteMs = Math.max(0, options.resume.whiteMs);
+        this.clock.blackMs = Math.max(0, options.resume.blackMs);
+        this.violations = { ...options.resume.violations };
+      } catch (error) {
+        console.warn("[game] adjourned game could not be replayed - starting it afresh", error);
+        this.chess = new Chess();
+      }
+    }
     this.animationTimeouts = 0;
     if (options.mode !== "online") this.networkReady = false;
     this.emit("reset", options);
@@ -371,6 +410,10 @@ export class GameController extends Emitter<ControllerEvents> {
     if (!move) {
       this.emit("illegal", { from, to });
       return false;
+    }
+    if (this.clock.enabled && this.clock.incrementMs) {
+      if (move.color === "w") this.clock.whiteMs += this.clock.incrementMs;
+      else this.clock.blackMs += this.clock.incrementMs;
     }
     await this.commit(move);
     return true;
@@ -520,6 +563,8 @@ export class GameController extends Emitter<ControllerEvents> {
 
   /** Undo one ply (hotseat) or a full move pair (vs computer). */
   undo(): boolean {
+    // Competition games are never taken back, finished or not.
+    if (this.options.rules === "tournament") return false;
     if (this.status === "over") {
       this.status = "playing";
       this.result = null;
@@ -557,7 +602,7 @@ export class GameController extends Emitter<ControllerEvents> {
     const difficulty: Difficulty =
       mode === "attract" ? "medium" : demo ? (turn === "w" ? demo.white : demo.black) : this.options.difficulty;
     const started = performance.now();
-    const best = await this.ai.bestMove(this.chess.fen(), difficulty);
+    const best = await this.ai.bestMove(this.chess.fen(), (mode === "ai" && this.options.level) || difficulty);
     if (generation !== this.generation || this.status !== "playing") {
       this.thinking = false;
       return;
@@ -610,16 +655,75 @@ export class GameController extends Emitter<ControllerEvents> {
     const now = performance.now();
     const delta = now - this.lastTickAt;
     this.lastTickAt = now;
+    // While a move is being performed nobody's clock runs: the cutscene of the
+    // computer's capture is not the player's thinking time.
+    if (this.busy) return;
     const turn = this.chess.turn() as Faction;
     if (turn === "w") this.clock.whiteMs = Math.max(0, this.clock.whiteMs - delta);
     else this.clock.blackMs = Math.max(0, this.clock.blackMs - delta);
 
     if (this.clock.whiteMs === 0 || this.clock.blackMs === 0) {
       const loser: Faction = this.clock.whiteMs === 0 ? "w" : "b";
-      this.finish({ winner: loser === "w" ? "b" : "w", reason: "timeout" });
+      this.finish({ winner: this.winnerOnForfeit(loser), reason: "timeout" });
       return;
     }
     this.publish();
+  }
+
+  /**
+   * Who wins when `loser` forfeits on the clock or on a second illegal move.
+   * Under tournament rules the opponent must still be able to mate; if not,
+   * the game is drawn.
+   */
+  private winnerOnForfeit(loser: Faction): Faction | null {
+    const winner: Faction = loser === "w" ? "b" : "w";
+    if (this.options.rules !== "tournament") return winner;
+    const pieces = this.getBoard()
+      .filter((piece) => piece.color === winner)
+      .map((piece) => piece.kind);
+    return canStillMate(pieces) ? winner : null;
+  }
+
+  // ------------------------------------------------------- tournament conduct
+
+  isTournament(): boolean {
+    return this.options.rules === "tournament";
+  }
+
+  getViolations(): ViolationCount {
+    return { ...this.violations };
+  }
+
+  /** The player tried to let go of a piece they had touched. Written down, no penalty. */
+  reportTouchViolation(): void {
+    if (!this.isTournament() || this.status !== "playing") return;
+    this.violations = { ...this.violations, touch: this.violations.touch + 1 };
+    this.publish();
+    this.emit("violation", { kind: "touch", ply: this.chess.history().length, count: this.getViolations() });
+  }
+
+  /**
+   * The player tried a move the rules do not allow. First time: the opponent
+   * gets two minutes. Second time: the game is lost.
+   */
+  reportIllegalMove(): void {
+    if (!this.isTournament() || this.status !== "playing") return;
+    const count = this.violations.illegal + 1;
+    this.violations = { ...this.violations, illegal: count };
+    const penalty = illegalPenalty(count);
+    const ply = this.chess.history().length;
+    const player = this.options.playerColor;
+    if (penalty.kind === "warning") {
+      if (this.clock.enabled) {
+        if (player === "w") this.clock.blackMs += penalty.opponentBonusMs;
+        else this.clock.whiteMs += penalty.opponentBonusMs;
+      }
+      this.publish();
+      this.emit("violation", { kind: "illegal", ply, penalty: "warning", count: this.getViolations() });
+      return;
+    }
+    this.emit("violation", { kind: "illegal", ply, penalty: "loss", count: this.getViolations() });
+    this.finish({ winner: this.winnerOnForfeit(player), reason: "illegal" });
   }
 
   private buildSnapshot(): GameSnapshot {
@@ -687,6 +791,7 @@ export class GameController extends Emitter<ControllerEvents> {
       clock: { ...this.clock },
       canUndo:
         verbose.length > 0 &&
+        this.options.rules !== "tournament" &&
         !this.thinking &&
         !this.busy &&
         this.options.mode !== "attract" &&
@@ -696,6 +801,8 @@ export class GameController extends Emitter<ControllerEvents> {
       paused: this.paused,
       demoRound: this.demoRound,
       networkReady: this.networkReady,
+      rules: this.options.rules ?? "casual",
+      violations: { ...this.violations },
     };
   }
 

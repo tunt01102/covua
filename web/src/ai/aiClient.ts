@@ -1,5 +1,5 @@
 import type { Difficulty, PieceKind, SquareId } from "../core/types";
-import { LEVELS, builtinFor } from "./levels";
+import { LEVELS, type BuiltinLevel, type Level } from "./levels";
 import { StockfishClient } from "./stockfishClient";
 
 interface EngineReply {
@@ -63,25 +63,26 @@ export class AiClient {
   /** Bumped by cancel(), so a Stockfish answer for a dropped request is ignored. */
   private epoch = 0;
 
-  async bestMove(fen: string, difficulty: Difficulty): Promise<EngineMove | null> {
+  /** `strength` is one of the five menu levels, or exact engine settings. */
+  async bestMove(fen: string, strength: Difficulty | Level): Promise<EngineMove | null> {
     this.cancel();
     const epoch = this.epoch;
-    const level = LEVELS[difficulty] ?? LEVELS.medium;
+    const level: Level = typeof strength === "string" ? (LEVELS[strength] ?? LEVELS.medium) : strength;
     if (level.engine === "stockfish" && this.stockfish.available) {
       const move = await this.stockfish.bestMove(fen, level);
       if (epoch !== this.epoch) return null;
       if (move) return move;
       // Engine failed to start or answer: play on with the built-in search.
     }
-    return this.builtinMove(fen, difficulty);
+    return this.builtinMove(fen, level.engine === "builtin" ? level : level.fallback);
   }
 
-  private builtinMove(fen: string, difficulty: Difficulty): Promise<EngineMove | null> {
+  private builtinMove(fen: string, level: BuiltinLevel): Promise<EngineMove | null> {
     const worker = this.ensureWorker();
     const id = this.nextId++;
     return new Promise<EngineMove | null>((resolve) => {
       this.pending = { id, resolve };
-      worker.postMessage({ id, fen, level: builtinFor(difficulty) });
+      worker.postMessage({ id, fen, level });
     });
   }
 
