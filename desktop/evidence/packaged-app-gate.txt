@@ -15,7 +15,7 @@ $ node test/packaged-app.mjs
 [PASS] a missing asset is a 404, not index.html :: 404
 [PASS] an unknown route falls back to index.html :: {"status":200,"type":"text/html; charset=utf-8"}
 [PASS] path traversal cannot leave the game folder :: {"status":200,"type":"text/html; charset=utf-8","leaked":false}
-[PASS] the AI Web Worker loads and replies with a move :: {"ok":true,"ms":95,"reply":{"id":7,"from":"b1","to":"c3","promotion":null,"score":50,"depth":3}}
+[PASS] the AI Web Worker loads and replies with a move :: {"ok":true,"ms":96,"reply":{"id":7,"from":"b1","to":"c3","promotion":null,"score":50,"depth":3}}
 [PASS] navigating to a deep link boots the SPA (react-router NotFound) :: {"path":"/khong/ton/tai","text":"404 Oops! Page not found Return to Home"}
 [PASS] DevTools cannot be opened in the packaged app
 [PASS] menu has no reload/DevTools entries in production :: Cờ Vua Chiến Binh: about,-,services,-,hide,hideothers,unhide,-,quit | Edit: undo,redo,-,cut,copy,paste,pasteandmatchstyle,delete,selectall,-,Substitutions,Speech | View: togglefullscreen | Window: minimize,zoom,-,front
@@ -23,29 +23,29 @@ $ node test/packaged-app.mjs
 [PASS] host screen shows this machine's LAN IP and port :: 192.168.110.56:8787 | 10.0.0.1:8787 (VPN) | 100.66.76.95:8787 (VPN)
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/02-host-waiting.png
     lsof> COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
-    lsof> Co\x20Vua 33500 macbook   19u  IPv4 0xa69ed9bd64b6cd84      0t0  TCP 127.0.0.1:62939 (LISTEN)
-    lsof> Co\x20Vua 33500 macbook   40u  IPv4 0x8031902b9d6403a2      0t0  TCP 127.0.0.1:62941 (LISTEN)
-    lsof> Co\x20Vua 33500 macbook   76u  IPv4 0x65aee08677b7e119      0t0  TCP *:8787 (LISTEN)
-[PASS] hosting opens a listening socket on all interfaces (0.0.0.0) :: pid 33500
+    lsof> Co\x20Vua 47073 macbook   19u  IPv4 0xaa9b0661ff813db9      0t0  TCP 127.0.0.1:62913 (LISTEN)
+    lsof> Co\x20Vua 47073 macbook   40u  IPv4 0x2597a690d4bb041e      0t0  TCP 127.0.0.1:62915 (LISTEN)
+    lsof> Co\x20Vua 47073 macbook   76u  IPv4 0xe655c562d4f56405      0t0  TCP *:8787 (LISTEN)
+[PASS] hosting opens a listening socket on all interfaces (0.0.0.0) :: pid 47073
 [PASS] "Copy address" puts IP:port on the clipboard :: 192.168.110.56:8787
 [PASS] macOS Local Network permission is granted to the app under test :: granted
     dns-sd -B> Browsing for _covua-chess._tcp.local.
-    dns-sd -B> DATE: ---Mon 28 Dec 2026---
-    dns-sd -B> 23:36:05.651  ...STARTING...
+    dns-sd -B> DATE: ---Tue 29 Dec 2026---
+    dns-sd -B>  0:28:51.505  ...STARTING...
     dns-sd -B> Timestamp     A/R    Flags  if Domain               Service Type         Instance Name
-    dns-sd -B> 23:36:05.652  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max
+    dns-sd -B>  0:28:51.506  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max
 [PASS] dns-sd -B sees the mDNS service :: Chu Nha @ M4Max
     dns-sd -L> Lookup Chu Nha @ M4Max._covua-chess._tcp.local.
-    dns-sd -L> DATE: ---Mon 28 Dec 2026---
-    dns-sd -L> 23:36:08.654  ...STARTING...
-    dns-sd -L> 23:36:08.655  Chu\032Nha\032@\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)
-    dns-sd -L>  v=1 code=F27S4 name=Chu\ Nha
-[PASS] dns-sd -L resolves port and TXT (code, name, v) :: v=1 code=F27S4 name=Chu\ Nha
-[PASS] closing the lobby stops the relay :: Co\x20Vua 33500 macbook   40u  IPv4 0x8031902b9d6403a2      0t0  TCP 127.0.0.1:62941 (LISTEN)
+    dns-sd -L> DATE: ---Tue 29 Dec 2026---
+    dns-sd -L>  0:28:54.510  ...STARTING...
+    dns-sd -L>  0:28:54.511  Chu\032Nha\032@\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)
+    dns-sd -L>  v=1 code=7N93P name=Chu\ Nha
+[PASS] dns-sd -L resolves port and TXT (code, name, v) :: v=1 code=7N93P name=Chu\ Nha
+[PASS] closing the lobby stops the relay :: Co\x20Vua 47073 macbook   40u  IPv4 0x2597a690d4bb041e      0t0  TCP 127.0.0.1:62915 (LISTEN)
 [PASS] closing the lobby withdraws the mDNS service :: no services
 [PASS] the joiner's list shows the discovered host live :: CHU NHA TRÊN M4MAX - 192.168.110.56:8787 VÀO
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/03-join-discovered.png
-[PASS] one click on the discovered host seats both players :: [room] created DYVHZ (1 open) / [room] DYVHZ joined as w
+[PASS] one click on the discovered host seats both players :: [room] created Y773J (1 open) / [room] Y773J joined as b
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/04-host-in-game.png
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/05-guest-in-game.png
 [PASS] a full hall stops being advertised :: no services

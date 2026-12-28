@@ -143,16 +143,15 @@ export class StockfishClient {
   /** Resolves once the engine has drained every earlier command (UCI isready/readyok). */
   private settle(worker: Worker): Promise<void> {
     return new Promise<void>((resolve) => {
-      const timer = setTimeout(done, 3000);
-      const onLine = (line: string) => {
+      const done = (): void => {
+        clearTimeout(timer);
+        if (this.listener === onLine) this.listener = null;
+        resolve();
+      };
+      const onLine = (line: string): void => {
         if (line === "readyok") done();
       };
-      const self = this;
-      function done(): void {
-        clearTimeout(timer);
-        if (self.listener === onLine) self.listener = null;
-        resolve();
-      }
+      const timer = setTimeout(done, 3000);
       this.listener = onLine;
       worker.postMessage("isready");
     });

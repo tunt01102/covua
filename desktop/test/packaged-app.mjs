@@ -287,9 +287,15 @@ async function main() {
   // The game's own fullscreen button uses the HTML fullscreen API.
   const fullscreen = await host.page.evaluate(async () => {
     try {
-      await document.documentElement.requestFullscreen();
+      // A request the window server never answers must fail this check, not hang the whole run.
+      const answered = await Promise.race([
+        document.documentElement.requestFullscreen().then(() => true),
+        new Promise((resolve) => setTimeout(() => resolve(false), 20000)),
+      ]);
+      if (!answered) return "no answer to requestFullscreen() within 20 s";
       const on = document.fullscreenElement !== null;
-      await document.exitFullscreen();
+      // Leaving is given the same patience; whether it was entered is what is being checked.
+      await Promise.race([document.exitFullscreen(), new Promise((resolve) => setTimeout(resolve, 20000))]);
       return on ? "entered" : "no fullscreen element";
     } catch (error) {
       return `rejected: ${error?.message ?? error}`;

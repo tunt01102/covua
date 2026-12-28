@@ -197,18 +197,18 @@ const TILE_DIRECT_GLARE = 0.05;
  * Only the lamps' mirror image is cut; their ordinary light on the stone, the
  * shadows and the soft reflection of the room are all untouched.
  */
-function tameDirectGlare(material: THREE.MeshPhysicalMaterial): void {
+function tameDirectGlare(material: THREE.MeshStandardMaterial, keep = TILE_DIRECT_GLARE): void {
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <lights_fragment_end>",
       `#include <lights_fragment_end>
-      reflectedLight.directSpecular *= ${TILE_DIRECT_GLARE.toFixed(3)};
+      reflectedLight.directSpecular *= ${keep.toFixed(3)};
       #ifdef USE_CLEARCOAT
         clearcoatSpecularDirect *= 0.0;
       #endif`,
     );
   };
-  material.customProgramCacheKey = () => `tile-glare-${TILE_DIRECT_GLARE}`;
+  material.customProgramCacheKey = () => `direct-glare-${keep}`;
 }
 
 /**
@@ -378,6 +378,9 @@ export class BoardView {
         roughnessMap: metal.roughnessMap,
       }),
     );
+    // The bronze band the file and rank letters are cut into: a lamp's mirror
+    // image on it hid the letters when the board was seen from Black's side.
+    tameDirectGlare(top, 0.25);
     this.borderMaterial = top;
     const materials = [stone, stone, top, stone, stone, stone];
     const base = new THREE.Mesh(geometry, materials);

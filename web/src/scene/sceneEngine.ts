@@ -3024,10 +3024,19 @@ export class SceneEngine {
     if (toCamera.lengthSq() < 1e-4) toCamera.copy(side);
     toCamera.normalize();
     if (side.dot(toCamera) < 0) side.negate();
-    const distance = (2.05 + separation * 0.75) * this.frameScale();
+    // The shot was composed for figures about a tile tall. A taller pair (the
+    // warhost's sovereign, its bastion) is given more room and a higher aim, so
+    // their crowns and the badges over them stay inside the frame.
+    let tallest = 1;
+    for (const piece of this.pieces.values()) {
+      const spot = piece.container.position;
+      if (Math.min(Math.hypot(spot.x - a.x, spot.z - a.z), Math.hypot(spot.x - b.x, spot.z - b.z)) < 0.75) tallest = Math.max(tallest, piece.standingHeight);
+    }
+    const extra = Math.max(0, tallest - 0.95);
+    const distance = (2.05 + separation * 0.75 + extra * 1.7) * this.frameScale();
     const direction = side.multiplyScalar(0.9).addScaledVector(toCamera, 0.35).normalize();
-    const position = mid.clone().addScaledVector(direction, distance).setY(0.95 + separation * 0.22);
-    const target = mid.clone().setY(0.55);
+    const position = mid.clone().addScaledVector(direction, distance).setY(0.95 + separation * 0.22 + extra * 0.3);
+    const target = mid.clone().setY(0.55 + extra * 0.6);
 
     this.duelStage = {
       position: this.camera.position.clone(),
