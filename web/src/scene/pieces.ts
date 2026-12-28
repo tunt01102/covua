@@ -506,6 +506,11 @@ export class PieceView {
     }
   }
 
+  /** How tall the fighter stands: the built body's own height, or the sculpt's. The rank badge floats above it. */
+  private get figureHeight(): number {
+    return this.beast?.height ?? PIECE_HEIGHT[this.kind];
+  }
+
   /** The body standing in for the soldier, or null when the soldier fights as itself. */
   get beastBody(): BeastBody | null {
     return this.beast?.body ?? null;
@@ -582,7 +587,7 @@ export class PieceView {
     // Named so graph queries (legibility probe, QA tooling) can find it.
     badge.name = `badge_${this.color}_${this.kind}`;
     badge.scale.setScalar(BADGE_SCALE[this.kind]);
-    badge.position.y = PIECE_HEIGHT[this.kind] + BADGE_LIFT;
+    badge.position.y = this.figureHeight + BADGE_LIFT;
     badge.renderOrder = 40;
     badge.visible = this.badgeWanted;
     badge.frustumCulled = false;
@@ -683,7 +688,7 @@ export class PieceView {
 
     const bob = Math.sin(elapsed * 1.5 + this.phase) * 0.022;
     badge.position.y =
-      PIECE_HEIGHT[this.kind] + BADGE_LIFT + bob + (this.selected ? 0.05 : 0);
+      this.figureHeight + BADGE_LIFT + bob + (this.selected ? 0.05 : 0);
     const pop = 1 + (this.selected ? 0.16 : this.hovered ? 0.08 : 0) + alarmPulse * 0.22;
     badge.scale.setScalar(BADGE_SCALE[this.kind] * pop);
   }

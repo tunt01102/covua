@@ -4242,8 +4242,11 @@ export class SceneEngine {
     // press on the square a knight may jump to (a3, c3) passes through the pawn
     // in front (a2, c2) first. A square the piece may go to therefore wins over
     // the body of a figure it may not go to. A figure that can itself be
-    // captured still wins when it is the one in front.
-    if (ground && this.selected && this.legalTargets.has(ground) && !(body && this.legalTargets.has(body.square))) {
+    // captured still wins when it is the one in front, and so does the piece
+    // in hand: a second press on its own body puts it down, it does not send
+    // it to the square behind.
+    const bodyWins = body !== null && (body.square === this.selected || this.legalTargets.has(body.square));
+    if (ground && this.selected && this.legalTargets.has(ground) && !bodyWins) {
       return { square: ground, piece: this.pieces.get(ground) ?? null };
     }
 

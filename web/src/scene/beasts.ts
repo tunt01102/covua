@@ -57,7 +57,7 @@ export interface Beast {
 
 // ---------------------------------------------------------------- materials
 
-/** plate: the armour. under: joints and under-suit. trim: gilding. cloth: capes and robes. glow: eyes and gems. */
+/** plate: the armour. under: joints and under-suit. trim: edging. cloth: capes and plumes, of thin sheet metal. glow: eyes and gems. */
 type Slot = "plate" | "under" | "trim" | "cloth" | "glow";
 
 interface SlotLook {
@@ -66,20 +66,23 @@ interface SlotLook {
   metalness: number;
 }
 
-/** Moon-silver and gold against black iron and ember, after the classic chess pieces. */
+/**
+ * One metal for the whole body, as if each figure were cast in a single piece:
+ * blue-silver with pale electrum edging against black iron edged in ember.
+ */
 const LOOKS: Record<Faction, Record<Slot, SlotLook>> = {
   w: {
-    plate: { color: 0xc3d0e6, roughness: 0.24, metalness: 0.92 },
+    plate: { color: 0xb3c4e2, roughness: 0.24, metalness: 0.94 },
     under: { color: 0x56617d, roughness: 0.46, metalness: 0.78 },
-    trim: { color: 0xd9ab45, roughness: 0.26, metalness: 0.95 },
-    cloth: { color: 0x2f4f9c, roughness: 0.82, metalness: 0.08 },
+    trim: { color: 0xe9dfc2, roughness: 0.2, metalness: 0.96 },
+    cloth: { color: 0x6f86b8, roughness: 0.34, metalness: 0.88 },
     glow: { color: 0x9fe0ff, roughness: 0.35, metalness: 0.1 },
   },
   b: {
     plate: { color: 0x504d5e, roughness: 0.3, metalness: 0.92 },
     under: { color: 0x1d1b24, roughness: 0.5, metalness: 0.75 },
     trim: { color: 0xc9652a, roughness: 0.28, metalness: 0.95 },
-    cloth: { color: 0x6e1712, roughness: 0.82, metalness: 0.08 },
+    cloth: { color: 0x5a2a26, roughness: 0.36, metalness: 0.88 },
     glow: { color: 0xff7a3a, roughness: 0.35, metalness: 0.1 },
   },
 };
@@ -543,12 +546,12 @@ function swayCape(panels: THREE.Group[], state: BeastState, pose: { wind: number
 /** The pawn: the smallest and the plainest, and it fights with its hands. */
 function buildFootman(color: Faction): Beast {
   const b = new Builder(LOOKS[color]);
-  const frame: Frame = { leg: 0.33, torso: 0.22, shoulder: 0.125, hip: 0.062, arm: 0.25, limb: 0.046, head: 0.066, neck: 0.018 };
+  const frame: Frame = { leg: 0.37, torso: 0.23, shoulder: 0.118, hip: 0.052, arm: 0.27, limb: 0.04, head: 0.06, neck: 0.022 };
   const rig = frameUp(b, frame);
-  cuirass(b, rig, 0.108);
-  spaulders(b, rig, 0.062, 2);
+  cuirass(b, rig, 0.092);
+  spaulders(b, rig, 0.05, 2);
   // Chest: a raised pawn-head boss, the rank's badge.
-  b.part(rig.waist, dome(0.03), "trim", [0, frame.torso * 0.56, 0.082], [HALF, 0, 0], [1, 0.6, 1]);
+  b.part(rig.waist, dome(0.026), "trim", [0, frame.torso * 0.56, 0.07], [HALF, 0, 0], [1, 0.6, 1]);
   // Helm: a smooth round skull (the pawn's ball), a low comb and a visor slit.
   const r = frame.head;
   b.part(rig.head, ball(r), "plate", [0, 0, 0], [0, 0, 0], [1, 1.08, 1.04]);
@@ -558,7 +561,7 @@ function buildFootman(color: Faction): Beast {
   b.part(rig.head, block(r * 1.2, r * 0.6, r * 0.7, 0.01), "plate", [0, -r * 0.62, r * 0.5]);
   // Knuckle studs: these fists are the weapon.
   for (const arm of rig.arms) for (const x of [-0.018, 0, 0.018]) b.part(arm.hand, cone(0.011, 0.03, 6), "trim", [x, -0.035, 0.036], [HALF, 0, 0]);
-  return finish("footman", b, { rig, motion: { blow: "punch", stride: 1.1, carry: 0.14 }, height: 0.76 });
+  return finish("footman", b, { rig, motion: { blow: "punch", stride: 1.1, carry: 0.14 }, height: 0.82 });
 }
 
 // -------------------------------------------------------------------- lancer
@@ -742,7 +745,7 @@ function buildBlademaster(color: Faction): Beast {
 /** The rook: a walking tower. Battlements for a collar, tower shields on its arms, a gun in its chest. */
 function buildBastion(color: Faction): Beast {
   const b = new Builder(LOOKS[color]);
-  const frame: Frame = { leg: 0.36, torso: 0.36, shoulder: 0.23, hip: 0.105, arm: 0.36, limb: 0.07, head: 0.06, neck: 0.0 };
+  const frame: Frame = { leg: 0.44, torso: 0.38, shoulder: 0.235, hip: 0.105, arm: 0.4, limb: 0.074, head: 0.06, neck: 0.0 };
   const rig = frameUp(b, frame);
   const { torso } = frame;
   // The keep: a round tower for a trunk, banded with courses of stone-cut plate.
@@ -780,7 +783,7 @@ function buildBastion(color: Faction): Beast {
   // A skirt of long plates, like the foot of the carved rook.
   for (let i = 0; i < 12; i += 1) {
     const a = (i / 12) * Math.PI * 2;
-    b.part(rig.root, plate([[-0.05, 0], [0.05, 0], [0.06, -0.2], [0, -0.23], [-0.06, -0.2]], 0.014, 0.004), "plate", [Math.sin(a) * 0.168, -0.03, Math.cos(a) * 0.168], [0, a, 0], [1, 1, 1]).rotateX(-0.2);
+    b.part(rig.root, plate([[-0.05, 0], [0.05, 0], [0.062, -0.27], [0, -0.3], [-0.062, -0.27]], 0.014, 0.004), "plate", [Math.sin(a) * 0.168, -0.03, Math.cos(a) * 0.168], [0, a, 0], [1, 1, 1]).rotateX(-0.2);
   }
   // The head sits low inside the battlements: a small square keep with a slit.
   const head = rig.head;
@@ -809,7 +812,7 @@ function buildBastion(color: Faction): Beast {
   return finish("bastion", b, {
     rig,
     motion: { blow: "brace", stride: 0.72, carry: 0.2 },
-    height: 1.1,
+    height: 1.2,
     muzzle,
     fire() {
       kick = 1;

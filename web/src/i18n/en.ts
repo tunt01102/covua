@@ -57,7 +57,7 @@ export const en: Record<MessageKey, string> = {
   "menu.lan.blurb": "Play someone in the same house or office: one player hosts a room and the other joins it.",
   "menu.lan.note": "Both computers must be on the same Wi-Fi or local network (LAN).",
   "menu.demo.blurb": "Two engines play each other while the camera drifts around the board — made for capturing footage.",
-  "menu.demo.hint": "Press {key} during the game to hide the whole interface.",
+  "menu.demo.hint": "Press {key} during the game to hide the interface; the red cross in the top right corner always stays, to leave.",
   "menu.demo.white": "White engine",
   "menu.demo.black": "Black engine",
   "menu.demo.speed": "Speed",

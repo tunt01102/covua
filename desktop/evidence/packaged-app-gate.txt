@@ -15,7 +15,7 @@ $ node test/packaged-app.mjs
 [PASS] a missing asset is a 404, not index.html :: 404
 [PASS] an unknown route falls back to index.html :: {"status":200,"type":"text/html; charset=utf-8"}
 [PASS] path traversal cannot leave the game folder :: {"status":200,"type":"text/html; charset=utf-8","leaked":false}
-[PASS] the AI Web Worker loads and replies with a move :: {"ok":true,"ms":99,"reply":{"id":7,"from":"b1","to":"c3","promotion":null,"score":50,"depth":3}}
+[PASS] the AI Web Worker loads and replies with a move :: {"ok":true,"ms":95,"reply":{"id":7,"from":"b1","to":"c3","promotion":null,"score":50,"depth":3}}
 [PASS] navigating to a deep link boots the SPA (react-router NotFound) :: {"path":"/khong/ton/tai","text":"404 Oops! Page not found Return to Home"}
 [PASS] DevTools cannot be opened in the packaged app
 [PASS] menu has no reload/DevTools entries in production :: Cờ Vua Chiến Binh: about,-,services,-,hide,hideothers,unhide,-,quit | Edit: undo,redo,-,cut,copy,paste,pasteandmatchstyle,delete,selectall,-,Substitutions,Speech | View: togglefullscreen | Window: minimize,zoom,-,front
@@ -23,26 +23,38 @@ $ node test/packaged-app.mjs
 [PASS] host screen shows this machine's LAN IP and port :: 192.168.110.56:8787 | 10.0.0.1:8787 (VPN) | 100.66.76.95:8787 (VPN)
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/02-host-waiting.png
     lsof> COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
-    lsof> Co\x20Vua 33331 macbook   19u  IPv4 0x49be018b8f6a20b0      0t0  TCP 127.0.0.1:58181 (LISTEN)
-    lsof> Co\x20Vua 33331 macbook   40u  IPv4 0xea1c3ffa5f6d8608      0t0  TCP 127.0.0.1:58183 (LISTEN)
-    lsof> Co\x20Vua 33331 macbook   76u  IPv4 0x7e611bb8f5523f89      0t0  TCP *:8787 (LISTEN)
-[PASS] hosting opens a listening socket on all interfaces (0.0.0.0) :: pid 33331
+    lsof> Co\x20Vua 33500 macbook   19u  IPv4 0xa69ed9bd64b6cd84      0t0  TCP 127.0.0.1:62939 (LISTEN)
+    lsof> Co\x20Vua 33500 macbook   40u  IPv4 0x8031902b9d6403a2      0t0  TCP 127.0.0.1:62941 (LISTEN)
+    lsof> Co\x20Vua 33500 macbook   76u  IPv4 0x65aee08677b7e119      0t0  TCP *:8787 (LISTEN)
+[PASS] hosting opens a listening socket on all interfaces (0.0.0.0) :: pid 33500
 [PASS] "Copy address" puts IP:port on the clipboard :: 192.168.110.56:8787
-[FAIL] macOS Local Network permission is granted to the app under test :: BLOCKED - mDNS checks below are NOT VERIFIED. Allow the app in System Settings > Privacy & Security > Local Network (or click Allow on the prompt) and re-run.
-[PASS] the host screen tells the player the network is blocked :: macOS is blocking this app from the local network, so other players cannot be found or reached. Allow it in System Settings > Privacy & Security > Local Network, then try again.
-    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/02b-host-blocked-warning.png
-[PASS] closing the lobby stops the relay :: Co\x20Vua 33331 macbook   40u  IPv4 0xea1c3ffa5f6d8608      0t0  TCP 127.0.0.1:58183 (LISTEN)
-    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/03-join-typed-address-while-blocked.png
-[PASS] typing the host's LAN address seats both app instances :: [room] created 6NXRW (1 open) / [room] 6NXRW joined as b
+[PASS] macOS Local Network permission is granted to the app under test :: granted
+    dns-sd -B> Browsing for _covua-chess._tcp.local.
+    dns-sd -B> DATE: ---Mon 28 Dec 2026---
+    dns-sd -B> 23:36:05.651  ...STARTING...
+    dns-sd -B> Timestamp     A/R    Flags  if Domain               Service Type         Instance Name
+    dns-sd -B> 23:36:05.652  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max
+[PASS] dns-sd -B sees the mDNS service :: Chu Nha @ M4Max
+    dns-sd -L> Lookup Chu Nha @ M4Max._covua-chess._tcp.local.
+    dns-sd -L> DATE: ---Mon 28 Dec 2026---
+    dns-sd -L> 23:36:08.654  ...STARTING...
+    dns-sd -L> 23:36:08.655  Chu\032Nha\032@\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)
+    dns-sd -L>  v=1 code=F27S4 name=Chu\ Nha
+[PASS] dns-sd -L resolves port and TXT (code, name, v) :: v=1 code=F27S4 name=Chu\ Nha
+[PASS] closing the lobby stops the relay :: Co\x20Vua 33500 macbook   40u  IPv4 0x8031902b9d6403a2      0t0  TCP 127.0.0.1:62941 (LISTEN)
+[PASS] closing the lobby withdraws the mDNS service :: no services
+[PASS] the joiner's list shows the discovered host live :: CHU NHA TRÊN M4MAX - 192.168.110.56:8787 VÀO
+    screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/03-join-discovered.png
+[PASS] one click on the discovered host seats both players :: [room] created DYVHZ (1 open) / [room] DYVHZ joined as w
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/04-host-in-game.png
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/05-guest-in-game.png
+[PASS] a full hall stops being advertised :: no services
 [PASS] the relay keeps running during the game
 [PASS] quitting the host frees the port :: nothing listening on 8787
-[PASS] a wrong address shows an error instead of spinning :: Could not reach that computer. Check that both are on the same Wi-Fi and the address is right.
+[PASS] a wrong address shows an error instead of spinning :: Không kết nối được tới máy đó. Hãy kiểm tra hai máy cùng Wi-Fi và địa chỉ đã đúng.
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/06-join-manual-address.png
 [PASS] typing IP:port joins a host that mDNS never announced :: {"t":"peer","event":"joined","color":"b","name":"Challenger"}
     screenshot -> /Volumes/SSD2TB/covua/desktop/evidence/07-joined-by-address.png
 
-APP GATE (packaged): 30/31 passed, 1 failed
+APP GATE (packaged): 35/35 passed, 0 failed
 report -> /Volumes/SSD2TB/covua/desktop/evidence/report-packaged.json
-exit code: 1

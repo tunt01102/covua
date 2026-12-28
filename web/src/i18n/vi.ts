@@ -60,7 +60,7 @@ export const vi = {
     "Chơi với người thân, bạn bè ngay trong nhà: một người tạo phòng, người kia vào phòng.",
   "menu.lan.note": "Hai máy phải kết nối cùng một mạng Wi-Fi hoặc mạng nội bộ (LAN).",
   "menu.demo.blurb": "Hai máy tự đấu với nhau trong khi camera lượn quanh bàn cờ — thích hợp để quay phim.",
-  "menu.demo.hint": "Nhấn {key} trong trận để ẩn toàn bộ giao diện.",
+  "menu.demo.hint": "Nhấn {key} trong trận để ẩn giao diện; nút X đỏ ở góc trên bên phải luôn hiện để thoát.",
   "menu.demo.white": "Máy cầm quân Trắng",
   "menu.demo.black": "Máy cầm quân Đen",
   "menu.demo.speed": "Tốc độ",

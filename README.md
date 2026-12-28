@@ -126,6 +126,7 @@ Cần Node 20+, npm và [bun](https://bun.sh).
 cd web && bun install && bun run dev      # chạy game trong trình duyệt
 cd web && bunx vitest run                 # test
 cd web && node tools/fight-style-check.mjs  # phong cách Binh chủng trên bàn cờ thật, ảnh chụp ra web/reports/fight
+cd web && node tools/pick-check.mjs         # bấm chọn ô ở góc nhìn mặc định: ô đích sau lưng quân đứng trước vẫn bấm trúng
 cd web && node tools/voice/fetch-model.mjs # đưa mô hình giọng Anh (~115 MB, không nằm trong git) vào public/voice-model
 cd web && bun tools/voice/dump-lines.ts && node tools/voice/record.mjs --lang vi   # thu lại clip khi sửa lời giảng
 cd web && node tools/voice/record.mjs --lang en                                    # (tiếng Việt cần MediaForge, tiếng Anh thì không)
