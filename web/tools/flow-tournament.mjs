@@ -136,6 +136,13 @@ check("the history starts empty", await T("history-empty").isVisible());
 check("each tier shows a grander trophy than the one below", (await page.locator('[data-testid="tier-card"] [data-trophy-tier]').evaluateAll((list) => list.map((el) => el.dataset.trophyTier).join(""))) === "012345");
 await T("tournament-rules").locator("summary").click();
 check("the rules of play are written out", /Chạm quân phải đi/.test(await T("tournament-rules").innerText()) && /Buchholz/.test(await T("tournament-rules").innerText()));
+const ruleStored = () => page.evaluate(() => localStorage.getItem("kg.rules.touchMove"));
+check("the rules say touch-move is off to begin with", /đang tắt/.test(await T("tournament-rules").innerText()) && (await T("tournament-touch-move").getAttribute("aria-checked")) === "false");
+await T("tournament-touch-move").click();
+check("the switch in the rules turns touch-move on", /đang bật/.test(await T("tournament-rules").innerText()) && (await ruleStored()) === "on" && (await page.evaluate(() => window.__kg.__engine.touchMove)) === true);
+await page.screenshot({ path: join(shots, "01a-rules-switch.png") });
+await T("tournament-touch-move").click();
+check("and off again", /đang tắt/.test(await T("tournament-rules").innerText()) && (await ruleStored()) === "off" && (await page.evaluate(() => window.__kg.__engine.touchMove)) === false);
 
 // -------------------------------------------------------- entering an event
 await page.locator('[data-tier="class"] [data-testid="tier-enter"]').click();
