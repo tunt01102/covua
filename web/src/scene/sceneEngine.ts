@@ -1366,6 +1366,10 @@ export class SceneEngine {
     // Rate-limit rather than fire once: one step is often not enough to reach
     // budget, but stepping every frame would thrash the program cache.
     if (this.elapsed - this.lastQualityStepAt < 6) return;
+    // Never mid-move: a step-down rebuilds every figure from the controller's
+    // board, which already holds the move being animated - doing it during a
+    // duel would put a second copy of the attacker on its destination square.
+    if (this.duelStage || this.motion.size > 0 || this.controller.getSnapshot().busy) return;
     const order: QualityPreset[] = ["low", "medium", "high", "ultra"];
     const index = order.indexOf(this.preset);
     if (index <= 0) {
