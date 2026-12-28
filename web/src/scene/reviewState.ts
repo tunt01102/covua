@@ -25,6 +25,7 @@
  *   ?scenario=enpassant  en passant available (capture square != target square)
  */
 
+import { parseFightStyle, type FightStyle } from "../core/fightStyle";
 import type { ArenaTheme } from "./arena";
 import { ARENA_ORDER } from "./arena";
 import type { EraId } from "./eras";
@@ -76,6 +77,8 @@ export type ScenarioName = keyof typeof SCENARIOS;
 export interface ReviewState {
   /** Historical era / game mode to stage. */
   era: EraId | null;
+  /** Fighting style to stage (?fight=warhost). */
+  fight: FightStyle | null;
   arena: ArenaTheme | null;
   quality: QualityPreset | null;
   /** Post-processing forced off for the no-post baseline gate. */
@@ -101,6 +104,7 @@ export interface ReviewState {
 
 const EMPTY: ReviewState = {
   era: null,
+  fight: null,
   arena: null,
   quality: null,
   noPost: false,
@@ -153,6 +157,7 @@ export function readReviewState(): ReviewState {
 
   cached = {
     era: isEraId(eraRaw) ? eraRaw : null,
+    fight: parseFightStyle(params.get("fight")),
     fen: params.get("fen") ?? staged?.fen ?? null,
     scenario,
     play: staged?.play ?? null,

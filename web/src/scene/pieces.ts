@@ -1,6 +1,9 @@
 import { buildClassicPiece, type ClassicPiece } from "./classicPieces";
 import type { Stance } from "../core/duel";
 import * as THREE from "three";
+
+import { beastOf, fighterLook, type BeastBody, type FightStyle } from "../core/fightStyle";
+import { buildBeast, type Beast } from "./beasts";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 
@@ -255,6 +258,8 @@ export interface PieceVisualOptions {
    * for a capture duel. Defaults to true.
    */
   classic?: boolean;
+  /** How the figure looks and fights in a duel. Defaults to "warriors". */
+  fightStyle?: FightStyle;
 }
 
 /** What a figure currently looks like on the board. */
@@ -363,6 +368,14 @@ export class PieceView {
    */
   private strikeTilt = 0;
 
+  /** The soldier's sculpt (hidden while a beast stands in for it). */
+  private model: THREE.Object3D;
+  /** War chariot, horse or elephant standing in for the soldier (warhost style). */
+  private beast: Beast | null = null;
+  /** Where the figure stood last frame, and how fast it is travelling: drives legs and wheels. */
+  private lastSpot = new THREE.Vector3();
+  private groundSpeed = 0;
+
   constructor(
     kind: PieceKind,
     color: Faction,
@@ -376,6 +389,7 @@ export class PieceView {
     this.kind = kind;
     this.color = color;
     this.majestic = ROYAL_KINDS.includes(kind);
+    this.model = model;
 
     this.container.name = `piece_${color}${kind}`;
     this.container.add(this.runtime);
@@ -452,6 +466,72 @@ export class PieceView {
     this.setupAnimations(model, clips, options.idleAnimation !== false);
     this.equipArms(model, unit, baseY);
   }
+
+  // ------------------------------------------------------------ warhost style
+
+  /**
+   * Replaces the soldier with a body built in code - a war chariot, a war
+   * horse or a war elephant. The sculpt stays in the graph, hidden, and its
+   * clips are never played: with no clip to wait for, the engine carries the
+   * figure through its hand-driven slide, lunge and topple, and the body moves
+   * its own legs, wheels and trunk to match.
+   */
+  attachBeast(beast: Beast): void {
+    this.beast = beast;
+    this.model.visible = false;
+    this.visual.add(beast.group);
+    // Same burn-away as the sculpt, measured in the body's own (world-sized) units.
+    const uniforms: DissolveUniforms = {
+      ...this.dissolveUniforms,
+      uDissolveScale: { value: 16 },
+      uDissolveSpan: { value: new THREE.Vector2(-0.4, 0.8) },
+    };
+    for (const material of beast.materials) {
+      installDissolve(material, uniforms, 0.85);
+      this.materials.push(material);
+    }
+    for (const mesh of beast.meshes) {
+      mesh.userData.piece = this;
+      this.meshes.push(mesh);
+    }
+  }
+
+  /** The body standing in for the soldier, or null when the soldier fights as itself. */
+  get beastBody(): BeastBody | null {
+    return this.beast?.body ?? null;
+  }
+
+  /** True while the built body (not the sculpt, not the chess piece) is what is on show. */
+  get beastOnShow(): boolean {
+    return this.beast !== null && this.beast.group.visible && this.visual.visible && !this.model.visible;
+  }
+
+  /** The cannon kicks back (war chariot only). */
+  fireBeast(): void {
+    this.beast?.fire();
+  }
+
+  /**
+   * The crowned knight in golden armour: every plate of the sculpt is turned
+   * to polished gold, keeping the shading of the original paint underneath.
+   */
+  gild(): void {
+    if (this.gilded) return;
+    this.gilded = true;
+    const gold = new THREE.Color(0xe2b23c);
+    for (const material of this.materials) {
+      material.color.lerp(gold, 0.72);
+      material.metalness = Math.max(material.metalness, 0.82);
+      material.roughness = Math.min(material.roughness, 0.36);
+      material.envMapIntensity = Math.max(material.envMapIntensity ?? 1, 1.5);
+    }
+  }
+
+  get isGilded(): boolean {
+    return this.gilded;
+  }
+
+  private gilded = false;
 
   // ------------------------------------------------------- chess piece form
 
@@ -722,11 +802,13 @@ export class PieceView {
   }
 
   get hasAnimations(): boolean {
-    return this.mixer !== null;
+    return this.mixer !== null && !this.beast;
   }
 
   /** Whether this sculpt actually carries a given clip (rigs differ per rank). */
   hasClip(name: ClipName): boolean {
+    // A built body has no skeleton to play a clip on.
+    if (this.beast) return false;
     return this.actions.has(name);
   }
 
@@ -743,7 +825,7 @@ export class PieceView {
    */
   startMarch(name: MarchClip, stepRate: number): boolean {
     const action = this.actions.get(name);
-    if (!action || !this.mixer || this.slain) return false;
+    if (!action || !this.mixer || this.slain || this.beast) return false;
     const clip = action.getClip();
     const cycles = Math.max(0.15, stepRate * 0.5);
     // Clamped so a very long or very short move never turns the stride into a
@@ -785,6 +867,7 @@ export class PieceView {
 
   /** Crossfades back to the looping combat stance. */
   playIdle(fade = 0.25): void {
+    if (this.beast) return;
     // A stride left running underneath would blend into the stance and keep the
     // legs walking on the spot.
     if (this.marchLoop) {
@@ -812,7 +895,7 @@ export class PieceView {
 
   private playOneShot(name: "attack" | "death"): number {
     const action = this.actions.get(name);
-    if (!action || !this.mixer) return 0;
+    if (!action || !this.mixer || this.beast) return 0;
     const clip = action.getClip();
     const target = oneShotSeconds(this.kind, name);
     const timeScale = THREE.MathUtils.clamp(
@@ -969,8 +1052,12 @@ export class PieceView {
    * fire hangs off the prop wherever the casting arm has swung it.
    */
   castOrigin(): THREE.Vector3 {
+    if (this.beast?.muzzle) {
+      this.beast.muzzle.updateWorldMatrix(true, false);
+      return this.beast.muzzle.getWorldPosition(new THREE.Vector3());
+    }
     const focus = this.arms?.focus;
-    if (focus) {
+    if (focus && !this.beast) {
       focus.updateWorldMatrix(true, false);
       return focus.getWorldPosition(new THREE.Vector3());
     }
@@ -1084,6 +1171,15 @@ export class PieceView {
     this.hit = Math.max(0, this.hit - delta * 2.4);
     this.aura = Math.max(0, this.aura - delta * 1.8);
 
+    if (this.beast) {
+      const spot = this.container.position;
+      const travelled = Math.hypot(spot.x - this.lastSpot.x, spot.z - this.lastSpot.z);
+      this.lastSpot.copy(spot);
+      // A teleport (a rebuild, a square set directly) is not a gallop.
+      const speed = delta > 0 && travelled < 1.5 ? travelled / delta : 0;
+      this.groundSpeed += (speed - this.groundSpeed) * Math.min(1, delta * 10);
+    }
+
     if (this.slain) {
       this.updateSlain(delta);
       return;
@@ -1109,6 +1205,14 @@ export class PieceView {
       // A resting chess piece: no skeleton to run, it only lifts when picked.
       this.runtime.position.y += (lift - this.runtime.position.y) * Math.min(1, delta * 9);
       this.runtime.rotation.set(0, 0, 0);
+    } else if (this.beast) {
+      const stance = this.stance;
+      const poise = stance ? Math.abs(Math.sin(elapsed * stance.tempo * Math.PI + this.phase)) * stance.bob : 0;
+      this.runtime.position.y += (lift + poise - this.runtime.position.y) * Math.min(1, delta * 9);
+      this.runtime.rotation.z = 0;
+      // The whole body rocks with the blow; legs, trunk and barrel add their own part.
+      this.runtime.rotation.x = this.strikeTilt * 0.7;
+      this.beast.update(delta, { speed: this.groundSpeed, tilt: this.strikeTilt, elapsed: elapsed + this.phase });
     } else if (this.mixer) {
       this.mixer.update(delta);
       if (this.rootBone && this.lockRootMotion) {
@@ -1743,6 +1847,10 @@ export class PieceFactory {
       template.ownLivery,
     );
     view.setFacing(new THREE.Vector3(0, 0, color === "w" ? -1 : 1));
+    const style = options.fightStyle ?? "warriors";
+    const beast = beastOf(style, kind);
+    if (beast) view.attachBeast(buildBeast(beast, color));
+    if (fighterLook(style, kind).body === "goldKing") view.gild();
     if (options.classic !== false) view.attachClassic(buildClassicPiece(kind, color));
     return view;
   }

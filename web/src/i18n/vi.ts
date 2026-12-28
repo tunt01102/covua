@@ -185,6 +185,11 @@ export const vi = {
   // -------------------------------------------------------------- settings
   "settings.title": "Cài đặt",
   "settings.close": "Đóng cài đặt",
+  "settings.fight": "Phong cách chiến đấu",
+  "settings.fight.warriors": "Chiến binh",
+  "settings.fight.warriors.note": "Mỗi quân là một chiến binh của đạo quân mình",
+  "settings.fight.warhost": "Binh chủng",
+  "settings.fight.warhost.note": "Xe chiến bắn pháo · Ngựa chiến · Voi chiến · Hậu phù thuỷ · Vua giáp vàng",
   "settings.era": "Thời đại",
   "settings.era.versus": "{w} đấu với {b}",
   "settings.battleground": "Chiến trường",

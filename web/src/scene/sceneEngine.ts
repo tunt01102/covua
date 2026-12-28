@@ -17,7 +17,7 @@ import { PostFX } from "./postfx";
 import { AUTO_QUALITY_FLOOR, QUALITY_SETTINGS, averageFps, type QualityPreset } from "./quality";
 import { disposeSurfaces } from "./detail";
 import { readReviewState } from "./reviewState";
-import { SPELL_LOOK, SpellLightPool, SpellOrb } from "./spells";
+import { SPELL_LOOK, SpellLightPool, SpellOrb, type SpellLook } from "./spells";
 import { disposeStrikeAssets, spawnGroundWave, spawnPillar, spawnSlash } from "./strikes";
 import {
   CaptureMachine,
@@ -29,6 +29,7 @@ import {
 } from "../core/combatMachine";
 import { rng } from "../core/rng";
 import { buildDuel, seedOf, type DuelPlan, type Guard, type StrikeForm } from "../core/duel";
+import { DEFAULT_FIGHT_STYLE, fighterLook, type FightStyle } from "../core/fightStyle";
 import { Ease, type Easing, TweenManager, wait } from "./tween";
 
 export type CameraPreset = "white" | "black" | "top" | "cinematic";
@@ -317,6 +318,13 @@ const MAGE_SPELL: SpellProfile = { zoom: 4.5, gather: 0, orb: 0.42, bolts: 1, bl
  */
 const QUEEN_SPELL: SpellProfile = { zoom: 7.5, gather: 0.28, orb: 0.66, bolts: 3, blast: 1.75, ring: 3.4 };
 
+/** The sorceress's other fires (warhost style): violet, verdant, frost and gold, thrown ahead of her own. */
+const BARRAGE_LOOKS: readonly SpellLook[] = [
+  { core: 0xfbeaff, flame: 0xb04dff, ember: 0xdcaaff, light: 0xb86bff },
+  { core: 0xeaffef, flame: 0x2fd67a, ember: 0x9af2c0, light: 0x4be08e },
+  { core: 0xeafcff, flame: 0x35c8ff, ember: 0xa8ecff, light: 0x5fd4ff },
+];
+
 function spellProfile(kind: PieceKind): SpellProfile {
   return kind === "q" ? QUEEN_SPELL : MAGE_SPELL;
 }
@@ -459,6 +467,10 @@ export class SceneEngine {
   /** Travels with the camera so the near face of every figure stays readable. */
   private cameraLamp: THREE.DirectionalLight;
   private captureCinematics = true;
+  /** How the pieces look and strike in a duel (core/fightStyle.ts). */
+  private fightStyle: FightStyle = DEFAULT_FIGHT_STYLE;
+  /** The war chariot's shot, made the first time a cannon is fired. */
+  private cannonball: THREE.Mesh | null = null;
   private rotateBoard = true;
   private rankBadges = true;
   private interactive = true;
@@ -519,6 +531,7 @@ export class SceneEngine {
     if (this.review.quality) preset = this.review.quality;
 
     this.era = era;
+    if (this.review.fight) this.fightStyle = this.review.fight;
     // Must precede load(): the factory normalises each sculpt to board height
     // when it builds its templates, so the roster cannot change afterwards.
     this.factory.setEra(era);
@@ -1412,6 +1425,7 @@ export class SceneEngine {
         contactShadows: settings.contactShadows,
         idleAnimation: settings.characterAnimations,
         rankBadge: this.rankBadges,
+        fightStyle: this.fightStyle,
       });
       if (this.tactical) view.setFlat(true);
       view.container.position.copy(squareToWorld(entry.square));
@@ -1637,6 +1651,7 @@ export class SceneEngine {
         contactShadows: QUALITY_SETTINGS[this.preset].contactShadows,
         idleAnimation: QUALITY_SETTINGS[this.preset].characterAnimations,
         rankBadge: this.rankBadges,
+        fightStyle: this.fightStyle,
       });
       if (this.tactical) view.setFlat(true);
       view.container.position.copy(to);
@@ -2298,11 +2313,11 @@ export class SceneEngine {
   private async throwFireball(
     attacker: PieceView,
     target: THREE.Vector3,
-    options: { size?: number; delay?: number; leader?: boolean } = {},
+    options: { size?: number; delay?: number; leader?: boolean; look?: SpellLook } = {},
   ): Promise<void> {
     if (options.delay && options.delay > 0) await wait(options.delay);
     const settings = QUALITY_SETTINGS[this.preset];
-    const look = SPELL_LOOK[attacker.color];
+    const look = options.look ?? SPELL_LOOK[attacker.color];
     const start = attacker.castOrigin();
     const size = options.size ?? 0.52;
     const leader = options.leader === true;
@@ -3107,7 +3122,10 @@ export class SceneEngine {
     if (axis.lengthSq() < 1e-6) axis.set(0, 0, 1);
     axis.normalize();
     // Casters stop well short; everyone else closes to arm's length.
-    const reach = TILE * (plan.attacker.style.ranged ? 1.6 : 0.68);
+    // A chariot, a horse or an elephant is as long as a tile: give them room,
+    // or the two bodies stand inside one another.
+    const bulky = attacker.beastBody !== null || victim.beastBody !== null;
+    const reach = TILE * (plan.attacker.style.ranged ? 1.6 : bulky ? 1.04 : 0.68);
     const gap = from.distanceTo(victimSpot);
     const standoff = gap <= reach + 0.02 ? from.clone() : victimSpot.clone().addScaledVector(axis, -reach);
 
@@ -3248,6 +3266,28 @@ export class SceneEngine {
     const chest = guarderSpot.clone().setY(0.62);
     const lead = 0.15;
 
+    const attack = fighterLook(this.fightStyle, striker.kind).attack;
+    if (attack === "cannon") {
+      const reaction = (async () => {
+        await wait(0.3);
+        await this.guardReaction(guarder, guard, direction);
+      })();
+      await this.cannonShot(striker, chest, direction, 0.8);
+      this.guardImpact(guarder, guard, chest, 0.8, false);
+      await Promise.all([reaction, wait(0.25)]);
+      return;
+    }
+    if (attack === "tusk") {
+      const home = await this.tuskCharge(striker, guarderSpot, direction);
+      const reaction = this.guardReaction(guarder, guard, direction);
+      await this.lunge(striker, direction, 0.7);
+      this.guardImpact(guarder, guard, chest, 0.85, false);
+      this.tuskDust(guarderSpot, 0.6);
+      this.recover(striker, direction, 0.7);
+      await Promise.all([reaction, this.tuskReturn(striker, home)]);
+      return;
+    }
+
     if (form === "bolt" || form === "volley") {
       const cast = striker.hasClip("attack") ? striker.playAttack() : null;
       const byHand = !cast || cast.duration <= 0;
@@ -3260,7 +3300,16 @@ export class SceneEngine {
         await wait(Math.max(0, flight - lead));
         await this.guardReaction(guarder, guard, direction);
       })();
-      if (form === "volley") {
+      if (attack === "barrage") {
+        // The sorceress does not throw a spell, she throws a storm of them.
+        const leaders = BARRAGE_LOOKS.map((look, index) =>
+          this.throwFireball(striker, chest, { size: 0.26, delay: index * 0.07, leader: true, look }),
+        );
+        await wait(0.16);
+        await this.throwFireball(striker, chest, { size: 0.38 });
+        this.guardImpact(guarder, guard, chest, 0.6, true);
+        await Promise.all(leaders);
+      } else if (form === "volley") {
         const second = this.throwFireball(striker, chest, { size: 0.3, delay: 0.12, leader: true });
         await this.throwFireball(striker, chest, { size: 0.36 });
         this.guardImpact(guarder, guard, chest, 0.5, true);
@@ -3295,6 +3344,7 @@ export class SceneEngine {
         delay: clip ? Math.max(0, strike.impact - 0.18) : 0.05,
       });
     }
+    if (attack === "charge") audio.hoofbeats({ pan: this.stereoPan(strikerSpot), volume: 0.9 });
     // The rider strikes out of the air and lands back where it took off.
     const hop = form === "leap" ? this.duelHop(striker, strikerSpot, direction, clip ? strike.impact : 0.3) : null;
 
@@ -3308,10 +3358,133 @@ export class SceneEngine {
       await this.lunge(striker, direction, profile.heft);
     }
     this.guardImpact(guarder, guard, chest, Math.min(1, 0.55 + profile.power * 0.25), false);
+    if (attack === "charge") this.tuskDust(guarderSpot, 0.4);
     if (!clip) this.recover(striker, direction, profile.heft);
     await Promise.all([reaction, hop ?? Promise.resolve(), wait(clip ? Math.min(0.3, strike.duration - strike.impact) : 0.2)]);
     striker.container.position.copy(strikerSpot);
     striker.playIdle(0.18);
+  }
+
+  /**
+   * The war chariot fires. The gun is laid on the target, goes off in flame and
+   * smoke with the whole car thrown back on its wheels, and the ball is across
+   * the gap almost before the smoke has left the muzzle. Resolves as it lands.
+   */
+  private async cannonShot(striker: PieceView, target: THREE.Vector3, direction: THREE.Vector3, power: number): Promise<void> {
+    const settings = QUALITY_SETTINGS[this.preset];
+    // Laying the gun: the barrel comes level, a fuse spits at the breech.
+    await this.tweens.to({ duration: 0.3, easing: Ease.outCubic, onUpdate: (t) => striker.setStrikeTilt(-0.2 * t) });
+    const muzzle = striker.castOrigin();
+    striker.fireBeast();
+    striker.setStrikeTilt(0);
+    audio.cannonFire({ pan: this.stereoPan(muzzle), volume: Math.min(1.2, power) });
+    this.effects.spawnFlash(muzzle, 2.6 * power, 0.16);
+    this.effects.spawnBurst(muzzle, 0xffb35a, Math.max(6, Math.round(settings.captureParticles * 0.4)), { speed: 4.2, life: 0.3 });
+    this.effects.spawnSmoke(muzzle, {
+      count: Math.max(4, Math.round(settings.captureParticles * 0.25)),
+      radius: 0.16,
+      scale: 0.5,
+      growth: 2.8,
+      life: 1.3,
+      speed: 1.6,
+      rise: 0.5,
+      color: 0xb9b2a6,
+      opacity: 0.6,
+    });
+    this.shake.add(Math.min(0.6, 0.3 * power));
+    // The carriage runs back on its wheels and is hauled up to the mark again.
+    void this.tweens.to({
+      duration: 0.5,
+      easing: Ease.outCubic,
+      onUpdate: (t) => {
+        const back = Math.sin(Math.PI * Math.min(1, t * 1.15)) * 0.14 * power;
+        striker.runtime.position.x = -direction.x * back;
+        striker.runtime.position.z = -direction.z * back;
+      },
+    });
+
+    if (!this.cannonball) {
+      this.cannonball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshBasicMaterial({ color: 0x17171b }));
+      this.cannonball.visible = false;
+      this.scene.add(this.cannonball);
+    }
+    const ball = this.cannonball;
+    const distance = muzzle.distanceTo(target);
+    ball.position.copy(muzzle);
+    ball.visible = true;
+    try {
+      await this.tweens.to({
+        duration: THREE.MathUtils.clamp(distance * 0.09, 0.1, 0.26),
+        easing: Ease.linear,
+        onUpdate: (t) => {
+          ball.position.lerpVectors(muzzle, target, t);
+          ball.position.y += Math.sin(Math.PI * t) * 0.05 * distance;
+        },
+      });
+    } finally {
+      ball.visible = false;
+    }
+  }
+
+  /**
+   * The war elephant comes on: a trumpet, the trunk thrown up, and the whole
+   * weight of it driven across the gap to tusk range. Returns where it started
+   * from, so it can be walked back after the blow.
+   */
+  private async tuskCharge(striker: PieceView, targetSpot: THREE.Vector3, direction: THREE.Vector3): Promise<THREE.Vector3> {
+    const home = striker.container.position.clone();
+    audio.trumpet({ pan: this.stereoPan(home) });
+    // Close enough that the lunge behind it puts the tusks on the body, never through it.
+    const stop = targetSpot.clone().addScaledVector(direction, -TILE * 0.98);
+    stop.y = home.y;
+    const run = Math.max(0, stop.clone().sub(home).dot(direction));
+    await this.tweens.to({ duration: 0.22, easing: Ease.outCubic, onUpdate: (t) => striker.setStrikeTilt(-0.2 * t) });
+    if (run > 0.05) {
+      audio.groundSlam({ pan: this.stereoPan(home), volume: 0.3, delay: 0.1 });
+      await this.tweens.to({
+        duration: THREE.MathUtils.clamp(run * 0.42, 0.22, 0.5),
+        easing: Ease.inCubic,
+        onUpdate: (t) => {
+          striker.container.position.copy(home).addScaledVector(direction, run * t);
+        },
+      });
+      this.shake.add(0.2);
+    }
+    return home;
+  }
+
+  /** Walks the elephant back off the body to the mark it charged from. */
+  private async tuskReturn(striker: PieceView, home: THREE.Vector3): Promise<void> {
+    const from = striker.container.position.clone();
+    if (from.distanceTo(home) > 0.02) {
+      await wait(0.2);
+      await this.tweens.to({
+        duration: 0.42,
+        easing: Ease.inOutCubic,
+        onUpdate: (t) => {
+          striker.container.position.lerpVectors(from, home, t);
+        },
+      });
+    } else {
+      await wait(0.3);
+    }
+    striker.container.position.copy(home);
+  }
+
+  /** Dust and chips thrown up where a great weight has come down on the stone. */
+  private tuskDust(at: THREE.Vector3, strength: number): void {
+    const settings = QUALITY_SETTINGS[this.preset];
+    this.effects.spawnSmoke(at.clone().setY(BOARD_TOP + 0.14), {
+      count: Math.max(3, Math.round(settings.captureParticles * 0.25 * strength)),
+      radius: 0.45,
+      scale: 0.7,
+      growth: 2.8,
+      life: 1.1,
+      speed: 2,
+      rise: 0.15,
+      color: 0x9c8f7d,
+      opacity: 0.5,
+    });
   }
 
   /** The rider's leap: up and in for the cut, then back out to where it stood. */
@@ -3486,6 +3659,39 @@ export class SceneEngine {
     attacker.faceTowards(victimSpot);
     victim.faceTowards(attackerSpot);
 
+    const attack = fighterLook(this.fightStyle, attacker.kind).attack;
+    if (attack === "cannon" || attack === "tusk") {
+      const impact = victimSpot.clone().setY(0.55);
+      let home: THREE.Vector3 | null = null;
+      if (attack === "cannon") {
+        await wait(0.2);
+        await this.cannonShot(attacker, impact, direction, 1.25);
+      } else {
+        home = await this.tuskCharge(attacker, victimSpot, direction);
+        await this.lunge(attacker, direction, 1);
+      }
+      const power = attack === "cannon" ? 1.3 : 1.2;
+      audio.play("capture", Math.min(1, 0.85 * power));
+      this.strikeImpact(strikeSquare, power);
+      this.effects.spawnFlash(impact, 2.4 * power, 0.24);
+      this.effects.spawnBurst(impact, attack === "cannon" ? 0xffb35a : 0xffc978, Math.round(settings.captureParticles * power), {
+        speed: 3.6,
+        life: 0.75,
+      });
+      this.shake.add(Math.min(1, 0.6 * power));
+      audio.groundSlam({ pan: this.stereoPan(victimSpot), volume: 0.7 });
+      void spawnGroundWave(this.scene, this.tweens, victimSpot, {
+        color: attack === "cannon" ? 0xffa04a : 0xd8c39a,
+        radius: attack === "cannon" ? 2.4 : 2.0,
+        height: BOARD_TOP + 0.03,
+        echo: true,
+      });
+      this.tuskDust(victimSpot, 1);
+      if (attack === "tusk") this.recover(attacker, direction, 1);
+      await Promise.all([this.slay(victim, direction), home ? this.tuskReturn(attacker, home) : wait(0.3)]);
+      return direction;
+    }
+
     if (RANGED_KINDS.includes(attacker.kind)) {
       const spell = spellProfile(attacker.kind);
       const cast = attacker.hasClip("attack") ? attacker.playAttack() : null;
@@ -3497,6 +3703,14 @@ export class SceneEngine {
       const impact = victimSpot.clone().setY(0.62);
       if (spell.bolts > 1) {
         const leaders: Promise<void>[] = [];
+        if (attack === "barrage") {
+          // Six bolts of every colour she commands, then the one that kills.
+          const looks = [...BARRAGE_LOOKS, ...BARRAGE_LOOKS];
+          looks.forEach((look, index) => {
+            leaders.push(this.throwFireball(attacker, impact, { size: 0.3, delay: index * 0.07, leader: true, look }));
+          });
+          await wait(0.24);
+        } else
         for (let i = 0; i < spell.bolts - 1; i += 1) {
           leaders.push(this.throwFireball(attacker, impact, { size: 0.34, delay: i * 0.11, leader: true }));
         }
@@ -4358,6 +4572,25 @@ export class SceneEngine {
 
   setCaptureCinematics(enabled: boolean): void {
     this.captureCinematics = enabled;
+  }
+
+  /**
+   * Switches the fighting style. Every figure is rebuilt, because the style
+   * decides what body a piece turns into; a style pinned by the query string
+   * (capture tooling) is left alone.
+   */
+  setFightStyle(style: FightStyle): void {
+    if (this.review.fight || style === this.fightStyle) return;
+    this.fightStyle = style;
+    // Before the sculpts are loaded there is nothing to rebuild: the first
+    // board is built in this style anyway.
+    if (!this.factory.isReady) return;
+    this.rebuildPieces();
+    this.prewarmShaders();
+  }
+
+  get currentFightStyle(): FightStyle {
+    return this.fightStyle;
   }
 
   /**

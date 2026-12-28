@@ -80,7 +80,7 @@
     {
       "name": "the AI Web Worker loads and replies with a move",
       "pass": true,
-      "detail": "{\"ok\":true,\"ms\":95,\"reply\":{\"id\":7,\"from\":\"b1\",\"to\":\"c3\",\"promotion\":null,\"score\":50,\"depth\":3}}"
+      "detail": "{\"ok\":true,\"ms\":84,\"reply\":{\"id\":7,\"from\":\"b1\",\"to\":\"c3\",\"promotion\":null,\"score\":50,\"depth\":3}}"
     },
     {
       "name": "navigating to a deep link boots the SPA (react-router NotFound)",
@@ -110,7 +110,7 @@
     {
       "name": "hosting opens a listening socket on all interfaces (0.0.0.0)",
       "pass": true,
-      "detail": "pid 28572"
+      "detail": "pid 30281"
     },
     {
       "name": "\"Copy address\" puts IP:port on the clipboard",
@@ -130,12 +130,12 @@
     {
       "name": "dns-sd -L resolves port and TXT (code, name, v)",
       "pass": true,
-      "detail": "v=1 code=KGV7Q name=Chu\\ Nha"
+      "detail": "v=1 code=Z8H9V name=Chu\\ Nha"
     },
     {
       "name": "closing the lobby stops the relay",
       "pass": true,
-      "detail": "Co\\x20Vua 28572 macbook   42u  IPv4 0x26637c14277e35c1      0t0  TCP 127.0.0.1:64480 (LISTEN)"
+      "detail": "Co\\x20Vua 30281 macbook   37u  IPv4 0xc2097cdf94252738      0t0  TCP 127.0.0.1:50179 (LISTEN)"
     },
     {
       "name": "closing the lobby withdraws the mDNS service",
@@ -150,7 +150,7 @@
     {
       "name": "one click on the discovered host seats both players",
       "pass": true,
-      "detail": "[room] created MBQSV (1 open) / [room] MBQSV joined as b"
+      "detail": "[room] created FZTZB (1 open) / [room] FZTZB joined as b"
     },
     {
       "name": "a full hall stops being advertised",
@@ -256,7 +256,7 @@
       },
       "worker": {
         "ok": true,
-        "ms": 95,
+        "ms": 84,
         "reply": {
           "id": 7,
           "from": "b1",
@@ -278,28 +278,28 @@
       "10.0.0.1:8787 (VPN)",
       "100.66.76.95:8787 (VPN)"
     ],
-    "lsofHosting": "COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nCo\\x20Vua 28572 macbook   19u  IPv4 0x55f28f293050bdab      0t0  TCP 127.0.0.1:64478 (LISTEN)\nCo\\x20Vua 28572 macbook   42u  IPv4 0x26637c14277e35c1      0t0  TCP 127.0.0.1:64480 (LISTEN)\nCo\\x20Vua 28572 macbook   76u  IPv4 0x4979760904b2e602      0t0  TCP *:8787 (LISTEN)",
+    "lsofHosting": "COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\nCo\\x20Vua 30281 macbook   19u  IPv4 0xbeb2ab761655218b      0t0  TCP 127.0.0.1:50177 (LISTEN)\nCo\\x20Vua 30281 macbook   37u  IPv4 0xc2097cdf94252738      0t0  TCP 127.0.0.1:50179 (LISTEN)\nCo\\x20Vua 30281 macbook   76u  IPv4   0xe36e91f9939f29      0t0  TCP *:8787 (LISTEN)",
     "localNetworkBlocked": false,
-    "dnsSdBrowse": "Browsing for _covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n17:54:27.804  ...STARTING...\nTimestamp     A/R    Flags  if Domain               Service Type         Instance Name\n17:54:27.805  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max\n",
-    "dnsSdLookup": "Lookup Chu Nha @ M4Max._covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n17:54:30.807  ...STARTING...\n17:54:30.807  Chu\\032Nha\\032@\\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)\n v=1 code=KGV7Q name=Chu\\ Nha\n",
+    "dnsSdBrowse": "Browsing for _covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:19:48.562  ...STARTING...\nTimestamp     A/R    Flags  if Domain               Service Type         Instance Name\n18:19:48.562  Add        2  14 local.               _covua-chess._tcp.   Chu Nha @ M4Max\n",
+    "dnsSdLookup": "Lookup Chu Nha @ M4Max._covua-chess._tcp.local.\nDATE: ---Mon 28 Dec 2026---\n18:19:51.564  ...STARTING...\n18:19:51.564  Chu\\032Nha\\032@\\032M4Max._covua-chess._tcp.local. can be reached at M4Max.local.:8787 (interface 14)\n v=1 code=Z8H9V name=Chu\\ Nha\n",
     "lsofAfterQuit": "(nothing listening)",
     "mainLog:host": [
       "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
       "[lan] hosting on 0.0.0.0:8787",
-      "[room] created KGV7Q (1 open)",
+      "[room] created Z8H9V (1 open)",
       "[lan] mDNS up on 192.168.110.56 (en0)",
-      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code KGV7Q",
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code Z8H9V",
       "[lan] local network: ok",
       "[lan] hosting stopped",
       "[net] King's Gambit relay listening on 0.0.0.0:8787 (protocol v1)",
       "[lan] hosting on 0.0.0.0:8787",
-      "[room] created MBQSV (1 open)",
+      "[room] created FZTZB (1 open)",
       "[lan] mDNS up on 192.168.110.56 (en0)",
-      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code MBQSV",
-      "[room] MBQSV joined as b",
-      "Debugger ending on ws://127.0.0.1:64478/e95313a7-94a4-4261-9ddb-edb70377fdcd",
-      "For help, see: https://nodejs.org/learn/getting-started/debugging",
-      "[lan] hosting stopped"
+      "[lan] advertising _covua-chess._tcp \"Chu Nha @ M4Max\" port 8787 code FZTZB",
+      "[room] FZTZB joined as b",
+      "[lan] hosting stopped",
+      "Debugger ending on ws://127.0.0.1:50177/4418f35f-38b3-47d7-a9b1-4a431d7978c3",
+      "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:host": [
       "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -308,14 +308,14 @@
     "mainLog:guest": [
       "[lan] mDNS up on 192.168.110.56 (en0)",
       "[lan] local network: ok",
-      "Debugger ending on ws://127.0.0.1:64519/a0e286f1-85fd-4671-9070-0ba6cb80d20e",
+      "Debugger ending on ws://127.0.0.1:50214/54413cb5-239b-44dc-a02c-883940ec8ec0",
       "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:guest": [],
     "mainLog:typist": [
       "[lan] mDNS up on 192.168.110.56 (en0)",
       "[lan] local network: ok",
-      "Debugger ending on ws://127.0.0.1:64549/8a23613e-4d91-47b8-aaae-e38ee37e51dc",
+      "Debugger ending on ws://127.0.0.1:50236/da8213fc-2129-46df-9495-6efc2e2e3b04",
       "For help, see: https://nodejs.org/learn/getting-started/debugging"
     ],
     "rendererErrors:typist": []

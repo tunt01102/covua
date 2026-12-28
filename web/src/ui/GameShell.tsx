@@ -1,3 +1,4 @@
+import { DEFAULT_FIGHT_STYLE } from "../core/fightStyle";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { audio } from "../audio/audioManager";
@@ -53,6 +54,7 @@ export function GameShell() {
     era: review.era ?? DEFAULT_ERA,
     // The era names its battleground; an explicit ?arena= still wins.
     arena: review.arena ?? ERAS[review.era ?? DEFAULT_ERA].arena,
+    fightStyle: review.fight ?? DEFAULT_FIGHT_STYLE,
     captureCinematics: true,
     rotateBoard: true,
     rankBadges: true,
@@ -229,6 +231,7 @@ export function GameShell() {
     engine.setQuality(settings.quality);
     engine.setUserQualityPin(qualityPinned);
     engine.setArena(settings.arena);
+    engine.setFightStyle(settings.fightStyle);
     engine.setCaptureCinematics(settings.captureCinematics);
     engine.setRotateBoard(settings.rotateBoard);
     engine.setRankBadges(settings.rankBadges);

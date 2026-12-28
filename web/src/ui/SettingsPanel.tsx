@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from "react";
 import { X } from "lucide-react";
 
 import { narrator, useNarrator } from "../audio/narrator";
+import { FIGHT_STYLES, type FightStyle } from "../core/fightStyle";
 import { LANGS, tOr, useLang, useT, type MessageKey } from "../i18n";
 import { ARENA_LOOKS, ARENA_ORDER, type ArenaTheme } from "../scene/arena";
 import { ERAS, ERA_ORDER, type EraId } from "../scene/eras";
@@ -13,6 +14,8 @@ export interface GameSettings {
   era: EraId;
   /** Which map the board is staged in. */
   arena: ArenaTheme;
+  /** How the pieces look and strike in a duel. */
+  fightStyle: FightStyle;
   captureCinematics: boolean;
   rotateBoard: boolean;
   /** Floating rank crests over every figure. */
@@ -92,6 +95,25 @@ export function SettingsPanel({
               onClick={() => setLang(code)}
             >
               {t(`lang.${code}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+
+        <div className="mc-rule my-5" />
+
+        <p className={SECTION}>{t("settings.fight")}</p>
+        <div className="grid grid-cols-2 gap-2" data-testid="fight-style">
+          {FIGHT_STYLES.map((style) => (
+            <button
+              key={style}
+              type="button"
+              className="mc-arena-card"
+              data-active={settings.fightStyle === style}
+              data-testid={`fight-${style}`}
+              onClick={() => onChange({ ...settings, fightStyle: style })}
+            >
+              <span className="mc-display text-[0.8rem] leading-tight text-[#f0e0be]">{t(`settings.fight.${style}` as MessageKey)}</span>
+              <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">{t(`settings.fight.${style}.note` as MessageKey)}</span>
             </button>
           ))}
         </div>

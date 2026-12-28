@@ -945,6 +945,129 @@ export class AudioManager {
   }
 
   /**
+   * A cannon going off at arm's length: the crack of the charge, a chest-deep
+   * boom rolling out behind it, and the hiss of smoke.
+   */
+  cannonFire(options: StrikeSoundOptions = {}): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const ctx = this.ctx;
+    const when = ctx.currentTime + Math.max(0, options.delay ?? 0);
+    const level = 0.55 * (options.volume ?? 1);
+    const bus = this.spellBus(options.pan ?? 0, 0.45);
+
+    const boom = ctx.createOscillator();
+    const boomGain = ctx.createGain();
+    boom.type = "sine";
+    boom.frequency.setValueAtTime(150, when);
+    boom.frequency.exponentialRampToValueAtTime(30, when + 0.5);
+    boomGain.gain.setValueAtTime(0.0001, when);
+    boomGain.gain.exponentialRampToValueAtTime(level, when + 0.008);
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.75);
+    boom.connect(boomGain);
+    boomGain.connect(bus);
+    boom.start(when);
+    boom.stop(when + 0.85);
+
+    const crack = ctx.createBufferSource();
+    crack.buffer = this.noiseBuffer(0.2, 5);
+    const bite = ctx.createBiquadFilter();
+    bite.type = "lowpass";
+    bite.frequency.setValueAtTime(5200, when);
+    bite.frequency.exponentialRampToValueAtTime(380, when + 0.18);
+    const crackGain = ctx.createGain();
+    crackGain.gain.value = level * 0.9;
+    crack.connect(bite);
+    bite.connect(crackGain);
+    crackGain.connect(bus);
+    crack.start(when);
+
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = this.noiseBuffer(0.8, 1.6);
+    const air = ctx.createBiquadFilter();
+    air.type = "bandpass";
+    air.frequency.value = 1400;
+    air.Q.value = 0.5;
+    const hissGain = ctx.createGain();
+    hissGain.gain.setValueAtTime(0.0001, when + 0.04);
+    hissGain.gain.exponentialRampToValueAtTime(level * 0.22, when + 0.12);
+    hissGain.gain.exponentialRampToValueAtTime(0.0001, when + 0.85);
+    hiss.connect(air);
+    air.connect(hissGain);
+    hissGain.connect(bus);
+    hiss.start(when + 0.03);
+
+    this.duckBeds(0.6, 0.8);
+  }
+
+  /** A war elephant's trumpet: a brassy, wavering blast that climbs and falls away. */
+  trumpet(options: StrikeSoundOptions = {}): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const ctx = this.ctx;
+    const when = ctx.currentTime + Math.max(0, options.delay ?? 0);
+    const level = 0.2 * (options.volume ?? 1);
+    const bus = this.spellBus(options.pan ?? 0, 0.4);
+    const span = 0.7;
+    const tone = ctx.createBiquadFilter();
+    tone.type = "bandpass";
+    tone.Q.value = 2.2;
+    tone.frequency.setValueAtTime(900, when);
+    tone.frequency.linearRampToValueAtTime(1700, when + span * 0.4);
+    tone.frequency.linearRampToValueAtTime(1100, when + span);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(level, when + 0.07);
+    gain.gain.setValueAtTime(level, when + span * 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + span);
+    // A slow shake in the pitch is what makes it an animal and not a horn.
+    const shake = ctx.createOscillator();
+    const depth = ctx.createGain();
+    shake.frequency.value = 17;
+    depth.gain.value = 22;
+    shake.connect(depth);
+    for (const ratio of [1, 1.5, 2.02]) {
+      const reed = ctx.createOscillator();
+      reed.type = "sawtooth";
+      reed.frequency.setValueAtTime(310 * ratio, when);
+      reed.frequency.linearRampToValueAtTime(520 * ratio, when + span * 0.35);
+      reed.frequency.linearRampToValueAtTime(400 * ratio, when + span);
+      depth.connect(reed.frequency);
+      reed.connect(tone);
+      reed.start(when);
+      reed.stop(when + span + 0.05);
+    }
+    shake.start(when);
+    shake.stop(when + span + 0.05);
+    tone.connect(gain);
+    gain.connect(bus);
+  }
+
+  /** Hooves drumming on stone: a short run of dull knocks, quickening. */
+  hoofbeats(options: StrikeSoundOptions & { beats?: number } = {}): void {
+    if (!this.ctx || !this.master || this.muted) return;
+    const ctx = this.ctx;
+    const start = ctx.currentTime + Math.max(0, options.delay ?? 0);
+    const level = 0.3 * (options.volume ?? 1);
+    const bus = this.spellBus(options.pan ?? 0, 0.2);
+    const beats = options.beats ?? 4;
+    let when = start;
+    for (let i = 0; i < beats; i += 1) {
+      const knock = ctx.createBufferSource();
+      knock.buffer = this.noiseBuffer(0.06, 6);
+      const wood = ctx.createBiquadFilter();
+      wood.type = "bandpass";
+      wood.frequency.value = i % 2 === 0 ? 520 : 680;
+      wood.Q.value = 3.5;
+      const gain = ctx.createGain();
+      gain.gain.value = level * (0.7 + 0.3 * (i / beats));
+      knock.connect(wood);
+      wood.connect(gain);
+      gain.connect(bus);
+      knock.start(when);
+      when += i % 2 === 0 ? 0.07 : 0.12 - i * 0.008;
+    }
+  }
+
+  /**
    * The sentence being passed: a struck bell built from inharmonic partials with
    * a slow bloom of air under it. Only the crown gets to ring this.
    */

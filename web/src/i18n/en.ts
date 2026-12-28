@@ -182,6 +182,11 @@ export const en: Record<MessageKey, string> = {
   // -------------------------------------------------------------- settings
   "settings.title": "Settings",
   "settings.close": "Close settings",
+  "settings.fight": "Fighting style",
+  "settings.fight.warriors": "Warriors",
+  "settings.fight.warriors.note": "Every piece is a soldier of its army",
+  "settings.fight.warhost": "Warhost",
+  "settings.fight.warhost.note": "Cannon chariot · War horse · War elephant · Sorceress queen · Golden king",
   "settings.era": "Era",
   "settings.era.versus": "{w} vs {b}",
   "settings.battleground": "Battleground",

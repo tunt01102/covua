@@ -72,6 +72,19 @@ Kịch bản mỗi trận nằm ở `web/src/core/duel.ts`:
   ra đòn trước, đánh đòn kép và né thay vì đỡ.
 - **Cờ quyết định thắng thua.** Quân đi ăn luôn tung đòn kết liễu, quân bị ăn luôn gục. Quân càng lớn thì trận càng dài.
 
+### Phong cách chiến đấu
+
+Trong Cài đặt có mục **Phong cách chiến đấu** (mã: `web/src/core/fightStyle.ts`):
+
+| Phong cách | Khi giao đấu |
+| --- | --- |
+| Chiến binh (mặc định) | Như trên: mỗi quân là một chiến binh của đạo quân mình. |
+| Binh chủng | **Xe** là xe chiến chở đại bác, bắn pháo. **Mã** là ngựa chiến, chồm lên xung phong. **Tịnh** là voi chiến có bành, rống rồi lao tới húc ngà. **Hậu** là phù thuỷ, tung cả loạt phép nhiều màu. **Vua** là hiệp sĩ giáp vàng đội vương miện. Tốt vẫn là lính bộ. |
+
+Xe chiến, ngựa và voi được dựng bằng mã (`web/src/scene/beasts.ts`), không dùng mô hình tải về, nên có dáng khối đơn giản.
+Phong cách chỉ đổi hình và hiệu ứng: ai đánh lúc nào, ai thắng vẫn do `duel.ts` quyết định, nên hai máy chơi LAN có thể
+chọn hai phong cách khác nhau mà vẫn thấy cùng một trận.
+
 ## Phát triển
 
 Cần Node 20+, npm và [bun](https://bun.sh).
@@ -79,6 +92,7 @@ Cần Node 20+, npm và [bun](https://bun.sh).
 ```sh
 cd web && bun install && bun run dev      # chạy game trong trình duyệt
 cd web && bunx vitest run                 # test
+cd web && node tools/fight-style-check.mjs  # phong cách Binh chủng trên bàn cờ thật, ảnh chụp ra web/reports/fight
 cd web && node tools/voice/fetch-model.mjs # đưa mô hình giọng Anh (~115 MB, không nằm trong git) vào public/voice-model
 cd web && bun tools/voice/dump-lines.ts && node tools/voice/record.mjs --lang vi   # thu lại clip khi sửa lời giảng
 cd web && node tools/voice/record.mjs --lang en                                    # (tiếng Việt cần MediaForge, tiếng Anh thì không)
