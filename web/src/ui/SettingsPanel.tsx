@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from "react";
 import { X } from "lucide-react";
 
+import { narrator, useNarrator } from "../audio/narrator";
 import { LANGS, tOr, useLang, useT, type MessageKey } from "../i18n";
 import { ARENA_LOOKS, ARENA_ORDER, type ArenaTheme } from "../scene/arena";
 import { ERAS, ERA_ORDER, type EraId } from "../scene/eras";
@@ -63,6 +64,7 @@ export function SettingsPanel({
     if (clamped > 0) lastMusic.current = clamped;
     onChange({ ...settings, musicVolume: clamped });
   };
+  const voice = useNarrator();
   const musicPercent = Math.round(settings.musicVolume * 100);
 
   return (
@@ -254,6 +256,23 @@ export function SettingsPanel({
               {musicPercent === 0 ? t("settings.music.off") : `${musicPercent}%`}
             </span>
           </div>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-3" data-testid="voice-control" data-dimmed={settings.muted || undefined}>
+          <span>
+            <span className="mc-display block text-[0.9rem] text-[#efe0c0]">{t("settings.voice")}</span>
+            <span className="text-xs italic text-[#9c8b6c]">{t("settings.voice.note")}</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={voice.enabled}
+            aria-label={t("settings.voice.toggle")}
+            title={t("settings.voice.toggle")}
+            className="shrink-0"
+            onClick={() => narrator.setEnabled(!voice.enabled)}
+          >
+            <Switch on={voice.enabled} />
+          </button>
         </div>
         </div>
       </div>

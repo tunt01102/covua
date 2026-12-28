@@ -39,6 +39,8 @@ export interface Lesson {
   title: Words;
   /** One line shown on the lesson card. */
   about: Words;
+  /** The teacher's opening words: shown and spoken before the first step. */
+  intro: Words;
   steps: LessonStep[];
 }
 
@@ -64,6 +66,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Xe", en: "The Rook" },
     about: { vi: "Đi thẳng theo hàng và cột", en: "Moves in straight lines" },
+    intro: {
+      vi: "Bài này mình làm quen với quân Xe, quân cờ trông như một toà tháp. Xe rất mạnh trên những đường thẳng thoáng.",
+      en: "In this lesson we meet the rook, the piece that looks like a castle tower. A rook is very strong on open straight lines.",
+    },
     steps: [
       {
         fen: "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
@@ -90,6 +96,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Tịnh", en: "The Bishop" },
     about: { vi: "Đi chéo", en: "Moves diagonally" },
+    intro: {
+      vi: "Tiếp theo là quân Tịnh, còn gọi là quân Tượng. Mỗi bên có hai Tịnh: một quân đi ô sáng, một quân đi ô tối.",
+      en: "Next comes the bishop. Each side has two of them: one lives on the light squares, the other on the dark squares.",
+    },
     steps: [
       {
         fen: "4k3/p7/8/8/8/8/P7/2B1K3 w - - 0 1",
@@ -116,6 +126,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Hậu", en: "The Queen" },
     about: { vi: "Quân mạnh nhất: đi thẳng và đi chéo", en: "The strongest piece: straight and diagonal" },
+    intro: {
+      vi: "Đây là quân Hậu, quân mạnh nhất trên bàn cờ. Hãy giữ gìn Hậu thật cẩn thận nhé.",
+      en: "This is the queen, the most powerful piece on the board. Look after her carefully.",
+    },
     steps: [
       {
         fen: "4k3/8/8/8/8/8/8/3QK3 w - - 0 1",
@@ -142,6 +156,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Vua", en: "The King" },
     about: { vi: "Đi từng ô một, phải giữ thật kỹ", en: "One square at a time, and must be kept safe" },
+    intro: {
+      vi: "Bây giờ là quân Vua. Cả ván cờ xoay quanh việc bảo vệ Vua của mình và tấn công Vua của đối phương.",
+      en: "Now for the king. The whole game is about protecting your own king and attacking the other one.",
+    },
     steps: [
       {
         fen: "4k3/p7/8/8/8/8/P7/4K3 w - - 0 1",
@@ -168,6 +186,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Mã", en: "The Knight" },
     about: { vi: "Đi hình chữ L và nhảy qua quân khác", en: "Moves in an L and jumps over pieces" },
+    intro: {
+      vi: "Quân Mã có hình đầu ngựa và có cách đi lạ nhất trong các quân cờ.",
+      en: "The knight is shaped like a horse's head, and it moves in the strangest way of all the pieces.",
+    },
     steps: [
       {
         fen: "4k3/p7/8/8/8/8/PPP5/1N2K3 w - - 0 1",
@@ -194,6 +216,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "pieces",
     title: { vi: "Quân Tốt", en: "The Pawn" },
     about: { vi: "Đi thẳng, ăn chéo", en: "Moves forward, captures diagonally" },
+    intro: {
+      vi: "Quân Tốt nhỏ bé nhất nhưng đông nhất: mỗi bên có tám quân. Đừng coi thường Tốt nhé!",
+      en: "Pawns are the smallest pieces, but there are eight of them on each side. Never underestimate a pawn!",
+    },
     steps: [
       {
         fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
@@ -222,6 +248,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "special",
     title: { vi: "Nhập thành", en: "Castling" },
     about: { vi: "Đưa Vua vào nơi an toàn", en: "Tuck the king away safely" },
+    intro: {
+      vi: "Nhập thành là một nước đi đặc biệt, giúp Vua trú vào góc bàn cờ, sau hàng Tốt.",
+      en: "Castling is a special move that tucks your king into the corner, behind a wall of pawns.",
+    },
     steps: [
       {
         fen: "4k3/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQ - 0 1",
@@ -248,6 +278,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "special",
     title: { vi: "Phong cấp", en: "Promotion" },
     about: { vi: "Tốt tới đích hoá thành quân lớn", en: "A pawn that reaches the end becomes a big piece" },
+    intro: {
+      vi: "Một quân Tốt bé nhỏ có thể trở thành Hậu. Đó gọi là phong cấp.",
+      en: "A little pawn can become a queen. That is called promotion.",
+    },
     steps: [
       {
         fen: "6k1/P7/8/8/8/8/8/4K3 w - - 0 1",
@@ -265,6 +299,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "special",
     title: { vi: "Bắt Tốt qua đường", en: "En Passant" },
     about: { vi: "Nước ăn Tốt đặc biệt", en: "A special pawn capture" },
+    intro: {
+      vi: "Bắt Tốt qua đường là luật ít người biết nhất của cờ vua. Học xong bài này là bạn đã biết hết mọi nước đi rồi đấy.",
+      en: "En passant is the least known rule in chess. After this lesson you will know every move there is.",
+    },
     steps: [
       {
         fen: "4k3/8/8/4Pp2/8/8/8/4K3 w - f6 0 1",
@@ -284,6 +322,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "check",
     title: { vi: "Thoát khỏi nước chiếu", en: "Getting Out of Check" },
     about: { vi: "Ba cách cứu Vua", en: "Three ways to save the king" },
+    intro: {
+      vi: "Khi Vua bị tấn công, ta nói là Vua bị chiếu. Có đúng ba cách để thoát khỏi nước chiếu.",
+      en: "When a king is attacked, we say it is in check. There are exactly three ways to get out of check.",
+    },
     steps: [
       {
         fen: "4k3/8/8/8/4r3/8/8/4K3 w - - 0 1",
@@ -319,6 +361,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "check",
     title: { vi: "Chiếu hết trong một nước", en: "Checkmate in One" },
     about: { vi: "Chiếu mà Vua không còn đường thoát", en: "A check the king cannot escape" },
+    intro: {
+      vi: "Mục tiêu của cờ vua là chiếu hết Vua đối phương. Trong bài này, mỗi thế cờ đều có một nước chiếu hết ngay lập tức.",
+      en: "The goal of chess is to checkmate the enemy king. In this lesson every position has a checkmate in just one move.",
+    },
     steps: [
       {
         fen: "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1",
@@ -356,6 +402,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "tactics",
     title: { vi: "Quân không được bảo vệ", en: "Unprotected Pieces" },
     about: { vi: "Ăn quân nào để không bị ăn lại?", en: "Which capture cannot be taken back?" },
+    intro: {
+      vi: "Trước khi ăn một quân, hãy luôn tự hỏi: quân đó có được bảo vệ không?",
+      en: "Before you capture a piece, always ask yourself: is that piece protected?",
+    },
     steps: [
       {
         fen: "4k3/8/4p3/3n4/8/8/3R3b/4K3 w - - 0 1",
@@ -373,6 +423,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "tactics",
     title: { vi: "Đòn đôi", en: "The Fork" },
     about: { vi: "Một quân tấn công hai quân", en: "One piece attacks two" },
+    intro: {
+      vi: "Giờ mình học các đòn chiến thuật, những mẹo nhỏ để thắng quân. Đầu tiên là đòn đôi.",
+      en: "Now we learn tactics, the little tricks that win pieces. The first one is the fork.",
+    },
     steps: [
       {
         fen: "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
@@ -399,6 +453,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "tactics",
     title: { vi: "Đòn ghim", en: "The Pin" },
     about: { vi: "Quân bị ghim không dám rời chỗ", en: "A pinned piece dare not move" },
+    intro: {
+      vi: "Đòn tiếp theo là đòn ghim. Nó khiến một quân của đối phương phải đứng im tại chỗ.",
+      en: "The next trick is the pin. It freezes an enemy piece to the spot.",
+    },
     steps: [
       {
         fen: "4k3/8/8/4n3/8/8/8/3R2K1 w - - 0 1",
@@ -416,6 +474,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "tactics",
     title: { vi: "Đòn xiên", en: "The Skewer" },
     about: { vi: "Chiếu Vua để ăn quân phía sau", en: "Check the king to win what is behind it" },
+    intro: {
+      vi: "Đòn xiên là anh em của đòn ghim, nhưng lần này quân quý hơn lại đứng phía trước.",
+      en: "The skewer is the pin's cousin, but this time the more valuable piece stands in front.",
+    },
     steps: [
       {
         fen: "8/8/8/8/q2k4/8/8/4K2R w - - 0 1",
@@ -444,6 +506,10 @@ export const LESSONS: readonly Lesson[] = [
     chapter: "opening",
     title: { vi: "Bốn nước mở đầu tốt", en: "Four Good First Moves" },
     about: { vi: "Chiếm trung tâm, ra quân, nhập thành", en: "Take the centre, bring out pieces, castle" },
+    intro: {
+      vi: "Bài cuối cùng: cách bắt đầu một ván cờ thật. Hãy nhớ ba việc: chiếm trung tâm, đưa quân ra, và nhập thành.",
+      en: "The last lesson: how to start a real game. Remember three jobs: take the centre, bring out your pieces, and castle.",
+    },
     steps: [
       {
         fen: START,

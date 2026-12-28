@@ -12,3 +12,6 @@ web/patch-*.mjs
 web/tools/patch-*.mjs
 web/reports
 .DS_Store
+
+# English voice model for spoken names (about 115 MB): node web/tools/voice/fetch-model.mjs
+web/public/voice-model

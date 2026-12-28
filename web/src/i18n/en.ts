@@ -213,6 +213,9 @@ export const en: Record<MessageKey, string> = {
   "settings.music.off": "Off",
   "settings.music.toggle": "Turn background music on or off",
   "settings.music.volume": "Background music volume",
+  "settings.voice": "Teacher's voice",
+  "settings.voice.note": "Spoken teaching in the chess school",
+  "settings.voice.toggle": "Turn the teacher's voice in the chess school on or off",
 
   // ------------------------------------------------------------------ eras
   "era.classic.label": "Age of Kings",

@@ -32,6 +32,24 @@ Nút **Học cờ** trên menu mở Trường cờ: 16 bài tự học cho ngư�
 đặc biệt, chiếu và chiếu hết, đòn chiến thuật, mở đầu ván cờ). Mỗi bài đặt một thế cờ lên bàn 3D và yêu cầu một nước đi;
 đi sai thì xếp lại và thử tiếp, có nút Gợi ý làm sáng ô cần đi. Không sai và không dùng gợi ý được 3 sao.
 
+**Cô giáo giảng bằng giọng nói.** Mỗi bài mở đầu bằng lời chào và lời giới thiệu, rồi đọc từng yêu cầu; đi đúng thì khen,
+đi sai thì động viên, hết bài thì chúc mừng và hẹn bài sau. Tiếng Việt dùng giọng "Nữ · Bắc · Tin tức", tiếng Anh dùng
+giọng nữ nhẹ nhàng Kokoro "Heart". Nhạc nền tự nhỏ lại khi cô đang nói. Nút loa trên bảng bài học bật/tắt giọng, nút
+loa cạnh câu hỏi cho nghe lại.
+
+**Gọi tên người học.** Trường cờ hỏi tên người chơi (hoặc đặt ở mục Thành tích). Có tên rồi thì cô luôn gọi tên:
+"Chào Po!", "Giỏi lắm, Po!", "Làm rất tốt, Po!", "Tạm biệt, hẹn gặp Po ở bài tập tiếp theo!". Lời giảng cố định là
+clip thu sẵn trong `web/public/voice/`; câu có tên thì không thu sẵn được nên được đọc lúc chạy và lưu lại cho lần sau:
+
+| Ngôn ngữ | Câu có tên được đọc bằng | Khi không có |
+| --- | --- | --- |
+| Tiếng Anh | Chính giọng Kokoro "Heart", chạy ngay trong ứng dụng, không cần mạng (cần `web/public/voice-model/`, xem Phát triển) | Giọng hệ thống của máy |
+| Tiếng Việt | Chính giọng "Nữ · Bắc · Tin tức", nếu máy có dịch vụ MediaForge đang chạy (`COVUA_VOICE_URL`, mặc định `http://127.0.0.1:8765`) | Giọng hệ thống của máy (Linh) |
+
+Lần đầu gặp một cái tên, câu có tên được chuẩn bị ở nền (tiếng Anh vài giây một câu, tiếng Việt lâu hơn); trong lúc
+chờ, giọng hệ thống đọc thay để tên vẫn được gọi. Máy không có giọng hệ thống cho ngôn ngữ đó thì dùng câu thu sẵn
+không có tên ("Chào bạn!").
+
 ### Thành tích và xếp hạng
 
 Mọi ván **đấu với máy** đều được tính điểm cho người chơi đang chọn. Điểm quyết định danh hiệu, từ Tân binh tới Vua cờ
@@ -61,6 +79,10 @@ Cần Node 20+, npm và [bun](https://bun.sh).
 ```sh
 cd web && bun install && bun run dev      # chạy game trong trình duyệt
 cd web && bunx vitest run                 # test
+cd web && node tools/voice/fetch-model.mjs # đưa mô hình giọng Anh (~115 MB, không nằm trong git) vào public/voice-model
+cd web && bun tools/voice/dump-lines.ts && node tools/voice/record.mjs --lang vi   # thu lại clip khi sửa lời giảng
+cd web && node tools/voice/record.mjs --lang en                                    # (tiếng Việt cần MediaForge, tiếng Anh thì không)
+cd web && node tools/voice/probe-english-name.mjs  # kiểm tra giọng Anh đọc được câu có tên trong trình duyệt, không gọi mạng
 cd desktop && npm install && npm run dist # build web rồi đóng gói .dmg universal
 cd desktop && npm run test:app            # kiểm tra ứng dụng đã đóng gói (LAN, mDNS, hiển thị)
 cd desktop && node test/duel-in-app.mjs   # kiểm tra hoạt cảnh giao đấu và Stockfish trong ứng dụng

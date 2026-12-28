@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, Volume2, VolumeX, X } from "lucide-react";
 import { audio } from "../audio/audioManager";
+import { narrator, useNarrator, warmNameVoice } from "../audio/narrator";
 import type { GameController } from "../core/gameController";
 import { CHAPTERS, LESSONS, LESSON_IDS, lessonsIn, meetsGoal, stepPositions, type Lesson } from "../core/lessons";
-import { getActiveProfile, saveProfile, useActiveProfile } from "../core/profileStore";
+import { PRAISES, RETRIES, introId, reactionText, rotate, speakableName, stepId, type ReactionId } from "../core/narration";
+import { getActiveProfile, renameProfile, saveProfile, useActiveProfile } from "../core/profileStore";
 import { recordLesson, starsFor, type Reward } from "../core/progress";
 import type { GameSnapshot, PieceKind, SquareId } from "../core/types";
-import { getLang, pick, useT } from "../i18n";
+import { getLang, pick, useLang, useT } from "../i18n";
 import type { SceneEngine } from "../scene/sceneEngine";
 import { RewardCard } from "./RewardCard";
 
@@ -23,10 +25,72 @@ function Stars({ count, size = 14 }: { count: number; size?: number }) {
   );
 }
 
+/** Switches the teacher's voice on and off. */
+function VoiceToggle() {
+  const { enabled } = useNarrator();
+  return (
+    <button
+      type="button"
+      className="mc-chip px-2 py-1.5"
+      role="switch"
+      aria-checked={enabled}
+      aria-label={L("Teacher's voice", "Giọng cô giáo")}
+      title={enabled ? L("Teacher's voice: on", "Giọng cô giáo: bật") : L("Teacher's voice: off", "Giọng cô giáo: tắt")}
+      onClick={() => narrator.setEnabled(!enabled)}
+      data-testid="voice-toggle"
+    >
+      {enabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+    </button>
+  );
+}
+
+/** Profiles the hall has already welcomed since the app started: one greeting each, not one per visit. */
+const welcomed = new Set<string>();
+
+/** Asks a learner who still has the placeholder name what to call them, so the teacher can say it. */
+function NamePrompt({ profileId }: { profileId: string }) {
+  const [draft, setDraft] = useState("");
+  return (
+    <form
+      className="mb-4 flex shrink-0 flex-wrap items-center gap-2 text-sm text-[#eadbb8]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!speakableName(draft)) return;
+        renameProfile(profileId, draft);
+      }}
+      data-testid="school-name-form"
+    >
+      <label htmlFor="school-name">{L("What is your name? The teacher will call you by it.", "Bạn tên là gì? Cô giáo sẽ gọi tên bạn khi dạy.")}</label>
+      <input
+        id="school-name"
+        className="mc-chip min-w-0 flex-1 px-3 py-1.5 normal-case tracking-normal"
+        maxLength={20}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        placeholder={L("Your name", "Tên của bạn")}
+        data-testid="school-name-input"
+      />
+      <button type="submit" className="mc-chip px-3 py-1.5" disabled={!speakableName(draft)} data-testid="school-name-save">
+        {L("Save", "Lưu")}
+      </button>
+    </form>
+  );
+}
+
 /** The school hall: every chapter and lesson, with the stars earned so far. */
 export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => void; onClose: () => void }) {
   useT();
+  const [lang] = useLang();
   const profile = useActiveProfile();
+  // Welcome the learner by name, and get the lines with their name in them
+  // ready while they choose a lesson.
+  useEffect(() => {
+    warmNameVoice();
+    const key = `${profile.id}:${profile.name}:${lang}`;
+    if (welcomed.has(key)) return;
+    welcomed.add(key);
+    void narrator.say([{ reaction: "hall" }]);
+  }, [profile.id, profile.name, lang]);
   const done = LESSON_IDS.filter((id) => (profile.lessons[id] ?? 0) > 0).length;
   // The first lesson not yet finished is the one to do next.
   const upNext = LESSONS.find((lesson) => !(profile.lessons[lesson.id] > 0))?.id ?? null;
@@ -35,9 +99,21 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
       <div className="mc-slate mc-goldleaf mc-rise flex max-h-full w-full max-w-3xl flex-col p-5 sm:p-6">
         <div className="mb-1 flex shrink-0 items-center justify-between">
           <h2 className="mc-display text-lg tracking-[0.14em] text-[#f2e2bd]">{L("CHESS SCHOOL", "TRƯỜNG CỜ")}</h2>
-          <button type="button" className="mc-chip px-2 py-1.5" onClick={onClose} aria-label={L("Close", "Đóng")} data-testid="school-close">
-            <X size={14} />
-          </button>
+          <span className="flex items-center gap-2">
+            <VoiceToggle />
+            <button
+              type="button"
+              className="mc-chip px-2 py-1.5"
+              onClick={() => {
+                narrator.stop();
+                onClose();
+              }}
+              aria-label={L("Close", "Đóng")}
+              data-testid="school-close"
+            >
+              <X size={14} />
+            </button>
+          </span>
         </div>
         <p className="mb-4 shrink-0 text-sm italic text-[#b7a88a]">
           {L(
@@ -45,6 +121,7 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
             `Tự học cờ vua từng bước, từ cách đi của mỗi quân tới những nước chiếu hết đầu tiên. ${profile.name} đã học xong ${done}/${LESSON_IDS.length} bài.`,
           )}
         </p>
+        {speakableName(profile.name) ? null : <NamePrompt profileId={profile.id} />}
         <div className="mc-scroll -mr-2 min-h-0 flex-auto space-y-5 overflow-y-auto pr-2">
           {CHAPTERS.map((chapter, index) => (
             <section key={chapter.id}>
@@ -114,8 +191,14 @@ interface LessonRunnerProps {
  */
 export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onExit, onPick }: LessonRunnerProps) {
   useT();
+  const [lang] = useLang();
+  const profile = useActiveProfile();
+  const voice = useNarrator();
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>("playing");
+  /** Which praise or "try again" line the teacher is on: shown and spoken, and never the same twice running. */
+  const [remark, setRemark] = useState<ReactionId>("praise1");
+  const remarks = useRef({ praise: 0, retry: 0 });
   const [reward, setReward] = useState<Reward | null>(null);
   const [stars, setStars] = useState(0);
   const slips = useRef({ mistakes: 0, hints: 0, hintedStep: -1 });
@@ -158,12 +241,31 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     engine?.setRotateBoard(false);
     engine?.setCameraPreset("white");
     setUp(0, true);
+    warmNameVoice();
     const pending = timers.current;
     return () => {
       for (const timer of pending) clearTimeout(timer);
       pending.length = 0;
+      narrator.stop();
     };
   }, [lesson, engine, setUp]);
+
+  // The teacher greets the learner by name, introduces the lesson and reads
+  // the first task. Said again from the top if the language is switched.
+  const spokenFor = useRef<Lesson | null>(null);
+  const position = useRef({ index: 0, stage: "playing" as Stage });
+  position.current = { index, stage };
+  useEffect(() => {
+    if (spokenFor.current !== lesson) {
+      spokenFor.current = lesson;
+      void narrator.say([{ reaction: "hello" }, { clip: introId(lesson.id) }, { clip: stepId(lesson.id, 0) }]);
+      return;
+    }
+    // Same lesson, new language: read the task in hand again.
+    const at = position.current;
+    if (at.stage === "done") narrator.stop();
+    else void narrator.say([{ clip: stepId(lesson.id, at.index) }]);
+  }, [lesson, lang]);
 
   // The board only takes clicks while a move is being asked for. A lesson is a
   // two-sided board underneath, so without this a child could move a black
@@ -180,6 +282,9 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     setReward(result);
     setStage("done");
     audio.play("fanfare", 0.5);
+    const last = LESSON_IDS[LESSON_IDS.length - 1] === lesson.id;
+    // Let the fanfare ring first, then congratulate and say goodbye by name.
+    void narrator.say([{ reaction: "done" }, { reaction: earned === 3 ? "stars3" : "starsLess" }, { reaction: last ? "byeLast" : "bye" }], { delayMs: 1100 });
   }, [lesson.id]);
 
   // Judge the learner's move once the board has come to rest.
@@ -197,13 +302,19 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     engine?.showHint([]);
     if (!right) {
       slips.current.mistakes += 1;
+      const retry = rotate(RETRIES, remarks.current.retry++);
+      setRemark(retry);
       setStage("wrong");
       audio.blip("deny");
+      void narrator.say([{ reaction: retry }]);
       later(() => setUp(index, true), 1500);
       return;
     }
+    const praise = rotate(PRAISES, remarks.current.praise++);
+    setRemark(praise);
     setStage("correct");
     audio.play("check", 0.35);
+    void narrator.say([{ reaction: praise }]);
     const reply = step.reply;
     if (reply) {
       later(() => {
@@ -219,7 +330,8 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     }
     setIndex(index + 1);
     setUp(index + 1, false);
-  }, [index, lesson.steps.length, finish, setUp]);
+    void narrator.say([{ clip: stepId(lesson.id, index + 1) }]);
+  }, [index, lesson.id, lesson.steps.length, finish, setUp]);
 
   const showHint = (): void => {
     if (slips.current.hintedStep !== index) {
@@ -228,6 +340,12 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     }
     engine?.showHint(step.hint.slice(0, 2) as SquareId[]);
     audio.blip("press");
+    void narrator.say([{ reaction: "hint" }]);
+  };
+
+  /** Reads the current task again (with the lesson's opening words on the first step). */
+  const sayAgain = (): void => {
+    void narrator.say(index === 0 ? [{ clip: introId(lesson.id) }, { clip: stepId(lesson.id, 0) }] : [{ clip: stepId(lesson.id, index) }]);
   };
 
   const lessonAt = LESSONS.findIndex((entry) => entry.id === lesson.id);
@@ -237,21 +355,27 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
   const replyPending = stage === "correct" && Boolean(step.reply) && (snapshot.busy || snapshot.moves.length <= baseline.current);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-start p-3 sm:p-4" data-testid="lesson-panel" data-stage={stage}>
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-start p-3 sm:p-4" data-testid="lesson-panel" data-stage={stage} data-speaking={voice.speaking ?? ""}>
       <div className="mc-slate mc-goldleaf mc-rise pointer-events-auto w-full max-w-sm p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="mc-display text-[0.6rem] tracking-[0.28em] text-[#a89268]">{chapter ? pick(chapter.title).toUpperCase() : ""}</p>
             <h2 className="mc-display text-base tracking-[0.08em] text-[#f2e2bd]">{pick(lesson.title)}</h2>
           </div>
-          <button type="button" className="mc-chip px-2 py-1.5" onClick={onExit} aria-label={L("Leave the lesson", "Thoát bài học")} data-testid="lesson-exit">
-            <ArrowLeft size={14} />
-          </button>
+          <span className="flex shrink-0 items-center gap-2">
+            <VoiceToggle />
+            <button type="button" className="mc-chip px-2 py-1.5" onClick={onExit} aria-label={L("Leave the lesson", "Thoát bài học")} data-testid="lesson-exit">
+              <ArrowLeft size={14} />
+            </button>
+          </span>
         </div>
 
         {stage === "done" && reward ? (
           <div className="mt-3 space-y-3 text-center" data-testid="lesson-done">
             <p className="mc-display text-sm tracking-[0.12em] text-[#f0d36a]">{L("LESSON COMPLETE!", "HOÀN THÀNH BÀI HỌC!")}</p>
+            <p className="text-sm font-semibold text-[#eadbb8]" data-testid="lesson-congrats">
+              {reactionText("done", lang, profile.name)}
+            </p>
             <Stars count={stars} size={30} />
             <p className="text-xs italic text-[#b7a88a]">
               {stars === 3
@@ -259,6 +383,9 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
                 : L("Play it again without mistakes or hints to earn all three stars.", "Học lại mà không sai, không dùng gợi ý để đạt đủ ba sao.")}
             </p>
             <RewardCard reward={reward} dark />
+            <p className="text-xs italic text-[#b7a88a]" data-testid="lesson-bye">
+              {reactionText(nextLesson ? "bye" : "byeLast", lang, profile.name)}
+            </p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className="mc-btn" onClick={onExit} data-testid="lesson-back">
                 {L("All lessons", "Danh sách bài")}
@@ -281,9 +408,27 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
                 <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < index ? "#c9983a" : i === index ? "#f0d36a" : "rgba(255,255,255,0.14)" }} />
               ))}
             </div>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-[#eadbb8]" data-testid="lesson-text">
-              {pick(step.say)}
-            </p>
+            {index === 0 ? (
+              <p className="mt-3 text-sm italic leading-relaxed text-[#b7a88a]" data-testid="lesson-intro">
+                {reactionText("hello", lang, profile.name)} {pick(lesson.intro)}
+              </p>
+            ) : null}
+            <div className="mt-3 flex items-start gap-2">
+              <p className="min-w-0 flex-1 text-[0.95rem] leading-relaxed text-[#eadbb8]" data-testid="lesson-text">
+                {pick(step.say)}
+              </p>
+              <button
+                type="button"
+                className="mc-chip shrink-0 px-2 py-1.5"
+                onClick={sayAgain}
+                disabled={!voice.enabled}
+                aria-label={L("Say it again", "Nghe lại")}
+                title={L("Say it again", "Nghe lại")}
+                data-testid="lesson-say-again"
+              >
+                <Volume2 size={14} />
+              </button>
+            </div>
             <p
               className="mt-2 min-h-[1.5rem] text-sm font-semibold"
               style={{ color: stage === "correct" ? "#8fd6a0" : stage === "wrong" ? "#f09a7a" : "#b7a88a" }}
@@ -291,10 +436,10 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
             >
               {stage === "correct" ? (
                 <span className="inline-flex items-center gap-1.5">
-                  <Check size={15} /> {L("Correct! Well done.", "Đúng rồi! Giỏi lắm.")}
+                  <Check size={15} /> {reactionText(remark, lang, profile.name)}
                 </span>
               ) : stage === "wrong" ? (
-                L("Not quite. Let's put it back and try again.", "Chưa đúng. Xếp lại quân rồi thử lại nhé.")
+                reactionText(remark, lang, profile.name)
               ) : (
                 L("Your move: click a piece, then the square to move it to.", "Đến lượt bạn: bấm vào quân cờ, rồi bấm vào ô muốn đi.")
               )}

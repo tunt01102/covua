@@ -10,12 +10,13 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "build:web": "cd ../web && bun install && bun run build",
+    "build:web": "cd ../web && bun install && node tools/voice/fetch-model.mjs && bun run build",
     "pack": "electron-builder --mac --dir --universal",
     "dmg": "electron-builder --mac dmg --universal",
     "dist": "npm run build:web && npm run dmg",
     "test:lan": "node ../server/e2e-lan.mjs",
     "test:lan-service": "node test/lan-service.mjs",
+    "test:voice": "node test/voice-service.mjs",
     "test:app": "node test/packaged-app.mjs"
   },
   "dependencies": {

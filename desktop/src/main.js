@@ -13,6 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { BrowserWindow, Menu, app, ipcMain, protocol, session, shell } from "electron";
 
 import { LanService } from "./lan.js";
+import { synthNamedLine } from "./voice.js";
 import {
   APP_HOST,
   APP_ORIGIN,
@@ -107,6 +108,13 @@ function registerLanIpc() {
   handle("lan:stopBrowse", () => lan.stopBrowse());
   handle("lan:probe", (address) => lan.probe(address));
   handle("lan:checkLocalNetwork", () => lan.checkLocalNetwork());
+}
+
+function registerVoiceIpc() {
+  ipcMain.handle("voice:synth", async (event, payload) => {
+    if (!isTrustedSender(event)) throw new Error("Blocked: untrusted sender.");
+    return synthNamedLine(payload);
+  });
 }
 
 // --------------------------------------------------------------------- window
@@ -232,6 +240,7 @@ app.whenReady().then(async () => {
     console.error("[desktop] LAN play could not be initialised", error);
   }
   registerLanIpc();
+  registerVoiceIpc();
   createWindow();
 
   app.on("activate", () => {

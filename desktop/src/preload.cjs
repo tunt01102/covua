@@ -18,6 +18,10 @@ ipcRenderer.on("lan:hosts", (_event, hosts) => {
 contextBridge.exposeInMainWorld("desktop", {
   isDesktop: true,
   platform: process.platform,
+  voice: {
+    /** Speak a short Vietnamese line in the school's voice. -> MP3 bytes (Uint8Array) or null. */
+    synth: (text, lang) => ipcRenderer.invoke("voice:synth", { text: String(text ?? ""), lang: String(lang ?? "") }),
+  },
   lan: {
     /** Start the relay on this machine. -> { port, url, addresses, computerName, advertised } */
     startHost: () => ipcRenderer.invoke("lan:startHost"),

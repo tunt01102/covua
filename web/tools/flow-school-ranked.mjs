@@ -26,7 +26,8 @@ let server = null;
 let close = async () => {};
 async function open() {
   if (exe) {
-    const app = await electron.launch({ executablePath: exe, args: [`--user-data-dir=${userData}`] });
+    // No voice service for this run: lines with a name must not reach out to (or wait on) a real one.
+    const app = await electron.launch({ executablePath: exe, args: [`--user-data-dir=${userData}`], env: { ...process.env, COVUA_VOICE_URL: "http://127.0.0.1:9" } });
     const page = await app.firstWindow();
     await page.waitForLoadState("load");
     close = () => app.close();
@@ -72,6 +73,12 @@ async function clickSquare(page, square) {
 const stage = (page, want, timeout = 40000) => page.locator(`[data-testid="lesson-panel"][data-stage="${want}"]`).waitFor({ timeout });
 const stored = (page) => page.evaluate(() => { const b = JSON.parse(localStorage.getItem("covua.profiles.v1") ?? "null"); return b ? b.profiles.find((p) => p.id === b.active) : null; });
 
+/** What the teacher has said so far (clip ids, in order). */
+const heard = (page) => page.evaluate(() => [...window.__covuaNarrator.heard]);
+/** Waits until the teacher has started saying `id`; false when she never does. */
+const hears = (page, id, timeout = 30000) =>
+  page.waitForFunction((want) => window.__covuaNarrator.heard.includes(want), id, { timeout }).then(() => true, () => false);
+
 let { page, base } = await open();
 await toMenu(page, base);
 const fresh = await page.locator('[data-testid="menu-player"]').innerText();
@@ -82,16 +89,32 @@ await page.locator('[data-testid="menu-school"]').click();
 await page.locator('[data-testid="school"]').waitFor();
 await page.waitForTimeout(400);
 await page.screenshot({ path: join(shots, "01-school.png") });
+check("the teacher welcomes the learner to the school", await hears(page, "say.hall", 15000), (await heard(page)).join(","));
+check("a learner with no name yet is asked for one", await page.locator('[data-testid="school-name-form"]').isVisible());
 check("the school lists every lesson", (await page.locator('[data-testid^="lesson-"]').count()) >= 15, `${await page.locator('[data-testid^="lesson-"]').count()} lessons`);
 await page.locator('[data-testid="lesson-rook"]').click();
 await stage(page, "playing");
 await page.waitForTimeout(1200);
 check("the lesson puts its own position on the board", (await page.evaluate(() => window.__kg.__engine.controller.chess.fen())).startsWith("4k3/8/8/8/8/8/8/R3K3 w"));
 await page.screenshot({ path: join(shots, "02-lesson-step.png") });
+check("the lesson opens with a greeting and the teacher's introduction", /^Chào bạn! Bài này mình làm quen với quân Xe/.test(await page.locator('[data-testid="lesson-intro"]').innerText()), await page.locator('[data-testid="lesson-intro"]').innerText());
+// Each line is only started once the one before it has played to its end, so
+// reaching the first task proves the greeting and the introduction were played.
+check("the teacher says hello, introduces the lesson, then reads the first task", await hears(page, "lesson.rook.s1", 40000), (await heard(page)).join(","));
+check("the panel shows what is being said", (await page.locator('[data-testid="lesson-panel"]').getAttribute("data-speaking")) === "lesson.rook.s1");
+// Switching the voice off stops her mid-sentence; switching it back on and asking again starts the task over.
+await page.locator('[data-testid="voice-toggle"]').click();
+check("switching the voice off silences the teacher at once", await page.evaluate(() => { const s = window.__covuaNarrator.getState(); return s.enabled === false && s.speaking === null; }) && (await page.evaluate(() => localStorage.getItem("covua.narration"))) === "off");
+await page.locator('[data-testid="voice-toggle"]').click();
+const before = (await heard(page)).length;
+await page.locator('[data-testid="lesson-say-again"]').click();
+await page.waitForFunction((n) => window.__covuaNarrator.heard.length > n, before, { timeout: 10000 }).catch(() => {});
+check("\"say it again\" reads the lesson's opening words again", (await heard(page)).slice(before).includes("lesson.rook.intro"), (await heard(page)).slice(before).join(","));
 
 // A wrong (but legal) move is caught and the step resets.
 await move(page, "a1", "b1");
 await stage(page, "wrong");
+check("a wrong move is met with an encouraging word, out loud and on the panel", (await hears(page, "say.retry1", 5000)) && /Chưa đúng rồi/.test(await page.locator('[data-testid="lesson-status"]').innerText()));
 await stage(page, "playing");
 check("a wrong move resets the step", (await page.evaluate(() => window.__kg.__engine.controller.chess.fen())).startsWith("4k3/8/8/8/8/8/8/R3K3 w"));
 
@@ -99,6 +122,7 @@ check("a wrong move resets the step", (await page.evaluate(() => window.__kg.__e
 await page.locator('[data-testid="lesson-hint"]').click();
 await page.waitForTimeout(500);
 await page.screenshot({ path: join(shots, "03-lesson-hint.png") });
+check("the hint is spoken too", await hears(page, "say.hint", 5000));
 
 // The right move, made the way a child makes it: with the mouse.
 await clickSquare(page, "a1");
@@ -107,8 +131,10 @@ check("clicking a chess piece selects it and shows where it can go", picked.sele
 await clickSquare(page, "a8");
 await stage(page, "correct");
 check("the board is locked once the step is solved", (await page.evaluate(() => window.__kg.__engine.interactive)) === false);
+check("a right move is praised, out loud and on the panel", (await hears(page, "say.praise1", 5000)) && /Giỏi lắm!/.test(await page.locator('[data-testid="lesson-status"]').innerText()));
 await page.locator('[data-testid="lesson-continue"]').click();
 await stage(page, "playing");
+check("the next task is read out", await hears(page, "lesson.rook.s2", 5000));
 // Step 2 is a capture: the duel cutscene plays, then the move is judged.
 await move(page, "a4", "d4");
 await page.locator('[data-testid="duel-letterbox"][data-on="true"]').waitFor({ timeout: 15000 });
@@ -121,6 +147,7 @@ await page.screenshot({ path: join(shots, "05-lesson-done.png") });
 const afterLesson = await stored(page);
 check("one mistake and one hint earn two stars, saved to the profile", afterLesson?.lessons?.rook === 2, JSON.stringify(afterLesson?.lessons));
 check("the lesson pays points and the first school badge", afterLesson?.points === 6 && Boolean(afterLesson?.badges?.["school-first"]), `points=${afterLesson?.points} badges=${Object.keys(afterLesson?.badges ?? {})}`);
+check("the teacher congratulates, sums up the stars and says goodbye", (await hears(page, "say.done", 10000)) && (await hears(page, "say.starsLess", 20000)) && (await hears(page, "say.bye", 30000)), (await heard(page)).slice(-4).join(","));
 check("the reward card names the new badge", /Bài học đầu tiên/.test(await page.locator('[data-testid="lesson-done"]').innerText()));
 
 // A lesson with a scripted reply: the fork.
@@ -213,8 +240,12 @@ check("both players are stored", all.length === 2 && all[0][1] === 25 && all[1][
 await page.locator('[data-testid="achievements-close"]').click();
 await page.locator('[data-testid="menu-school"]').click();
 const walked = [];
+check("a learner with a name is not asked for one again", (await page.locator('[data-testid="school-name-form"]').count()) === 0);
+const calledByName = [];
 for (const lesson of LESSONS) {
   await page.locator(`[data-testid="lesson-${lesson.id}"]`).click();
+  await stage(page, "playing");
+  calledByName.push(/^Chào Bé Na!/.test(await page.locator('[data-testid="lesson-intro"]').innerText()));
   for (let i = 0; i < lesson.steps.length; i += 1) {
     const step = lesson.steps[i];
     await stage(page, "playing");
@@ -243,9 +274,12 @@ for (const lesson of LESSONS) {
       await move(page, from, to);
     }
     await stage(page, "correct", 90000);
+    calledByName.push(/Bé Na/.test(await page.locator('[data-testid="lesson-status"]').innerText()));
     await page.locator('[data-testid="lesson-continue"]:not([disabled])').click({ timeout: 60000 });
   }
   await page.locator('[data-testid="lesson-done"]').waitFor({ timeout: 20000 });
+  calledByName.push(/Chúc mừng Bé Na/.test(await page.locator('[data-testid="lesson-congrats"]').innerText()));
+  calledByName.push(/Bé Na/.test(await page.locator('[data-testid="lesson-bye"]').innerText()));
   walked.push(lesson.id);
   await page.locator('[data-testid="lesson-back"]').click();
   await page.locator('[data-testid="school"]').waitFor();
@@ -256,6 +290,10 @@ check("the promotion lesson, done by mouse through the picker, made a queen", gr
 check("finishing school with all gold stars earns the four school badges and a new title", ["school-first", "school-half", "school-all", "school-stars"].every((id) => graduate.badges[id]) && graduate.points === LESSONS.length * 9 && graduate.name === "Bé Na", `points=${graduate.points} badges=${Object.keys(graduate.badges)}`);
 await page.waitForTimeout(400);
 await page.screenshot({ path: join(shots, "09-school-all-gold.png") });
+check("every greeting, every word of praise and every goodbye calls the learner by name", calledByName.length > LESSONS.length * 3 && calledByName.every(Boolean), `${calledByName.filter(Boolean).length}/${calledByName.length}`);
+// With a name, the greeting is the stored recording, the system voice, or (no voice at all) the plain recording - never silence.
+const greetings = (await heard(page)).filter((id) => /(^say\.|:)hello$/.test(id));
+check("the learner was greeted out loud at the start of each lesson", greetings.length >= LESSONS.length, `${greetings.length} greetings: ${[...new Set(greetings)].join(",")}`);
 check("no page errors during the whole flow", errors.length === 0, errors.join(" | "));
 
 await close();

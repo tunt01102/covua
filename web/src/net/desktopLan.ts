@@ -81,10 +81,17 @@ export interface DesktopLanApi {
   checkLocalNetwork(): Promise<{ localNetwork: LanNetworkStatus }>;
 }
 
+export interface DesktopVoiceApi {
+  /** Speaks a short line in the school's recorded voice. MP3 bytes, or null when it cannot. */
+  synth(text: string, lang: string): Promise<Uint8Array | null>;
+}
+
 export interface DesktopApi {
   isDesktop: true;
   platform: string;
   lan: DesktopLanApi;
+  /** Absent in shells older than the chess school's narration. */
+  voice?: DesktopVoiceApi;
 }
 
 declare global {

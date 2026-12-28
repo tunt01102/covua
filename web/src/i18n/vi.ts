@@ -216,6 +216,9 @@ export const vi = {
   "settings.music.off": "Tắt",
   "settings.music.toggle": "Bật hoặc tắt nhạc nền",
   "settings.music.volume": "Âm lượng nhạc nền",
+  "settings.voice": "Giọng cô giáo",
+  "settings.voice.note": "Lời giảng bằng giọng nói trong Trường cờ",
+  "settings.voice.toggle": "Bật hoặc tắt giọng cô giáo trong Trường cờ",
 
   // ------------------------------------------------------------------ eras
   "era.classic.label": "Thời đại Vương quyền",

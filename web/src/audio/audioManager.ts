@@ -201,6 +201,10 @@ export class AudioManager {
   private voiceLoads = new Map<string, Promise<void>>();
   private activeVoices = 0;
   private beds = new Map<BedName, Bed>();
+  /** The teacher's voice in the chess school: one clip at a time, over ducked music. */
+  private speechBus: GainNode | null = null;
+  private speechSource: AudioBufferSourceNode | null = null;
+  private speechLevel = 1;
   private muted = false;
   private started = false;
   private loading: Promise<void> | null = null;
@@ -227,6 +231,9 @@ export class AudioManager {
       this.musicFader.gain.value = this.musicLevel;
       this.bedBus.connect(this.musicFader);
       this.musicFader.connect(this.master);
+      this.speechBus = this.ctx.createGain();
+      this.speechBus.gain.value = this.speechLevel;
+      this.speechBus.connect(this.master);
     }
     if (this.ctx.state === "suspended") await this.ctx.resume();
     if (!this.loading) this.loading = this.preload();
@@ -1070,6 +1077,89 @@ export class AudioManager {
     this.musicFader.gain.linearRampToValueAtTime(this.musicLevel, now + 0.3);
   }
 
+  // ------------------------------------------------------------- narration
+
+  /** Decodes encoded audio (MP3 or WAV bytes). Null before unlock() or when the bytes are not audio. */
+  async decode(bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+    if (!this.ctx) return null;
+    try {
+      // decodeAudioData detaches its input, so hand it a copy.
+      return await this.ctx.decodeAudioData(bytes.slice(0));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Speaks one clip on the narration channel, with the music held down under
+   * it. A clip already playing is cut off. Resolves true when the clip played
+   * to its end, false when it was cut off or could not start.
+   */
+  speak(buffer: AudioBuffer, gain = 1): Promise<boolean> {
+    this.stopSpeech();
+    const ctx = this.ctx;
+    const bus = this.speechBus;
+    if (!ctx || !bus || this.muted || ctx.state !== "running") return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const trim = ctx.createGain();
+      trim.gain.value = gain;
+      source.connect(trim);
+      trim.connect(bus);
+      source.onended = () => {
+        const finished = this.speechSource === source;
+        if (finished) {
+          this.speechSource = null;
+          this.holdBeds(false);
+        }
+        resolve(finished);
+      };
+      this.speechSource = source;
+      this.holdBeds(true);
+      source.start(0);
+    });
+  }
+
+  /** Cuts the narration off mid-sentence. */
+  stopSpeech(): void {
+    const source = this.speechSource;
+    if (!source) return;
+    this.speechSource = null;
+    try {
+      source.stop();
+    } catch {
+      // Already stopped.
+    }
+    this.holdBeds(false);
+  }
+
+  /** True when a clip handed to speak() would actually be heard. */
+  get canSpeak(): boolean {
+    return Boolean(this.ctx && this.speechBus && !this.muted && this.ctx.state === "running");
+  }
+
+  get isSpeaking(): boolean {
+    return this.speechSource !== null;
+  }
+
+  /** Narration level, 0 to 1. */
+  setSpeechVolume(level: number): void {
+    this.speechLevel = Math.max(0, Math.min(1, level));
+    if (!this.speechBus || !this.ctx) return;
+    this.speechBus.gain.setTargetAtTime(this.speechLevel, this.ctx.currentTime, 0.05);
+  }
+
+  /** Holds score and ambience down while someone is talking, and lets them back up after. */
+  holdBeds(down: boolean): void {
+    if (!this.bedBus || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const gain = this.bedBus.gain;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(down ? 0.35 : 1, now + (down ? 0.15 : 0.6));
+  }
+
   get musicVolume(): number {
     return this.musicLevel;
   }
@@ -1089,6 +1179,8 @@ export class AudioManager {
     this.voices.clear();
     this.voiceLoads.clear();
     this.activeVoices = 0;
+    this.stopSpeech();
+    this.speechBus = null;
     this.bedBus = null;
     void this.ctx?.close();
     this.ctx = null;

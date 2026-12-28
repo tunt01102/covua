@@ -11,6 +11,9 @@ Cờ Vua Chiến Binh được ghép và phát triển từ các dự án mã ng
 | Phông chữ | [Cormorant SC](https://github.com/CatharsisFonts/Cormorant), [Crimson Pro](https://github.com/Fonthausen/CrimsonPro), [Cinzel](https://github.com/NDISCOVER/Cinzel), đóng gói qua [Fontsource](https://github.com/fontsource/fontsource) | SIL Open Font License 1.1 | Chữ giao diện, có đủ dấu tiếng Việt |
 | Biểu tượng | [lucide](https://github.com/lucide-icons/lucide) | ISC | Biểu tượng giao diện và huy hiệu |
 | WebSocket | [websockets/ws](https://github.com/websockets/ws) | MIT | Máy chủ chơi qua LAN |
+| Giọng giảng tiếng Anh | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), bản ONNX [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), giọng `af_heart`, chạy bằng [kokoro-js](https://www.npmjs.com/package/kokoro-js) | Apache-2.0 | Clip tiếng Anh trong `web/public/voice/en` và câu có tên người học đọc lúc chạy |
+| Chạy mô hình giọng nói | [@huggingface/transformers](https://github.com/huggingface/transformers.js) (Apache-2.0), [onnxruntime-web](https://github.com/microsoft/onnxruntime) (MIT), [phonemizer](https://www.npmjs.com/package/phonemizer) (Apache-2.0, kèm [espeak-ng](https://github.com/espeak-ng/espeak-ng) **GPL-3.0**) | xem từng mục | Worker `web/src/audio/kokoro.worker.ts` |
+| Giọng giảng tiếng Việt | Giọng mẫu "Nữ · Bắc · Tin tức" của MediaForge (engine [VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo)) | **chưa kiểm chứng** | Clip tiếng Việt trong `web/public/voice/vi` |
 
 ## Lưu ý
 
@@ -19,6 +22,10 @@ Cờ Vua Chiến Binh được ghép và phát triển từ các dự án mã ng
 - **Mô hình 3D nhân vật và âm thanh** (`web/public/models`, `web/public/audio`) đi kèm repo nền. README của repo nền ghi
   chúng "were generated for it and may be reused under the same terms" (MIT). Chúng được tạo bằng công cụ sinh mô hình; nguồn gốc
   chi tiết hơn thế chưa được kiểm chứng độc lập.
+- **espeak-ng là GPL-3.0.** Nó nằm trong gói `phonemizer` (đổi chữ tiếng Anh thành âm vị cho Kokoro) và chỉ chạy trong worker
+  giọng nói riêng. Điều kiện phân phối giống Stockfish ở trên.
+- **Giọng tiếng Việt chưa rõ giấy phép.** Clip trong `web/public/voice/vi` được tạo trên máy tác giả bằng giọng mẫu của MediaForge
+  (VieNeu-TTS). Giấy phép của mô hình và của giọng mẫu chưa được đối chiếu; cần kiểm tra trước khi phân phối bản cài ra ngoài.
 - Các repo "battle chess" khác trên GitHub được tham khảo ý tưởng nhưng **không** sao chép mã hay tài nguyên, vì không có giấy phép.
 
 ## Phần viết mới trong dự án này
