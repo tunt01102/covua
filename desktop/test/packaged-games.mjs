@@ -75,6 +75,8 @@ const check = (name, pass, detail = "") => {
 const running = [];
 /** Extra switches the app is started with; findDrawing() fills them in on a machine without a graphics card. */
 let drawing = [];
+/** Drawing on the processor: a frame can take a second, two windows several. */
+let slow = false;
 
 /** Finds a way of drawing 3D that works here: the machine's own, else one done in software. */
 async function findDrawing() {
@@ -95,6 +97,7 @@ async function findDrawing() {
     running.splice(running.indexOf(one), 1);
     delete report.errors.drawing;
     await one.app.close();
+    slow = /Basic Render|SwiftShader|llvmpipe/i.test(renderer ?? "");
     if (renderer) return check("this machine can draw the board", true, `${renderer} ${drawing.join(" ")}`);
     console.log(`    no WebGL 2 with [${drawing.join(" ")}] :: ${JSON.stringify(features)}`);
   }
@@ -117,12 +120,14 @@ async function launch(label) {
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   page.on("pageerror", (error) => errors.push(String(error.stack ?? error)));
   report.errors[label] = errors;
+  const warnings = [];
+  page.on("console", (message) => message.text().startsWith("[ui]") && warnings.push(message.text()));
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
   await page.waitForURL(/^app:/);
   const root = new URL("/", page.url()).href;
   const get = (id) => page.getByTestId(id);
   const one = {
-    label, app, page, get, errors,
+    label, app, page, get, errors, warnings,
     /** Opens a page of the game with the board's test handle on. */
     async open(query = "") {
       await page.goto(`${root}?probe=1${query}`);
@@ -247,13 +252,14 @@ async function alone(me) {
   await page.locator("button:has(svg.lucide-scroll-text)").first().click();
   const kept = await me.app.evaluate(({ clipboard }) => clipboard.readText());
   await page.locator(".mc-ledger-tool:has(svg.lucide-copy)").first().click();
-  await delay(500);
-  const copied = await me.app.evaluate(({ clipboard }, old) => {
-    const text = clipboard.readText();
-    clipboard.writeText(old); // whoever runs this keeps what they had copied
-    return text;
-  }, kept);
-  check("the record can be copied", spec.record.test(copied), copied.replace(/\s+/g, " ").slice(0, 120));
+  let copied = "";
+  for (let i = 0; i < 40 && !spec.record.test(copied); i += 1) {
+    await delay(500);
+    copied = await me.app.evaluate(({ clipboard }) => clipboard.readText());
+  }
+  await me.app.evaluate(({ clipboard }, old) => clipboard.writeText(old), kept); // whoever runs this keeps what they had copied
+  const why = spec.record.test(copied) ? "" : ` (window in front: ${await page.evaluate(() => document.hasFocus())}; ${me.warnings.join(" | ")})`;
+  check("the record can be copied", spec.record.test(copied), copied.replace(/\s+/g, " ").slice(0, 120) + why);
   await page.locator("button:has(svg.lucide-rotate-ccw), button:has(svg.lucide-undo-2)").first().click();
   await delay(1500);
   check("a move can be taken back", (await me.standing()) === before);
@@ -346,7 +352,7 @@ async function together(me) {
   const { page, get } = me;
   const guest = await launch("guest");
   for (const [who, name] of [[me, "Chu Nha"], [guest, "Khach"]]) {
-    await who.open();
+    await who.open(slow ? "&quality=low" : "");
     await who.menu();
     await who.page.locator('[data-testid="main-menu"] .mc-chip:has(svg.lucide-network), [data-testid="main-menu"] .mc-chip:has(svg.lucide-globe)').first().click();
     await who.get("menu-start").click();
@@ -362,7 +368,7 @@ async function together(me) {
   await guest.get("lobby-primary").click();
   await Promise.all([get("lan-host-info").waitFor({ state: "detached" }), guest.get("lobby-tab-join").waitFor({ state: "detached" })]);
   check("a second copy joins by typing the host's address", true, address);
-  await delay(4000);
+  await delay(slow ? 15_000 : 4000);
   let same = await me.standing();
   // Either player may have drawn the first side: whoever moves changes both boards.
   for (const [index, points] of spec.lan.entries()) {
@@ -370,11 +376,15 @@ async function together(me) {
     let moved = null;
     for (const mover of movers) {
       await mover.tap(points);
-      moved = await mover.changed(same, 4000);
+      moved = await mover.changed(same, slow ? 20_000 : 4000);
       if (moved) break;
     }
     await delay(2500);
-    const [here, there] = [await me.standing(), await guest.standing()];
+    let [here, there] = [await me.standing(), await guest.standing()];
+    for (let i = 0; i < 30 && here !== there; i += 1) {
+      await delay(1000);
+      [here, there] = [await me.standing(), await guest.standing()];
+    }
     check(`LAN move ${index + 1} appears on both screens`, moved && here === there && here !== same, points.join("-"));
     same = here;
   }
@@ -387,18 +397,18 @@ async function together(me) {
     for (let passes = 0; passes < 2; passes += 1) {
       const mover = (await get("go-pass").isEnabled()) ? me : guest;
       await mover.get("go-pass").click();
-      await delay(1500);
+      await delay(slow ? 6000 : 1500);
     }
     await Promise.all(both.map((one) => one.get("go-count").waitFor()));
     const count = async (one) => `${await one.get("go-count").getAttribute("data-black")}-${await one.get("go-count").getAttribute("data-white")}`;
     const alive = await count(me);
     await guest.tap(["C3"]);
-    await delay(1500);
+    await delay(slow ? 8000 : 1500);
     const marked = [await count(me), await count(guest)];
     check("a stone marked dead by one player changes the count of both", marked[0] === marked[1] && marked[0] !== alive, `${alive} -> ${marked.join(" / ")}`);
     await me.shot("12-lan-counting");
     await get("go-accept").click();
-    await delay(1500);
+    await delay(slow ? 6000 : 1500);
     check("one player alone cannot close the count", !(await get("game-over").isVisible().catch(() => false)));
     await guest.get("go-accept").click();
   } else {
