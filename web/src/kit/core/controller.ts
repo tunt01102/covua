@@ -286,6 +286,8 @@ export class KitController<G extends BoardGame = BoardGame> extends Emitter<KitE
     }
     this.animationTimeouts = 0;
     if (options.mode !== "online") this.networkReady = false;
+    // The scene rebuilds itself on "reset": what it reads must already be the new game.
+    this.snapshot = this.buildSnapshot();
     this.emit("reset", options);
     this.publish();
     if (this.checkEnd()) return;

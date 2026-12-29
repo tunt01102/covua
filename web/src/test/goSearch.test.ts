@@ -47,6 +47,15 @@ describe("Go: what the network is shown", () => {
 });
 
 describe("Go: random playouts", () => {
+  it("never throws a stone away on an empty edge, however weak", () => {
+    for (const level of [{ engine: "playout", playouts: 60, budgetMs: 300, blunder: 0.35 }, { engine: "playout", playouts: 300, budgetMs: 300, blunder: 0.05 }] as const) {
+      for (let i = 0; i < 40; i += 1) {
+        const action = playoutSearch(new Go(), level)!.action;
+        expect(["A", "B", "H", "J"].includes(action[0]) || ["1", "2", "8", "9"].includes(action[1]), action).toBe(false);
+      }
+    }
+  });
+
   it("captures a group in atari and passes when the board is finished", () => {
     // Sixteen White stones hang on A4: whoever plays there wins the game.
     const game = new Go("9 9/1X1X1X1X1/XXXXXXXXX/OOOOOOOOX/OOOOOOOOX/1XXXXXXXX/OOOOOOOOO/1O1O1O1O1/9 b 7.5");

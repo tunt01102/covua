@@ -92,6 +92,17 @@ interface Leaf {
   children: Leaf[] | null;
 }
 
+/** A stone on the first or second line with nobody near it: a beginner soon learns it is worth nothing. */
+export function idleEdge(cells: ArrayLike<number>, size: number, point: number): boolean {
+  const column = point % size;
+  const row = Math.floor(point / size);
+  const line = Math.min(column, row, size - 1 - column, size - 1 - row);
+  if (line > 1) return false;
+  for (let r = Math.max(0, row - 2); r <= Math.min(size - 1, row + 2); r += 1)
+    for (let c = Math.max(0, column - 2); c <= Math.min(size - 1, column + 2); c += 1) if (cells[r * size + c] !== EMPTY) return false;
+  return true;
+}
+
 export function playoutSearch(game: Go, level: PlayoutLevel, random: () => number = Math.random): Suggestion | null {
   const { size, komi } = game;
   const color = codeOf(game.turn());
@@ -101,6 +112,8 @@ export function playoutSearch(game: Go, level: PlayoutLevel, random: () => numbe
   }
   const pass: Suggestion = { action: "pass", chance: 0.5, lead: 0, depth: 0 };
   if (root.children!.length === 0) return pass;
+  const useful = root.children!.filter((child) => !idleEdge(game.cells, size, child.move));
+  if (useful.length > 0) root.children = useful;
 
   const deadline = performance.now() + level.budgetMs;
   const start = new FastBoard(size).load(game.cells);

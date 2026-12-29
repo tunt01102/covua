@@ -24,6 +24,14 @@ describe("Go controller", () => {
     }
   });
 
+  it("tells the scene about a new game only once the new game can be read", () => {
+    const game = createController(() => new FakeEngine());
+    const seen: string[] = [];
+    game.on("reset", () => seen.push(game.getSnapshot().fen));
+    for (const setup of ["13", "19", "9"]) game.start({ ...hotseat, setup });
+    expect(seen).toEqual([13, 19, 9].map((size) => emptyBoard(size)));
+  });
+
   it("counts once both sides pass, with the clock stopped, and ends when the player accepts", async () => {
     const engine = new FakeEngine(() => "pass");
     const game = createController(() => engine);
