@@ -57,15 +57,17 @@ function log(line) {
 
 async function createLanService() {
   const load = (file) => import(pathToFileURL(path.join(SERVER_DIR, file)).href);
-  const [{ startRelay }, { lanAddresses }, { PROTOCOL_VERSION }, bonjourModule] = await Promise.all([
+  const [{ startRelay }, { lanAddresses }, { PROTOCOL_VERSION }, rules, bonjourModule] = await Promise.all([
     load("relay.js"),
     load("lanAddresses.js"),
     load("protocolConstants.js"),
+    // Chess is the relay's own game; its package does not carry the others' rules.
+    PRODUCT.id === "chess" ? undefined : load("boardRoom.js").then(({ rulesFor }) => rulesFor(PRODUCT.id)),
     import("bonjour-service"),
   ]);
   const Bonjour = bonjourModule.Bonjour ?? bonjourModule.default?.Bonjour ?? bonjourModule.default;
   return new LanService({
-    startRelay,
+    startRelay: (options) => startRelay({ ...options, rules }),
     lanAddresses,
     protocolVersion: PROTOCOL_VERSION,
     serviceType: PRODUCT.serviceType,

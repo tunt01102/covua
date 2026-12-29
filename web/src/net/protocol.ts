@@ -290,7 +290,7 @@ export function isValidRoomCode(raw: string): boolean {
  * throwing, so a malformed or hostile payload can never kill the socket.
  */
 export function parseMessage<T>(raw: string): T | null {
-  if (typeof raw !== "string" || raw.length > 64_000) return null;
+  if (typeof raw !== "string" || raw.length > 1_000_000) return null;
   try {
     const value = JSON.parse(raw) as unknown;
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;

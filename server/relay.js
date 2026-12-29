@@ -58,6 +58,10 @@ function listen(server, port, host) {
  *                                           discloses room codes, so it is for a
  *                                           private same-network relay only -
  *                                           never enable it on a public one.
+ * @param {{ createRoom: (code: string, options: { clockMinutes: number|null, setup?: string }) => Room,
+ *           isMove: (message: object) => boolean }} [options.rules]
+ *                                           Another board game to host (see
+ *                                           boardRoom.js). Default: chess.
  * @param {(line: string) => void} [options.log]  Info logger (default console.log).
  * @returns {Promise<{ port: number, host: string|null, rooms: Map, sessions: Map,
  *                     waitingRooms: () => {code: string, name: string}[],
@@ -69,6 +73,10 @@ export async function startRelay(options = {}) {
   const lanInfo = options.lanInfo === true;
   const log = options.log ?? ((line) => console.log(line));
   const startedAt = Date.now();
+  const rules = options.rules ?? {
+    createRoom: (code, { clockMinutes }) => new Room(code, { clockMinutes }),
+    isMove: (msg) => isSquareId(msg.from) && isSquareId(msg.to) && isPromotionPiece(msg.promotion),
+  };
 
   /** code -> Room */
   const rooms = new Map();
@@ -314,7 +322,10 @@ export async function startRelay(options = {}) {
     }
 
     const minutes = Number.isFinite(msg.clockMinutes) ? Number(msg.clockMinutes) : null;
-    const room = new Room(code, { clockMinutes: minutes && minutes > 0 ? minutes : null });
+    const room = rules.createRoom(code, {
+      clockMinutes: minutes && minutes > 0 ? minutes : null,
+      setup: typeof msg.setup === "string" ? msg.setup : undefined,
+    });
     rooms.set(code, room);
 
     const seat = room.seat(msg.name, msg.seat === "w" || msg.seat === "b" ? msg.seat : "random");
@@ -417,7 +428,7 @@ export async function startRelay(options = {}) {
       fail(socket, "not-seated", "You are not seated in a hall.");
       return;
     }
-    if (!isSquareId(msg.from) || !isSquareId(msg.to) || !isPromotionPiece(msg.promotion)) {
+    if (!rules.isMove(msg)) {
       fail(socket, "bad-message", "Malformed move.");
       return;
     }
