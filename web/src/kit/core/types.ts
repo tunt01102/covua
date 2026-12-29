@@ -7,9 +7,9 @@
  * which game they are carrying.
  */
 
-import type { ClockState, DemoOptions, Difficulty, GameMode, GameStatus, RuleSet, ViolationCount } from "../../core/types";
+import type { Difficulty } from "../../core/types";
 
-export type { ClockState, DemoOptions, Difficulty, GameMode, GameStatus, RuleSet, ViolationCount };
+export type { Difficulty };
 
 /** The two seats. Red is "w" in xiangqi; Black and White are themselves in Go. */
 export type Side = "w" | "b";
@@ -108,41 +108,4 @@ export interface Scoring {
   /** Owner of every point: 0 nobody, 1 Black, 2 White. */
   owner: ArrayLike<number>;
   accepted: { w: boolean; b: boolean };
-}
-
-export interface KitResult extends Outcome {}
-
-export interface KitSnapshot {
-  status: GameStatus;
-  mode: GameMode;
-  difficulty: Difficulty;
-  playerColor: Side;
-  turn: Side;
-  phase: "play" | "scoring";
-  /** Position code the game started from. */
-  start: string;
-  fen: string;
-  inCheck: boolean;
-  thinking: boolean;
-  busy: boolean;
-  result: KitResult | null;
-  moves: MoveRecord[];
-  /** Everything taken so far, oldest first. */
-  captured: Piece[];
-  scoring: Scoring | null;
-  clock: ClockState;
-  canUndo: boolean;
-  demo: DemoOptions | null;
-  paused: boolean;
-  demoRound: number;
-  networkReady: boolean;
-  rules: RuleSet;
-  violations: ViolationCount;
-}
-
-/** Everything the renderer needs to perform one action. */
-export interface KitMoveEvent {
-  record: MoveRecord;
-  ply: number;
-  isGameOver: boolean;
 }

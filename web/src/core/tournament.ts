@@ -316,6 +316,8 @@ export interface MoveNote {
    * (agreeing on the count in Go).
    */
   by?: Faction | null;
+  /** `better` in each language, for games that write their moves differently in each. */
+  betterText?: Words;
 }
 
 export interface Violation {

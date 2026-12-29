@@ -148,10 +148,15 @@ async function drain(): Promise<void> {
       continue;
     }
     analyst ??= definition.createAnalyst();
-    const notes = await analyst.analyse(game.sans, (done) => {
-      progress.set(job.gameId, done);
-      notify();
-    });
+    const tier = findTournament(job.profileId, job.tournamentId)?.tier;
+    const notes = await analyst.analyse(
+      game.sans,
+      (done) => {
+        progress.set(job.gameId, done);
+        notify();
+      },
+      tier,
+    );
     // Read the event again: the player may have moved on a round while the engine worked.
     const latest = findTournament(job.profileId, job.tournamentId);
     if (notes && latest) {

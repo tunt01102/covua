@@ -3,6 +3,7 @@
  * winning runs and simply keeping at it. What a game adds of its own - how fast
  * is fast, and the feats only its rules allow - goes in between.
  */
+import { SCHOOL_TITLE_EN } from "@game/messages";
 import type { Badge, MatchBadge, MatchSummary } from "../../core/progress";
 import type { Difficulty } from "../../core/types";
 
@@ -174,7 +175,7 @@ export const SCHOOL_BADGES: readonly Badge[] = [
     id: "school-all",
     group: "school",
     icon: "ScrollText",
-    title: { vi: "Tốt nghiệp trường cờ", en: "Chess School Graduate" },
+    title: { vi: "Tốt nghiệp trường cờ", en: `${SCHOOL_TITLE_EN} Graduate` },
     how: { vi: "Hoàn thành tất cả bài học", en: "Complete every lesson" },
   },
   {

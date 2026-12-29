@@ -113,7 +113,7 @@ export class OnlineBridge {
       this.client.on("over", ({ result, state }) => {
         this.enqueue(async () => {
           // Land on the authoritative final position before showing the result.
-          if (this.controller.syncToFen(state.fen)) this.handlers.onResync();
+          this.correct(state);
           this.controller.applyRemoteResult(toLocalResult(result));
         });
       }),
@@ -185,12 +185,21 @@ export class OnlineBridge {
     this.handlers.onResync();
   }
 
+  /** Takes the relay's game over ours wherever the two differ. */
+  private correct(state: WireGameState): void {
+    const corrected =
+      state.start && this.controller.syncToRecord
+        ? this.controller.syncToRecord(state.start, state.moves.map((move) => move.from), state.moves.map((move) => move.color))
+        : this.controller.syncToFen(state.fen);
+    if (corrected) this.handlers.onResync();
+  }
+
   /** Applies a full authoritative snapshot without animating. */
   private reconcile(state: WireGameState): void {
     if (!this.started) return;
     this.controller.setNetworkReady(state.players.length === 2);
     this.appliedPlies = Math.max(this.appliedPlies, state.moves.length);
-    if (this.controller.syncToFen(state.fen)) this.handlers.onResync();
+    this.correct(state);
     this.controller.applyRemoteClock({
       enabled: state.clock.enabled,
       initialMs: state.clock.initialMs,

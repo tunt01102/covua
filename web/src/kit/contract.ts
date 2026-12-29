@@ -17,7 +17,10 @@ import type { EraId } from "../scene/eras";
 import type { QualityPreset } from "../scene/quality";
 
 /** A game in progress, as the interface sees it. */
-export type ControllerLike = Pick<GameController, keyof GameController>;
+export type ControllerLike = Pick<GameController, keyof GameController> & {
+  /** Rebuilds the game from the relay's record, where the relay keeps one. True when ours differed. */
+  syncToRecord?(start: string, actions: readonly string[], by: readonly Faction[]): boolean;
+};
 
 /** The 3D board, as the interface sees it. */
 export type SceneLike = Pick<
@@ -64,7 +67,7 @@ export interface SceneOptions {
 export interface AnalystLike {
   /** "stockfish" = the strong engine; "builtin" = the stand-in, whose verdicts are rough. */
   readonly engine: "stockfish" | "builtin";
-  analyse(record: readonly string[], onProgress?: (done: number) => void): Promise<MoveNote[] | null>;
+  analyse(record: readonly string[], onProgress?: (done: number) => void, tier?: TierId): Promise<MoveNote[] | null>;
 }
 
 /** One position of a recorded game. */

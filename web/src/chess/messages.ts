@@ -6,6 +6,7 @@ export const STORAGE_PREFIX = "covua";
 export const SETTINGS_PREFIX = "kg";
 /** Completes the teacher's English lines: "Welcome to the ...!" */
 export const SCHOOL_NAME_EN = "chess school";
+export const SCHOOL_TITLE_EN = "Chess School";
 
 /** Lines that replace the shared dictionary's. Chess wrote the dictionary, so it has none. */
 export const GAME_TEXT: Record<"vi" | "en", Record<string, string>> = { vi: {}, en: {} };

@@ -638,7 +638,7 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
               — {mover === record.playerColor ? L("your move", "nước của bạn") : L("opponent's move", "nước của đối thủ")}
               {note.better ? (
                 <span className="block text-[#d8c8a4]">
-                  {L("Better was", "Nên đi")} <b>{note.better}</b>
+                  {L("Better was", "Nên đi")} <b>{note.betterText ? pick(note.betterText) : note.better}</b>
                 </span>
               ) : null}
             </p>
