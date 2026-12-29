@@ -46,6 +46,32 @@ export interface Chapter {
   title: Words;
 }
 
+interface StepOptions {
+  fen?: string;
+  /** The opponent's scripted answer. */
+  reply?: string;
+  /** Other moves that are just as right as the first. Only for a step nothing carries on from. */
+  also?: string[];
+}
+
+/** The points an action touches: "h3e3" is two, "D4" one, "pass" none. */
+export const pointsOf = (action: string): string[] => action.match(/^[a-i]\d+|[a-i]\d+$|^[A-HJ-T]\d+$/g) ?? [];
+
+/** A step answered by one move: the hint lights that move. */
+export function play(vi: string, en: string, action: string, { fen, reply, also = [] }: StepOptions = {}): Step {
+  return { ...(fen ? { fen } : {}), say: { vi, en }, goal: { kind: "move", accept: [action, ...also] }, hint: pointsOf(action), ...(reply ? { reply } : {}) };
+}
+
+/** A step answered by any move that wins at once; `action` is the one the hint lights. */
+export function win(vi: string, en: string, action: string, fen?: string): Step {
+  return { ...(fen ? { fen } : {}), say: { vi, en }, goal: { kind: "win" }, hint: pointsOf(action) };
+}
+
+/** A step answered by any move of this kind of piece. */
+export function anyMove(vi: string, en: string, piece: string, action: string, fen: string): Step {
+  return { fen, say: { vi, en }, goal: { kind: "piece", piece }, hint: pointsOf(action) };
+}
+
 export interface School {
   LESSONS: readonly Lesson[];
   LESSON_IDS: readonly string[];

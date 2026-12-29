@@ -23,6 +23,8 @@ const RELAY_TARGET = process.env.MULTIPLAYER_TARGET ?? `http://localhost:${RELAY
 
 /** Folders of static files that a build needs besides its own public/. */
 const SHARED: [from: string, to: string, only?: RegExp][] = [["public/audio", "audio"]];
+// The voice that says the learner's name in English (tools/voice/fetch-model.mjs); the system's voice stands in for it.
+if (fs.existsSync(path.join(here, "public/voice-model"))) SHARED.push(["public/voice-model", "voice-model"]);
 if (game === "go") SHARED.push(["node_modules/onnxruntime-web/dist", "engine/ort", /^ort-wasm-simd-threaded\.(mjs|wasm)$/]);
 
 function sharedFiles(): Plugin {
@@ -36,7 +38,7 @@ function sharedFiles(): Plugin {
           const name = path.normalize(url.slice(to.length + 2));
           const file = path.join(here, from, name);
           if (name.startsWith("..") || (only && !only.test(name)) || !fs.existsSync(file)) continue;
-          response.setHeader("content-type", { ".mp3": "audio/mpeg", ".mjs": "text/javascript", ".wasm": "application/wasm" }[path.extname(name)] ?? "application/octet-stream");
+          response.setHeader("content-type", { ".mp3": "audio/mpeg", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json" }[path.extname(name)] ?? "application/octet-stream");
           fs.createReadStream(file).pipe(response);
           return;
         }

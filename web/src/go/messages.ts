@@ -4,6 +4,8 @@ export const STORAGE_PREFIX = "covay";
 export const SETTINGS_PREFIX = "covay";
 export const SCHOOL_NAME_EN = "Go school";
 export const SCHOOL_TITLE_EN = "Go School";
+/** What the teacher says when the hint button is pressed. */
+export const HINT_LINE = { vi: "Hãy nhìn điểm đang sáng nhé.", en: "Look at the glowing point." };
 
 export const GAME_TEXT: Record<"vi" | "en", Record<string, string>> = {
   vi: {

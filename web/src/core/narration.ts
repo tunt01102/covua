@@ -15,7 +15,7 @@
  */
 
 import { LESSONS, type Lesson } from "@game/lessons";
-import { SCHOOL_NAME_EN } from "@game/messages";
+import { HINT_LINE, SCHOOL_NAME_EN } from "@game/messages";
 import type { Words } from "./progress";
 
 export type VoiceLang = "vi" | "en";
@@ -87,8 +87,8 @@ export const REACTIONS: Record<ReactionId, Reaction> = {
     named: { vi: "Gần đúng rồi, {name}. Thử thêm lần nữa nào!", en: "So close, {name}. Have another go!" },
   },
   hint: {
-    plain: { vi: "Hãy nhìn hai ô đang sáng nhé.", en: "Look at the two glowing squares." },
-    named: { vi: "{name} hãy nhìn hai ô đang sáng nhé.", en: "{name}, look at the two glowing squares." },
+    plain: HINT_LINE,
+    named: { vi: `{name} ${HINT_LINE.vi[0].toLowerCase()}${HINT_LINE.vi.slice(1)}`, en: `{name}, ${HINT_LINE.en[0].toLowerCase()}${HINT_LINE.en.slice(1)}` },
   },
   done: {
     plain: { vi: "Chúc mừng bạn đã hoàn thành bài học!", en: "Congratulations, you finished the lesson!" },

@@ -4,6 +4,8 @@ export const STORAGE_PREFIX = "cotuong";
 export const SETTINGS_PREFIX = "cotuong";
 export const SCHOOL_NAME_EN = "xiangqi school";
 export const SCHOOL_TITLE_EN = "Xiangqi School";
+/** What the teacher says when the hint button is pressed. */
+export const HINT_LINE = { vi: "Hãy nhìn hai điểm đang sáng nhé.", en: "Look at the two glowing points." };
 
 export const GAME_TEXT: Record<"vi" | "en", Record<string, string>> = {
   vi: {
