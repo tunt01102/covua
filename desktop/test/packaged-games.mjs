@@ -21,11 +21,12 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP = path.resolve(HERE, "..");
 const WEB = path.resolve(DESKTOP, "../web");
+const SERVER = path.resolve(DESKTOP, "../server");
 const { _electron } = createRequire(path.join(WEB, "package.json"))("playwright");
 
 const argv = process.argv.slice(2);
@@ -76,10 +77,8 @@ const check = (name, pass, detail = "") => {
 const running = [];
 /** Extra switches the app is started with; findDrawing() fills them in on a machine without a graphics card. */
 let drawing = [];
-/** Drawing on the processor: a frame can take a second, two windows several. */
+/** Drawing on the processor: a frame can take a second, and a second window starves the first. */
 let slow = false;
-/** Fewer pixels for a processor to draw. */
-const SMALL = [1024, 640];
 
 /** Finds a way of drawing 3D that works here: the machine's own, else one done in software. */
 async function findDrawing() {
@@ -108,7 +107,7 @@ async function findDrawing() {
   throw new Error("nothing further can be checked without 3D");
 }
 
-async function launch(label, [width, height] = [1280, 800]) {
+async function launch(label) {
   const env = { ...process.env, COVUA_GAME: DEV ? GAME : "" };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({
@@ -125,7 +124,7 @@ async function launch(label, [width, height] = [1280, 800]) {
   report.errors[label] = errors;
   const warnings = [];
   page.on("console", (message) => message.text().startsWith("[ui]") && warnings.push(message.text()));
-  await app.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setContentSize(...size), [width, height]);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
   await page.waitForURL(/^app:/, { waitUntil: "commit" });
   const root = new URL("/", page.url()).href;
   const get = (id) => page.getByTestId(id);
@@ -173,14 +172,8 @@ async function main() {
   if (argv.includes("--software-gl")) await findDrawing();
   const me = await launch("player");
   if (!argv.includes("--lan")) await alone(me);
-  if (slow) {
-    // Two windows drawn in full by the processor leave neither time to answer: start afresh, drawing lightly.
-    await me.app.close();
-    running.splice(running.indexOf(me), 1);
-    const host = await launch("host", SMALL);
-    await host.open("&quality=low");
-    await together(host);
-  } else await together(me);
+  if (slow) await againstScript(me);
+  else await together(me);
   const noisy = Object.values(report.errors).flat().filter((line) => !/GL_INVALID|Security Warning/.test(line));
   check("no errors in either window", noisy.length === 0, noisy.slice(0, 3).join(" | "));
 }
@@ -228,6 +221,13 @@ async function alone(me) {
   check("the strongest level answers a move", Boolean(reply), reply ? "" : "no reply in 90 s");
   await delay(1500);
   await me.shot("02-game");
+  const frames = await page.evaluate(() => new Promise((done) => {
+    let count = 0;
+    const from = performance.now();
+    const step = () => (performance.now() - from > 5000 ? done((count / (performance.now() - from)) * 1000) : ((count += 1), requestAnimationFrame(step)));
+    requestAnimationFrame(step);
+  }));
+  console.log(`    ${frames.toFixed(1)} frames a second, cores: ${os.availableParallelism()}`);
 
   // --------------------------------------------------- a game that ends
   await me.open(`&play=1&fen=${encodeURIComponent(spec.won.fen)}`);
@@ -360,9 +360,9 @@ async function brightness(one) {
 /** Two copies of the app, one game over the network. */
 async function together(me) {
   const { page, get } = me;
-  const guest = await launch("guest", slow ? SMALL : undefined);
+  const guest = await launch("guest");
   for (const [who, name] of [[me, "Chu Nha"], [guest, "Khach"]]) {
-    await who.open(slow ? "&quality=low" : "");
+    await who.open();
     await who.menu();
     await who.page.locator('[data-testid="main-menu"] .mc-chip:has(svg.lucide-network), [data-testid="main-menu"] .mc-chip:has(svg.lucide-globe)').first().click();
     await who.get("menu-start").click();
@@ -378,7 +378,7 @@ async function together(me) {
   await guest.get("lobby-primary").click();
   await Promise.all([get("lan-host-info").waitFor({ state: "detached" }), guest.get("lobby-tab-join").waitFor({ state: "detached" })]);
   check("a second copy joins by typing the host's address", true, address);
-  await delay(slow ? 15_000 : 4000);
+  await delay(4000);
   let same = await me.standing();
   // Either player may have drawn the first side: whoever moves changes both boards.
   for (const [index, points] of spec.lan.entries()) {
@@ -386,12 +386,12 @@ async function together(me) {
     let moved = null;
     for (const mover of movers) {
       await mover.tap(points);
-      moved = await mover.changed(same, slow ? 45_000 : 4000);
+      moved = await mover.changed(same, 4000);
       if (moved) break;
     }
     await delay(2500);
     let [here, there] = [await me.standing(), await guest.standing()];
-    for (let i = 0; i < (slow ? 90 : 30) && here !== there; i += 1) {
+    for (let i = 0; i < 30 && here !== there; i += 1) {
       await delay(1000);
       [here, there] = [await me.standing(), await guest.standing()];
     }
@@ -407,18 +407,18 @@ async function together(me) {
     for (let passes = 0; passes < 2; passes += 1) {
       const mover = (await get("go-pass").isEnabled()) ? me : guest;
       await mover.get("go-pass").click();
-      await delay(slow ? 6000 : 1500);
+      await delay(1500);
     }
     await Promise.all(both.map((one) => one.get("go-count").waitFor()));
     const count = async (one) => `${await one.get("go-count").getAttribute("data-black")}-${await one.get("go-count").getAttribute("data-white")}`;
     const alive = await count(me);
     await guest.tap(["C3"]);
-    await delay(slow ? 8000 : 1500);
+    await delay(1500);
     const marked = [await count(me), await count(guest)];
     check("a stone marked dead by one player changes the count of both", marked[0] === marked[1] && marked[0] !== alive, `${alive} -> ${marked.join(" / ")}`);
     await me.shot("12-lan-counting");
     await get("go-accept").click();
-    await delay(slow ? 6000 : 1500);
+    await delay(1500);
     check("one player alone cannot close the count", !(await get("game-over").isVisible().catch(() => false)));
     await guest.get("go-accept").click();
   } else {
@@ -431,6 +431,120 @@ async function together(me) {
   await guest.shot("13-lan-over");
 }
 
+/** The other player of a network game, without a window: speaks to a relay as the app does. */
+async function scripted(url) {
+  const { default: WebSocket } = await import(pathToFileURL(createRequire(path.join(SERVER, "package.json")).resolve("ws")).href);
+  const socket = new WebSocket(url);
+  const inbox = [];
+  socket.on("message", (raw) => inbox.push(JSON.parse(raw.toString("utf8"))));
+  await new Promise((resolve, reject) => socket.once("open", resolve).once("error", reject));
+  return {
+    send: (message) => socket.send(JSON.stringify(message)),
+    move: (action) => socket.send(JSON.stringify({ t: "move", from: action, to: action, promotion: null })),
+    close: () => socket.close(),
+    async next(type) {
+      for (let waited = 0; waited < 120_000; waited += 50) {
+        const at = inbox.findIndex((message) => message.t === type);
+        if (at >= 0) return inbox.splice(at, 1)[0];
+        await delay(50);
+      }
+      throw new Error(`the scripted player got no "${type}", only: ${inbox.map((message) => `${message.t} ${message.code ?? ""}`).join(", ")}`);
+    },
+  };
+}
+
+/**
+ * The network game where the processor does the drawing: two 3D windows starve each other there,
+ * so the app plays a scripted player, once as the host and once as the guest.
+ */
+async function againstScript(me) {
+  const { page, get } = me;
+  const server = (file) => import(pathToFileURL(path.join(SERVER, file)).href);
+  const [{ startRelay }, { rulesFor }, { PROTOCOL_VERSION: v }, { lanAddresses }] = await Promise.all(["relay.js", "boardRoom.js", "protocolConstants.js", "lanAddresses.js"].map(server));
+  const first = GAME === "go" ? "b" : "w";
+  const board = () => page.evaluate(() => window.__stage.controller.getSnapshot().fen);
+
+  for (const role of ["host", "guest"]) {
+    await me.open();
+    await me.menu();
+    await page.locator('[data-testid="main-menu"] .mc-chip:has(svg.lucide-network), [data-testid="main-menu"] .mc-chip:has(svg.lucide-globe)').first().click();
+    await get("menu-start").click();
+    await get("lobby-tab-host").waitFor();
+    await page.locator(".mc-input").first().fill("May that");
+    let relay = null;
+    let other;
+    let seated;
+    if (role === "host") {
+      await get("lobby-primary").click();
+      const address = (await page.locator('[data-testid="lan-host-addresses"] li').first().innerText()).trim();
+      await me.shot("09-host");
+      // What the join screen does with a typed address: ask it for its open hall.
+      let rooms = [];
+      for (let i = 0; i < 60 && !rooms.length; i += 1) {
+        rooms = (await (await fetch(`http://${address}/lan`)).json()).rooms;
+        await delay(500);
+      }
+      other = await scripted(`ws://${address}`);
+      other.send({ t: "join", v, name: "Script", code: rooms[0]?.code });
+      seated = await other.next("seated");
+      check("the app hosts, and another player joins at the address it shows", true, address);
+    } else {
+      relay = await startRelay({ host: "0.0.0.0", port: 0, lanInfo: true, log: () => {}, rules: rulesFor(GAME) });
+      other = await scripted(`ws://127.0.0.1:${relay.port}`);
+      other.send({ t: "create", v, name: "Script", seat: first, clockMinutes: null, setup: GAME === "go" ? "9" : undefined });
+      seated = await other.next("seated");
+      const address = `${lanAddresses()[0].address}:${relay.port}`;
+      await get("lobby-tab-join").click();
+      await get("lan-address-input").fill(address);
+      await get("lobby-primary").click();
+      await get("lobby-tab-join").waitFor({ state: "detached" });
+      check("the app joins another player's hall by its address", true, address);
+    }
+    await get("lobby-tab-host").waitFor({ state: "detached" });
+    await delay(5000);
+
+    for (const [index, points] of spec.lan.entries()) {
+      const scriptMoves = (seated.color === first) === (index === 0);
+      if (scriptMoves) other.move(points.join(""));
+      else await me.tap(points);
+      const { move } = await other.next("moved");
+      let fen = await board();
+      for (let i = 0; i < 60 && fen !== move.fen; i += 1) {
+        await delay(500);
+        fen = await board();
+      }
+      check(`as ${role}: ${scriptMoves ? "the other player's" : "the app's"} move ${points.join("-")} is on both boards`, fen === move.fen && move.from === points.join(""), fen === move.fen ? "" : `${fen} / ${move.fen}`);
+      await delay(4000);
+    }
+    await me.shot(`10-lan-as-${role}`);
+
+    if (GAME === "go") {
+      for (let index = 0; index < 2; index += 1) {
+        if ((seated.color === first) === (index === 0)) other.move("pass");
+        else await get("go-pass").click();
+        await other.next("moved");
+      }
+      await get("go-count").waitFor();
+      other.move("mark C3");
+      await other.next("moved");
+      await delay(3000);
+      await get("go-accept").click();
+      await other.next("moved");
+      other.move("accept");
+    } else if (role === "host") other.send({ t: "resign" });
+    else await page.locator("button:has(svg.lucide-flag)").first().click();
+    const { result } = await other.next("over");
+    await get("game-over").waitFor();
+    await delay(2000);
+    const text = (await get("game-over").innerText()).split("\n").filter(Boolean).slice(0, 3).join(" / ");
+    const words = { b: "ĐEN THẮNG", w: GAME === "go" ? "TRẮNG THẮNG" : "ĐỎ THẮNG" }[result.winner];
+    check(`as ${role}: the game ends for both with the same winner`, text.toUpperCase().includes(words), `${JSON.stringify(result)} | ${text}`);
+    await me.shot(`13-lan-over-as-${role}`);
+    other.close();
+    await relay?.close();
+  }
+}
+
 try {
   const limit = Number(option("--minutes") ?? 20);
   await Promise.race([main(), delay(limit * 60_000).then(() => Promise.reject(new Error(`not finished after ${limit} minutes: a window has stopped answering`)))]);
@@ -440,6 +554,12 @@ try {
     // A window that no longer answers must not keep the report from being written.
     const words = await Promise.race([one.page.evaluate(() => document.body.innerText).catch(String), delay(10_000).then(() => "(the window does not answer)")]);
     console.log(`    ${one.label} shows: ${words.replace(/\s+/g, " ").slice(0, 500)}`);
+    // Hung or starved? A busy process says one, a whole machine at its limit the other.
+    const state = one.app.evaluate(({ app, BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      return { visible: window?.isVisible(), focused: window?.isFocused(), cpu: app.getAppMetrics().map((part) => `${part.name ?? part.type} ${Math.round(part.cpu.percentCPUUsage)}%`) };
+    });
+    console.log(`    ${one.label} is: ${await Promise.race([state.then(JSON.stringify, String), delay(10_000).then(() => "(the main process does not answer either)")])}`);
     await Promise.race([one.shot(`failure-${one.label}`).catch(() => {}), delay(20_000)]);
   }
 } finally {
