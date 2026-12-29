@@ -9,7 +9,7 @@
  *   node test/packaged-games.mjs --game go --app "C:\path\to\Co Vay Chien Binh.exe"
  *   node test/packaged-games.mjs --game go --dev        (electron . , not packaged)
  *
- * --software-gl draws without a graphics card, for build machines that have none.
+ * --software-gl falls back to drawing in software, for build machines without a graphics card.
  *
  * Screenshots and a JSON report go to desktop/evidence/<game>-<platform>/.
  * Playwright comes from ../web/node_modules.
@@ -70,12 +70,39 @@ const check = (name, pass, detail = "") => {
 };
 
 const running = [];
+/** Extra switches the app is started with; findDrawing() fills them in on a machine without a graphics card. */
+let drawing = [];
+
+/** Finds a way of drawing 3D that works here: the machine's own, else one done in software. */
+async function findDrawing() {
+  const ways = [
+    [],
+    ["--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"],
+    ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    ["--use-angle=d3d11-warp", "--ignore-gpu-blocklist"],
+  ];
+  for (drawing of ways) {
+    const one = await launch("drawing");
+    const renderer = await one.page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      const info = gl?.getExtension("WEBGL_debug_renderer_info");
+      return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : null;
+    });
+    running.splice(running.indexOf(one), 1);
+    delete report.errors.drawing;
+    await one.app.close();
+    if (renderer) return check("this machine can draw the board", true, `${renderer} ${drawing.join(" ")}`);
+  }
+  check("this machine can draw the board", false, "no WebGL 2, with or without a graphics card");
+  throw new Error("nothing further can be checked without 3D");
+}
+
 async function launch(label) {
   const env = { ...process.env, COVUA_GAME: DEV ? GAME : "" };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({
     executablePath: EXECUTABLE,
-    args: [...(DEV ? [DESKTOP] : []), ...(argv.includes("--software-gl") ? ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : []), `--user-data-dir=${mkdtempSync(path.join(os.tmpdir(), "covua-game-"))}`],
+    args: [...(DEV ? [DESKTOP] : []), ...drawing, `--user-data-dir=${mkdtempSync(path.join(os.tmpdir(), "covua-game-"))}`],
     env,
     timeout: 120_000,
   });
@@ -130,6 +157,7 @@ async function launch(label) {
 }
 
 async function main() {
+  if (argv.includes("--software-gl")) await findDrawing();
   const me = await launch("player");
   const { page, get } = me;
 
