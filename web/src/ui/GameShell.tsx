@@ -906,7 +906,8 @@ export function GameShell() {
         ) : null}
 
         {phase === "playing" && online ? (
-          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2">
+          // Under the top bar: the clocks sit in the middle of it once the game runs.
+          <div className="pointer-events-none absolute left-1/2 top-[5.25rem] z-20 -translate-x-1/2">
             <span className="mc-net" data-state={netStatus}>
               <span className="mc-net-dot" />
               {netStatus === "connected"
