@@ -258,6 +258,21 @@ async function alone(me) {
   await delay(1500);
   check("a move can be taken back", (await me.standing()) === before);
 
+  // A graphics card that restarts (sleep, a driver update) takes the picture away for a moment.
+  const before3d = await brightness(me);
+  await page.evaluate(() => {
+    const card = window.__stage.renderer.getContext().getExtension("WEBGL_lose_context");
+    card.loseContext();
+    setTimeout(() => card.restoreContext(), 1500);
+  });
+  await delay(6000);
+  const after3d = await brightness(me);
+  await me.shot("04a-after-losing-3d");
+  const alike = before3d.every((value, i) => Math.abs(value - after3d[i]) < 12);
+  check("the picture comes back after the graphics card restarts", alike, `${before3d.join(" ")} -> ${after3d.join(" ")}`);
+  await me.tap(spec.lan[0]);
+  check("and the game goes on", Boolean(await me.changed(before, 10_000)));
+
   // ------------------------------------------------------------- the showcase
   await me.open();
   await me.menu();
@@ -311,6 +326,19 @@ async function alone(me) {
   await me.shot("08-review");
   check("the review analyses the round", true, (await get("review-summary").innerText()).replace(/\n+/g, " / ").slice(0, 160));
 
+}
+
+/** How bright the window is, in a 4 by 3 grid. */
+async function brightness(one) {
+  const picture = (await one.page.screenshot({ timeout: 120_000 })).toString("base64");
+  return one.page.evaluate(async (data) => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 4, height: 3 });
+    const pen = canvas.getContext("2d");
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), 0, 0, 4, 3);
+    const { data: rgba } = pen.getImageData(0, 0, 4, 3);
+    return Array.from({ length: 12 }, (_, i) => Math.round((rgba[i * 4] + rgba[i * 4 + 1] + rgba[i * 4 + 2]) / 3));
+  }, picture);
 }
 
 /** Two copies of the app, one game over the network. */

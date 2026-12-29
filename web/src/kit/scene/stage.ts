@@ -789,9 +789,14 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
   };
 
   private onContextRestored = (): void => {
+    // The sky the metal and lacquer reflect was drawn on the card, and went with it.
+    const previous = this.scene.environment;
+    this.scene.environment = buildEnvironmentMap(this.renderer, ARENA_LOOKS[this.arena]);
+    disposeEnvironment(previous);
     this.postfx.setPreset(this.preset);
     this.handleResize();
     this.start();
+    this.callbacks.onContextRestored?.();
   };
 
   protected mood(snapshot: GameSnapshot, tense: boolean): void {

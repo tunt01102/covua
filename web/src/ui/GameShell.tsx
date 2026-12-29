@@ -212,6 +212,7 @@ export function GameShell() {
           },
           onFps: (value) => setFps(value),
           onContextLost: () => setContextLost(true),
+          onContextRestored: () => setContextLost(false),
           onCameraFlipped: (flipped) => setCameraFlipped(flipped),
           onTacticalView: (active) => setTactical(active),
           onDuel: (next) => setDuel(next),

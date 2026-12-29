@@ -43,6 +43,8 @@ export interface SceneCallbacks {
   onQualityAdjusted: (preset: QualityPreset) => void;
   onFps: (fps: number) => void;
   onContextLost: () => void;
+  /** The 3D view is back and drawing again. */
+  onContextRestored?: () => void;
   onCameraFlipped?: (flipped: boolean) => void;
   onTacticalView?: (active: boolean) => void;
   /** A capture duel has started (who is fighting whom) or ended (null). */
@@ -4814,9 +4816,14 @@ export class SceneEngine {
   };
 
   private onContextRestored = (): void => {
+    // The sky the metal and lacquer reflect was drawn on the card, and went with it.
+    const previous = this.scene.environment;
+    this.scene.environment = buildEnvironmentMap(this.renderer, ARENA_LOOKS[this.arena]);
+    disposeEnvironment(previous);
     this.postfx.setPreset(this.preset);
     this.handleResize();
     this.start();
+    this.callbacks.onContextRestored?.();
   };
 
   /**
