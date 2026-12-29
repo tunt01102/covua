@@ -59,6 +59,8 @@ export class Xiangqi {
   get(square: string): { kind: XiangqiKind; color: Side } | null;
   pieces(): XiangqiPiece[];
   inCheck(): boolean;
+  /** Legal moves as from * 90 + to. */
+  legalCodes(): number[];
   legal(from?: string): string[];
   play(action: string, side?: Side): XiangqiRecord | null;
   undo(): XiangqiRecord | null;
