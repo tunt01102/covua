@@ -6,6 +6,17 @@ import type { MessageKey } from "./vi";
  */
 export const en: Record<MessageKey, string> = {
   // ------------------------------------------------------------------ app
+  "menu.school": "Learn Chess",
+  "school.blurb": "Learn chess step by step, from how each piece moves to openings, attack, defence and endgames. {name} has finished {done} of {total} lessons.",
+  "school.yourMove": "Your move: click a piece, then the square to move it to.",
+  "menu.setup": "Board size",
+  "reason.material": "No piece left that can cross the river: a draw",
+  "reason.perpetual": "Checked without end: the checking side loses",
+  "reason.repetition": "The position came up three times: a draw",
+  "reason.quiet": "Too long without a capture: a draw",
+  "reason.score": "Counted at the end of the game",
+  "review.engine.builtin": "Analysed by the game's own small engine (Stockfish was not available), so the verdicts are rough.",
+  "review.engine.strong": "Analysed by Stockfish with a short think per move: a guide, not a final verdict.",
   "app.title": "Chess Warriors",
   "app.docTitle": "Chess Warriors — 3D Chess",
   "lang.label": "Language",

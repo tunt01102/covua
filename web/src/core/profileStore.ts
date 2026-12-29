@@ -6,11 +6,12 @@
  * Storage can be missing or throw (private windows, blocked site data); the
  * store then simply keeps working in memory for the session.
  */
+import { STORAGE_PREFIX } from "@game/messages";
 import { useSyncExternalStore } from "react";
 import { createProfile, reviveProfile, type Profile } from "./progress";
 import { removeTournaments } from "./tournamentStore";
 
-export const PROFILES_KEY = "covua.profiles.v1";
+export const PROFILES_KEY = `${STORAGE_PREFIX}.profiles.v1`;
 export const MAX_PROFILES = 8;
 
 export interface ProfileBook {

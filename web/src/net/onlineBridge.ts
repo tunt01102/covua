@@ -21,7 +21,7 @@
  * positions with no way back.
  */
 
-import type { GameController } from "../core/gameController";
+import type { ControllerLike } from "../kit/contract";
 import type { Faction, GameResult, PieceKind, SquareId } from "../core/types";
 import type { OnlineClient } from "./onlineClient";
 import type { WireEndReason, WireGameState, WireResult } from "./protocol";
@@ -34,7 +34,7 @@ function toLocalResult(result: WireResult): GameResult {
     // as far as the result screen is concerned.
     return { winner: result.winner, reason: "resignation" };
   }
-  return { winner: result.winner, reason };
+  return result.score ? { winner: result.winner, reason, score: result.score } : { winner: result.winner, reason };
 }
 
 export interface BridgeHandlers {
@@ -56,7 +56,7 @@ export class OnlineBridge {
 
   constructor(
     private readonly client: OnlineClient,
-    private readonly controller: GameController,
+    private readonly controller: ControllerLike,
     private readonly handlers: BridgeHandlers,
   ) {
     this.wire();
@@ -91,6 +91,7 @@ export class OnlineBridge {
             move.from as SquareId,
             move.to as SquareId,
             (move.promotion as PieceKind | null) ?? undefined,
+            move.color,
           );
           if (!played) {
             // Our local position could not accept a move the server accepted -
@@ -161,7 +162,17 @@ export class OnlineBridge {
       clockMinutes: state.clock.enabled ? state.clock.initialMs / 60_000 : null,
       // Rejoining mid-game lands directly on the live position rather than
       // replaying every animation from the opening.
-      fen: state.moves.length > 0 ? state.fen : null,
+      fen: state.start ?? (state.moves.length > 0 ? state.fen : null),
+      resume:
+        state.start && state.moves.length > 0
+          ? {
+              sans: state.moves.map((move) => move.from),
+              by: state.moves.map((move) => move.color),
+              whiteMs: state.clock.whiteMs,
+              blackMs: state.clock.blackMs,
+              violations: { illegal: 0, touch: 0 },
+            }
+          : undefined,
     });
     this.started = true;
     this.controller.setNetworkReady(state.players.length === 2);

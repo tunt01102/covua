@@ -14,6 +14,7 @@
  */
 import { useSyncExternalStore } from "react";
 
+import { GAME_TEXT, STORAGE_PREFIX } from "@game/messages";
 import type { Difficulty, Faction, PieceKind } from "../core/types";
 import { en } from "./en";
 import { vi, type MessageKey } from "./vi";
@@ -25,8 +26,9 @@ export type Translate = (key: MessageKey, vars?: Vars) => string;
 
 export const LANGS: readonly Lang[] = ["vi", "en"];
 export const DEFAULT_LANG: Lang = "vi";
-export const LANG_STORAGE_KEY = "covua.lang";
-export const DICTIONARIES: Record<Lang, Record<MessageKey, string>> = { vi, en };
+export const LANG_STORAGE_KEY = `${STORAGE_PREFIX}.lang`;
+/** The shared lines, with the game's own laid over them. */
+export const DICTIONARIES: Record<Lang, Record<MessageKey, string>> = { vi: { ...vi, ...GAME_TEXT.vi }, en: { ...en, ...GAME_TEXT.en } };
 
 function isLang(value: unknown): value is Lang {
   return value === "vi" || value === "en";

@@ -1,3 +1,4 @@
+import { SETTINGS_PREFIX } from "@game/messages";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Check, Globe, Loader2, LogIn, Swords, Wifi, X } from "lucide-react";
 
@@ -13,7 +14,9 @@ import {
 import { OnlineClient, relayAvailable, type ConnectionStatus } from "../net/onlineClient";
 import { isValidRoomCode, normaliseRoomCode, type SeatPreference } from "../net/protocol";
 import { Crest } from "./Heraldry";
-import { getLang, useT } from "../i18n";
+import { game } from "@game/definition";
+import { SIDES } from "@game/pieces";
+import { getLang, pick, sideName, useT } from "../i18n";
 
 export interface OnlineSession {
   client: OnlineClient;
@@ -146,7 +149,7 @@ const MANUAL_JOIN_ID = "manual";
 
 function readStoredName(): string {
   try {
-    return localStorage.getItem("kg.online.name") ?? "";
+    return localStorage.getItem(`${SETTINGS_PREFIX}.online.name`) ?? "";
   } catch {
     return "";
   }
@@ -171,6 +174,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
   const [name, setName] = useState(readStoredName);
   const [seat, setSeat] = useState<SeatPreference>("random");
   const [clock, setClock] = useState<number | null>(10);
+  const [setup, setSetup] = useState(game.setups?.initial);
   const [code, setCode] = useState(invite);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
   const [detail, setDetail] = useState<string | null>(null);
@@ -315,7 +319,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
   const persistName = useCallback((value: string) => {
     setName(value);
     try {
-      localStorage.setItem("kg.online.name", value);
+      localStorage.setItem(`${SETTINGS_PREFIX}.online.name`, value);
     } catch {
       /* private mode */
     }
@@ -326,7 +330,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
     setBusy(true);
     const playerName = name.trim() || "Challenger";
     if (!lan) {
-      client.host(playerName, seat, clock);
+      client.host(playerName, seat, clock, setup);
       return;
     }
     // Desktop: start the relay inside the app, then open the hall on it
@@ -342,13 +346,13 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
         }
         setLanHost(info);
         client.setUrl(info.url);
-        client.host(playerName, seat, clock);
+        client.host(playerName, seat, clock, setup);
       })
       .catch(() => {
         setError(LAN_COPY.hostFailed);
         setBusy(false);
       });
-  }, [client, lan, name, seat, clock]);
+  }, [client, lan, name, seat, clock, setup]);
 
   /** Joins a LAN host, discovered or typed: ask it for its open hall, then sit. */
   const joinLan = useCallback(
@@ -495,9 +499,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
 
             <div className="flex items-center justify-center gap-2 text-sm text-[#b7a88a]">
               <Crest faction={hosted.color} size={18} active />
-              {hosted.color === "w"
-                ? L("You play White", "Bạn cầm quân Trắng")
-                : L("You play Black", "Bạn cầm quân Đen")}
+              {L(`You play ${sideName(hosted.color)}`, `Bạn cầm quân ${sideName(hosted.color)}`)}
             </div>
 
             <div className="flex items-center justify-center gap-2 text-xs italic text-[#9c8b6c]">
@@ -549,7 +551,7 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                       {L("Your side", "Bạn cầm quân")}
                     </p>
                     <div className="grid grid-cols-3 gap-2">
-                      {(["w", "b", "random"] as SeatPreference[]).map((option) => (
+                      {([...SIDES, "random"] as SeatPreference[]).map((option) => (
                         <button
                           key={option}
                           type="button"
@@ -560,11 +562,24 @@ export function OnlineLobby({ onSeated, onClose }: OnlineLobbyProps) {
                           {option !== "random" ? (
                             <Crest faction={option} size={16} active={seat === option} />
                           ) : null}
-                          {option === "w" ? L("White", "Trắng") : option === "b" ? L("Black", "Đen") : L("Random", "Ngẫu nhiên")}
+                          {option === "random" ? L("Random", "Ngẫu nhiên") : sideName(option)}
                         </button>
                       ))}
                     </div>
                   </div>
+
+                  {game.setups ? (
+                    <div>
+                      <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">{pick(game.setups.title)}</p>
+                      <div className="grid grid-cols-3 gap-2" data-testid="lobby-setup">
+                        {game.setups.choices.map((choice) => (
+                          <button key={choice.id} type="button" className="mc-chip py-2.5" data-active={setup === choice.id} data-setup={choice.id} onClick={() => setSetup(choice.id)}>
+                            {choice.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
 
                   <div>
                     <p className="mc-display mb-2 text-[0.62rem] tracking-[0.3em] text-[#a89268]">

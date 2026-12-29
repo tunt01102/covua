@@ -3,6 +3,7 @@
  * rules read (see progress.ts). Pure: the shell supplies the three things the
  * board state cannot know - the game id, take-backs and thinking time.
  */
+import { matchFacts } from "@game/badges";
 import type { GameSnapshot } from "./types";
 import type { MatchSummary, Outcome } from "./progress";
 
@@ -12,7 +13,7 @@ export interface MatchTracking {
   thinkSeconds: number;
 }
 
-type FinishedGame = Pick<GameSnapshot, "status" | "mode" | "difficulty" | "playerColor" | "result" | "moves" | "captured">;
+type FinishedGame = Pick<GameSnapshot, "status" | "mode" | "difficulty" | "playerColor" | "result" | "moves" | "captured" | "setup">;
 
 /** Null unless this is a finished game against the computer. */
 export function summariseMatch(snapshot: FinishedGame, tracking: MatchTracking): MatchSummary | null {
@@ -36,5 +37,6 @@ export function summariseMatch(snapshot: FinishedGame, tracking: MatchTracking):
     promotions: mine.filter((move) => move.promotion !== null).length,
     castled: mine.some((move) => move.castle),
     piecesLost: snapshot.captured.filter((piece) => piece.color === me).map((piece) => piece.kind),
+    facts: matchFacts(snapshot),
   };
 }

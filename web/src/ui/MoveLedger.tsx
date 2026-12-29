@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ScrollText, Type } from "lucide-react";
 
+import { FIGURINE_SAMPLE, SIDES, resultToken, splitMove } from "@game/pieces";
 import { audio } from "../audio/audioManager";
 import type { Faction, GameResult, LedgerMove } from "../core/types";
 import { tOr, useT } from "../i18n";
-import { pieceGlyph } from "./Heraldry";
 
 interface MoveLedgerProps {
   moves: LedgerMove[];
@@ -19,36 +19,11 @@ interface MoveLedgerProps {
 
 interface LedgerRow {
   number: number;
-  white: LedgerMove | null;
-  black: LedgerMove | null;
+  first: LedgerMove | null;
+  second: LedgerMove | null;
 }
 
-const FIGURINES: Record<string, string> = {
-  K: pieceGlyph("k"),
-  Q: pieceGlyph("q"),
-  R: pieceGlyph("r"),
-  B: pieceGlyph("b"),
-  N: pieceGlyph("n"),
-};
-
-/** Splits SAN into a leading piece figurine, the body, and the check/mate suffix. */
-function splitSan(san: string): { figurine: string | null; body: string; suffix: string } {
-  const match = /([+#])$/.exec(san);
-  const suffix = match ? match[1] : "";
-  const core = suffix ? san.slice(0, -1) : san;
-  const head = core[0];
-  if (head && FIGURINES[head] && !core.startsWith("O-O")) {
-    return { figurine: FIGURINES[head], body: core.slice(1), suffix };
-  }
-  return { figurine: null, body: core, suffix };
-}
-
-function resultToken(result: GameResult | null): string | null {
-  if (!result) return null;
-  if (result.winner === "w") return "1 – 0";
-  if (result.winner === "b") return "0 – 1";
-  return "½ – ½";
-}
+const [FIRST, SECOND] = SIDES;
 
 export const MoveLedger = memo(function MoveLedger({
   moves,
@@ -70,10 +45,10 @@ export const MoveLedger = memo(function MoveLedger({
     const out: LedgerRow[] = [];
     for (const move of moves) {
       const last = out[out.length - 1];
-      if (move.color === "w" || !last || last.black !== null) {
-        out.push({ number: move.number, white: move.color === "w" ? move : null, black: move.color === "b" ? move : null });
+      if (move.color === FIRST || !last || last.second !== null) {
+        out.push({ number: move.number, first: move.color === FIRST ? move : null, second: move.color === SECOND ? move : null });
       } else {
-        last.black = move;
+        last.second = move;
       }
     }
     return out;
@@ -134,7 +109,7 @@ export const MoveLedger = memo(function MoveLedger({
   );
 
   const lastPly = moves.length - 1;
-  const token = resultToken(result);
+  const token = result ? resultToken(result) : null;
 
   return (
     <div className="mc-slate mc-goldleaf flex h-full flex-col overflow-hidden">
@@ -156,7 +131,7 @@ export const MoveLedger = memo(function MoveLedger({
               setFigurine((value) => !value);
             }}
           >
-            {figurine ? <Type size={12} /> : <span className="text-[0.78rem] leading-none">♞</span>}
+            {figurine ? <Type size={12} /> : <span className="text-[0.78rem] leading-none">{FIGURINE_SAMPLE}</span>}
           </button>
           <button
             type="button"
@@ -186,31 +161,31 @@ export const MoveLedger = memo(function MoveLedger({
         ) : (
           <>
             {rows.map((row, index) => (
-              <div key={row.number} className="mc-ledger-row" style={{ animationDelay: `${Math.min(index, 6) * 18}ms` }}>
+              <div key={index} className="mc-ledger-row" style={{ animationDelay: `${Math.min(index, 6) * 18}ms` }}>
                 <span className="mc-ledger-no">{row.number}</span>
                 <MoveCell
-                  move={row.white}
+                  move={row.first}
                   figurine={figurine}
-                  isLast={row.white?.ply === lastPly}
-                  isActive={row.white?.ply === activePly}
+                  isLast={row.first?.ply === lastPly}
+                  isActive={row.first?.ply === activePly}
                   onHover={hover}
                   onPick={pick}
-                  pending={playing && row.white === null && turn === "w"}
+                  pending={playing && row.first === null && turn === FIRST}
                   thinking={thinking}
                 />
                 <MoveCell
-                  move={row.black}
+                  move={row.second}
                   figurine={figurine}
-                  isLast={row.black?.ply === lastPly}
-                  isActive={row.black?.ply === activePly}
+                  isLast={row.second?.ply === lastPly}
+                  isActive={row.second?.ply === activePly}
                   onHover={hover}
                   onPick={pick}
-                  pending={playing && row.black === null && turn === "b"}
+                  pending={playing && row.second === null && turn === SECOND}
                   thinking={thinking}
                 />
               </div>
             ))}
-            {playing && turn === "w" ? (
+            {playing && turn === FIRST ? (
               <div className="mc-ledger-row">
                 <span className="mc-ledger-no">{rows.length + 1}</span>
                 <MoveCell
@@ -265,7 +240,7 @@ function MoveCell({ move, figurine, isLast, isActive, pending, thinking, onHover
     );
   }
 
-  const { figurine: glyph, body, suffix } = splitSan(move.san);
+  const { glyph, letter, body, suffix, suffixKind, tail } = splitMove(move);
 
   return (
     <button
@@ -274,19 +249,15 @@ function MoveCell({ move, figurine, isLast, isActive, pending, thinking, onHover
       data-last={isLast || undefined}
       data-active={isActive || undefined}
       data-side={move.color}
-      title={`${move.san} — ${move.from} → ${move.to}`}
+      title={move.from === move.to ? `${letter}${body}${suffix}` : `${move.san} — ${move.from} → ${move.to}`}
       onPointerEnter={() => onHover(move)}
       onFocus={() => onHover(move)}
       onClick={() => onPick(move)}
     >
       {glyph && figurine ? <span className="mc-ledger-glyph">{glyph}</span> : null}
-      <span>{glyph && !figurine ? `${sanLetter(move.san)}${body}` : body}</span>
-      {suffix ? <span className={suffix === "#" ? "mc-ledger-mate" : "mc-ledger-check"}>{suffix}</span> : null}
-      {move.promotion ? <span className="mc-ledger-promo">{pieceGlyph(move.promotion)}</span> : null}
+      <span>{glyph && !figurine ? `${letter}${body}` : body}</span>
+      {suffix ? <span className={suffixKind === "mate" ? "mc-ledger-mate" : "mc-ledger-check"}>{suffix}</span> : null}
+      {tail ? <span className="mc-ledger-promo">{tail}</span> : null}
     </button>
   );
-}
-
-function sanLetter(san: string): string {
-  return san[0];
 }

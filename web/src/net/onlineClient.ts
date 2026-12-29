@@ -12,6 +12,7 @@
  * to the same seat with the full move list replayed - it does not forfeit.
  */
 
+import { SETTINGS_PREFIX } from "@game/messages";
 import { Emitter } from "../core/emitter";
 import {
   HEARTBEAT_MS,
@@ -48,7 +49,7 @@ interface OnlineEvents {
   latency: { ms: number };
 }
 
-const STORAGE_KEY = "kg.online.seat";
+const STORAGE_KEY = `${SETTINGS_PREFIX}.online.seat`;
 
 /** Backoff schedule in ms. Caps out rather than growing without bound. */
 const BACKOFF_MS = [500, 1000, 2000, 4000, 8000, 12_000];
@@ -186,9 +187,9 @@ export class OnlineClient extends Emitter<OnlineEvents> {
     return this.seat !== null;
   }
 
-  host(name: string, seat: SeatPreference, clockMinutes: number | null): void {
+  host(name: string, seat: SeatPreference, clockMinutes: number | null, setup?: string): void {
     if (!this.guardRelay()) return;
-    this.pendingIntent = { t: "create", v: PROTOCOL_VERSION, name, seat, clockMinutes };
+    this.pendingIntent = { t: "create", v: PROTOCOL_VERSION, name, seat, clockMinutes, ...(setup ? { setup } : {}) };
     this.open();
   }
 

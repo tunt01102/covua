@@ -14,7 +14,8 @@
  * recorded clips, so a sentence cannot be reworded without re-recording it.
  */
 
-import { LESSONS, type Lesson } from "./lessons";
+import { LESSONS, type Lesson } from "@game/lessons";
+import { SCHOOL_NAME_EN } from "@game/messages";
 import type { Words } from "./progress";
 
 export type VoiceLang = "vi" | "en";
@@ -58,8 +59,8 @@ export const REACTIONS: Record<ReactionId, Reaction> = {
     named: { vi: "Chào {name}!", en: "Hello, {name}!" },
   },
   hall: {
-    plain: { vi: "Chào mừng bạn đến với Trường cờ! Hãy chọn một bài học nhé.", en: "Welcome to the chess school! Pick a lesson to begin." },
-    named: { vi: "Chào mừng {name} đến với Trường cờ! Hãy chọn một bài học nhé.", en: "Welcome to the chess school, {name}! Pick a lesson to begin." },
+    plain: { vi: "Chào mừng bạn đến với Trường cờ! Hãy chọn một bài học nhé.", en: `Welcome to the ${SCHOOL_NAME_EN}! Pick a lesson to begin.` },
+    named: { vi: "Chào mừng {name} đến với Trường cờ! Hãy chọn một bài học nhé.", en: `Welcome to the ${SCHOOL_NAME_EN}, {name}! Pick a lesson to begin.` },
   },
   praise1: {
     plain: { vi: "Giỏi lắm!", en: "Well done!" },
@@ -107,10 +108,10 @@ export const REACTIONS: Record<ReactionId, Reaction> = {
     named: { vi: "Tạm biệt, hẹn gặp {name} ở bài tập tiếp theo!", en: "Goodbye, {name}, see you in the next lesson!" },
   },
   byeLast: {
-    plain: { vi: "Bạn đã học xong cả Trường cờ. Tạm biệt, hẹn gặp bạn trên bàn cờ!", en: "You have finished the whole chess school. Goodbye, see you at the board!" },
+    plain: { vi: "Bạn đã học xong cả Trường cờ. Tạm biệt, hẹn gặp bạn trên bàn cờ!", en: `You have finished the whole ${SCHOOL_NAME_EN}. Goodbye, see you at the board!` },
     named: {
       vi: "{name} đã học xong cả Trường cờ. Tạm biệt, hẹn gặp {name} trên bàn cờ!",
-      en: "You have finished the whole chess school, {name}. Goodbye, see you at the board!",
+      en: `You have finished the whole ${SCHOOL_NAME_EN}, {name}. Goodbye, see you at the board!`,
     },
   },
 };

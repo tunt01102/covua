@@ -23,8 +23,7 @@
  * the rules that matter to a player (same score, no rematch, fair colours).
  */
 
-import type { Level } from "../ai/levels";
-import { LEVELS } from "../ai/levels";
+import { GRADE_LEVELS } from "@game/grades";
 import type { Words } from "./progress";
 import type { Difficulty, EndReason, Faction, TierId, ViolationCount } from "./types";
 
@@ -41,31 +40,30 @@ export interface Grade {
   base: Difficulty;
   /** Nominal rating, used for seeding and for games between two computers. */
   rating: number;
-  level: Level;
+  /** Engine settings, in whatever form this game's engine takes them. */
+  level: unknown;
   label: Words;
 }
 
-const DEEPEST = { engine: "builtin", depth: 5, budgetMs: 3200, quiescence: true, blunder: 0 } as const;
-
 export const GRADES: Record<GradeId, Grade> = {
-  beginner: { id: "beginner", base: "beginner", rating: 400, level: LEVELS.beginner, label: { vi: "Mới bắt đầu", en: "Beginner" } },
-  easy: { id: "easy", base: "easy", rating: 700, level: LEVELS.easy, label: { vi: "Dễ", en: "Easy" } },
-  medium: { id: "medium", base: "medium", rating: 1000, level: LEVELS.medium, label: { vi: "Trung bình", en: "Medium" } },
-  hard: { id: "hard", base: "hard", rating: 1400, level: LEVELS.hard, label: { vi: "Khó", en: "Hard" } },
+  beginner: { id: "beginner", base: "beginner", rating: 400, level: GRADE_LEVELS.beginner, label: { vi: "Mới bắt đầu", en: "Beginner" } },
+  easy: { id: "easy", base: "easy", rating: 700, level: GRADE_LEVELS.easy, label: { vi: "Dễ", en: "Easy" } },
+  medium: { id: "medium", base: "medium", rating: 1000, level: GRADE_LEVELS.medium, label: { vi: "Trung bình", en: "Medium" } },
+  hard: { id: "hard", base: "hard", rating: 1400, level: GRADE_LEVELS.hard, label: { vi: "Khó", en: "Hard" } },
   strong: {
     id: "strong",
     base: "hard",
     rating: 1800,
-    level: { engine: "stockfish", skill: 14, moveTimeMs: 800, fallback: { ...DEEPEST, depth: 4, budgetMs: 2400 } },
+    level: GRADE_LEVELS.strong,
     label: { vi: "Rất khó", en: "Very Hard" },
   },
-  expert: { id: "expert", base: "expert", rating: 2300, level: LEVELS.expert, label: { vi: "Chuyên gia", en: "Expert" } },
-  // Stockfish at full strength with twice the thinking time: as strong as this app can play.
+  expert: { id: "expert", base: "expert", rating: 2300, level: GRADE_LEVELS.expert, label: { vi: "Chuyên gia", en: "Expert" } },
+  // Full strength with twice the thinking time: as strong as this app can play.
   elite: {
     id: "elite",
     base: "expert",
     rating: 2700,
-    level: { engine: "stockfish", skill: 20, moveTimeMs: 3000, fallback: { ...DEEPEST } },
+    level: GRADE_LEVELS.elite,
     label: { vi: "Siêu đại kiện tướng", en: "Super Grandmaster" },
   },
 };
@@ -310,8 +308,14 @@ export interface MoveNote {
   loss: number;
   /** Engine score after the move, in centipawns for White. */
   cp: number;
-  /** The move the engine preferred (SAN), when it differs from the one played. */
+  /** The move the engine preferred, in notation, when it differs from the one played. */
   better: string | null;
+  /**
+   * Who made the move, "w" being the seat that opens the game. Left out where
+   * moves simply alternate; null for an action that is not a move at all
+   * (agreeing on the count in Go).
+   */
+  by?: Faction | null;
 }
 
 export interface Violation {

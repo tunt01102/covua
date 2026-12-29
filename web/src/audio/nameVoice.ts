@@ -14,6 +14,7 @@
  * already stored, and the narrator falls back when it is not there yet.
  */
 
+import { STORAGE_PREFIX } from "@game/messages";
 import { namedKey, namedLines, type VoiceLang } from "../core/narration";
 import "../net/desktopLan";
 
@@ -24,7 +25,7 @@ export interface ClipStore {
   set(key: string, bytes: ArrayBuffer): Promise<void>;
 }
 
-const DB_NAME = "covua-voice";
+const DB_NAME = `${STORAGE_PREFIX}-voice`;
 const STORE = "named";
 /** Roughly 25 learners' worth of lines; the oldest go first. */
 const MAX_STORED = 600;

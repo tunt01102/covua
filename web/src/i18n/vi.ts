@@ -7,6 +7,17 @@
  */
 export const vi = {
   // ------------------------------------------------------------------ app
+  "menu.school": "Học cờ",
+  "school.blurb": "Tự học cờ vua từng bước, từ cách đi của mỗi quân tới khai cuộc, tấn công, phòng thủ và tàn cuộc. {name} đã học xong {done}/{total} bài.",
+  "school.yourMove": "Đến lượt bạn: bấm vào quân cờ, rồi bấm vào ô muốn đi.",
+  "menu.setup": "Cỡ bàn",
+  "reason.material": "Hai bên không còn quân sang sông — hoà cờ",
+  "reason.perpetual": "Chiếu mãi không dừng — bên chiếu bị xử thua",
+  "reason.repetition": "Lặp lại thế cờ ba lần — hoà cờ",
+  "reason.quiet": "Quá lâu không ăn quân — hoà cờ",
+  "reason.score": "Tính điểm khi hết ván",
+  "review.engine.builtin": "Phân tích bằng bộ máy nhỏ của trò chơi (không khởi động được Stockfish) nên nhận định chỉ ở mức sơ bộ.",
+  "review.engine.strong": "Phân tích bằng Stockfish với thời gian nghĩ ngắn cho mỗi nước: để tham khảo, chưa phải kết luận cuối cùng.",
   "app.title": "Cờ Vua Chiến Binh",
   "app.docTitle": "Cờ Vua Chiến Binh — Cờ vua 3D",
   "lang.label": "Ngôn ngữ",

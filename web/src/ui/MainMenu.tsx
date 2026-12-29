@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { game } from "@game/definition";
+import { SIDES } from "@game/pieces";
 import { GraduationCap, Medal, Trophy } from "lucide-react";
 import { useActiveProfile } from "../core/profileStore";
 import { highestTrophy, rankFor } from "../core/progress";
@@ -17,6 +19,8 @@ export interface MatchConfig {
   playerColor: Faction;
   clockMinutes: number | null;
   demo?: DemoOptions;
+  /** Starting setup, for games that offer several. */
+  setup?: string;
 }
 
 interface MainMenuProps {
@@ -53,8 +57,9 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
   const t = useT();
   const [tab, setTab] = useState<Tab>("ai");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [playerColor, setPlayerColor] = useState<Faction>("w");
+  const [playerColor, setPlayerColor] = useState<Faction>(SIDES[0]);
   const [clock, setClock] = useState<number | null>(null);
+  const [setup, setSetup] = useState(game.setups?.initial);
   const [demoWhite, setDemoWhite] = useState<Difficulty>("medium");
   const [demoBlack, setDemoBlack] = useState<Difficulty>("hard");
   const [demoSpeed, setDemoSpeed] = useState(1);
@@ -71,6 +76,7 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
       playerColor,
       clockMinutes: tab === "demo" ? null : clock,
       demo: tab === "demo" ? { white: demoWhite, black: demoBlack, speed: demoSpeed, autoRematch: demoLoop } : undefined,
+      setup,
     });
   };
 
@@ -130,7 +136,7 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
               <div>
                 <p className={LABEL}>{t("menu.side")}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {(["w", "b"] as Faction[]).map((color) => (
+                  {SIDES.map((color) => (
                     <button
                       key={color}
                       type="button"
@@ -160,15 +166,12 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
                 {hintAfter}
               </p>
 
-              <div>
-                <p className={LABEL}>{t("menu.demo.white")}</p>
-                <LevelPicker value={demoWhite} onChange={setDemoWhite} />
-              </div>
-
-              <div>
-                <p className={LABEL}>{t("menu.demo.black")}</p>
-                <LevelPicker value={demoBlack} onChange={setDemoBlack} />
-              </div>
+              {SIDES.map((side) => (
+                <div key={side}>
+                  <p className={LABEL}>{t(side === "w" ? "menu.demo.white" : "menu.demo.black")}</p>
+                  <LevelPicker value={side === "w" ? demoWhite : demoBlack} onChange={side === "w" ? setDemoWhite : setDemoBlack} />
+                </div>
+              ))}
 
               <div>
                 <p className={LABEL}>{t("menu.demo.speed")}</p>
@@ -201,6 +204,19 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
               </button>
             </div>
           )}
+
+          {game.setups && tab !== "online" ? (
+            <div className="mt-4">
+              <p className={LABEL}>{pick(game.setups.title)}</p>
+              <div className="grid grid-cols-3 gap-2" data-testid="menu-setup">
+                {game.setups.choices.map((choice) => (
+                  <button key={choice.id} type="button" className="mc-chip px-1 py-2.5" data-active={setup === choice.id} data-setup={choice.id} onClick={() => setSetup(choice.id)}>
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {tab === "demo" || tab === "online" ? null : (
             <div className="mt-4">
@@ -259,7 +275,7 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
 
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button type="button" className="mc-btn flex items-center justify-center gap-2" data-testid="menu-school" onClick={onOpenSchool}>
-              <GraduationCap size={15} /> {pick({ vi: "Học cờ", en: "Learn Chess" })}
+              <GraduationCap size={15} /> {t("menu.school")}
             </button>
             <button
               type="button"

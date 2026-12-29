@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, Pencil, Trash2, UserPlus, X } from "lucide-react";
 import { DIFFICULTIES } from "../ai/levels";
-import { LESSON_IDS } from "../core/lessons";
+import { LESSON_IDS } from "@game/lessons";
 import { ALL_BADGES, RANKS, rankFor, type BadgeGroup } from "../core/progress";
 import {
   MAX_PROFILES,

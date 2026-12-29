@@ -5,7 +5,9 @@
  * core/tournament.ts and writes the result back.
  */
 import { useSyncExternalStore } from "react";
-import { Analyst } from "../ai/analyst";
+import { game as definition } from "@game/definition";
+import { toSide } from "../kit/core/seat";
+import type { AnalystLike } from "../kit/contract";
 import { summariseMatch } from "../core/matchSummary";
 import { getBook, saveProfile } from "../core/profileStore";
 import { recordMatch, recordTournament, type Profile, type Reward } from "../core/progress";
@@ -96,7 +98,8 @@ export function closeGame(profileId: string, tournamentId: string, snapshot: Gam
   const tournament = findTournament(profileId, tournamentId);
   const current = tournament ? playerPairing(tournament) : null;
   if (!tournament || !current || snapshot.status !== "over" || !snapshot.result) return null;
-  const outcome = snapshot.result.winner === null ? "draw" : snapshot.result.winner === current.colour ? "win" : "loss";
+  const side = toSide(current.colour);
+  const outcome = snapshot.result.winner === null ? "draw" : snapshot.result.winner === side ? "win" : "loss";
   const next = reportPlayerGame(tournament, { outcome, reason: snapshot.result.reason, sans: snapshot.sanList, violations: log });
   const saved = saveTournament(profileId, next);
   const record = next.games[next.games.length - 1];
@@ -107,8 +110,8 @@ export function closeGame(profileId: string, tournamentId: string, snapshot: Gam
   const grade = current.opponent.grade ? GRADES[current.opponent.grade] : null;
   if (profile && grade) {
     const clock = snapshot.clock;
-    const mine = snapshot.moves.filter((move) => move.color === current.colour).length;
-    const left = current.colour === "w" ? clock.whiteMs : clock.blackMs;
+    const mine = snapshot.moves.filter((move) => move.color === side).length;
+    const left = side === "w" ? clock.whiteMs : clock.blackMs;
     const used = Math.max(0, clock.initialMs + (clock.incrementMs ?? 0) * mine - left) / 1000;
     const summary = summariseMatch({ ...snapshot, difficulty: grade.base }, { id: record.id, undoCount: 0, thinkSeconds: used });
     if (summary) {
@@ -121,7 +124,7 @@ export function closeGame(profileId: string, tournamentId: string, snapshot: Gam
 
 // ------------------------------------------------------------------ analysis
 
-let analyst: Analyst | null = null;
+let analyst: AnalystLike | null = null;
 const queue: { profileId: string; tournamentId: string; gameId: string }[] = [];
 /** Game id -> 0..1 while it is being analysed; "failed" if the engine gave up. */
 const progress = new Map<string, number | "failed">();
@@ -144,7 +147,7 @@ async function drain(): Promise<void> {
       progress.delete(job.gameId);
       continue;
     }
-    analyst ??= new Analyst();
+    analyst ??= definition.createAnalyst();
     const notes = await analyst.analyse(game.sans, (done) => {
       progress.set(job.gameId, done);
       notify();
