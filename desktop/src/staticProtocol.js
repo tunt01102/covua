@@ -104,14 +104,14 @@ export function parseRange(header, size) {
  * Maps a request URL to a file under `root`. Returns null for anything that
  * would escape the root (path traversal) or is not our host.
  */
-export function resolveRequestPath(root, requestUrl) {
+export function resolveRequestPath(root, requestUrl, host = APP_HOST) {
   let url;
   try {
     url = new URL(requestUrl);
   } catch {
     return null;
   }
-  if (url.protocol !== `${APP_SCHEME}:` || url.host !== APP_HOST) return null;
+  if (url.protocol !== `${APP_SCHEME}:` || url.host !== host) return null;
   let pathname;
   try {
     pathname = decodeURIComponent(url.pathname);
@@ -129,8 +129,11 @@ export function resolveRequestPath(root, requestUrl) {
  * - known file            -> 200 (or 206 for a Range request)
  * - unknown, no extension -> index.html  (BrowserRouter deep link / reload)
  * - unknown, has extension-> 404         (a missing asset must fail loudly)
+ *
+ * `isolated` makes the page cross-origin isolated, which engines that run on
+ * several threads need (SharedArrayBuffer).
  */
-export function createStaticHandler(rootDir) {
+export function createStaticHandler(rootDir, { host = APP_HOST, isolated = false } = {}) {
   const root = path.resolve(rootDir);
   const indexFile = path.join(root, "index.html");
 
@@ -139,7 +142,7 @@ export function createStaticHandler(rootDir) {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    let file = resolveRequestPath(root, request.url);
+    let file = resolveRequestPath(root, request.url, host);
     if (!file) return new Response("Forbidden", { status: 403 });
 
     let info = file === root ? null : await statFile(file);
@@ -160,6 +163,13 @@ export function createStaticHandler(rootDir) {
         ? "public, max-age=31536000, immutable"
         : "no-cache",
       "last-modified": info.mtime.toUTCString(),
+      ...(isolated
+        ? {
+            "cross-origin-opener-policy": "same-origin",
+            "cross-origin-embedder-policy": "require-corp",
+            "cross-origin-resource-policy": "same-origin",
+          }
+        : {}),
     };
 
     const range = parseRange(request.headers.get("range"), info.size);

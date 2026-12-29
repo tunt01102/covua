@@ -6,24 +6,29 @@
 //   3. Host / discover same-Wi-Fi games (see lan.js) and expose that to the
 //      renderer through the contextIsolated preload (window.desktop.lan).
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { BrowserWindow, Menu, app, ipcMain, protocol, session, shell } from "electron";
 
 import { LanService } from "./lan.js";
+import { productOf } from "./products.js";
 import { synthNamedLine } from "./voice.js";
 import {
-  APP_HOST,
-  APP_ORIGIN,
   APP_SCHEME,
   APP_SCHEME_PRIVILEGES,
   createStaticHandler,
 } from "./staticProtocol.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DISPLAY_NAME = "Cờ Vua Chiến Binh";
+/** Which game this app is; `COVUA_GAME=go electron .` picks one in development. */
+const PRODUCT = productOf(
+  app.isPackaged ? JSON.parse(readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")).boardGame : process.env.COVUA_GAME,
+);
+const DISPLAY_NAME = PRODUCT.displayName;
+const APP_HOST = PRODUCT.host;
+const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
 
 /** Developer conveniences: always in `electron .`, opt-in for a packaged app. */
 const DEVTOOLS = !app.isPackaged || process.env.COVUA_DEVTOOLS === "1";
@@ -34,7 +39,7 @@ const WEB_ROOT = process.env.COVUA_WEB_ROOT
   ? path.resolve(process.env.COVUA_WEB_ROOT)
   : app.isPackaged
     ? path.join(process.resourcesPath, "web")
-    : path.resolve(HERE, "../../web/dist");
+    : path.resolve(HERE, "../../web", PRODUCT.webDist);
 const SERVER_DIR = app.isPackaged ? path.resolve(HERE, "../server") : path.resolve(HERE, "../../server");
 
 protocol.registerSchemesAsPrivileged([APP_SCHEME_PRIVILEGES]);
@@ -63,6 +68,8 @@ async function createLanService() {
     startRelay,
     lanAddresses,
     protocolVersion: PROTOCOL_VERSION,
+    serviceType: PRODUCT.serviceType,
+    defaultPort: PRODUCT.port,
     createBonjour: (options, onError) => new Bonjour(options, onError),
     log,
   });
@@ -222,7 +229,7 @@ app.whenReady().then(async () => {
   if (!existsSync(path.join(WEB_ROOT, "index.html"))) {
     console.error(`[desktop] no game build at ${WEB_ROOT} - run "bun run build" in web/ first`);
   }
-  protocol.handle(APP_SCHEME, createStaticHandler(WEB_ROOT));
+  protocol.handle(APP_SCHEME, createStaticHandler(WEB_ROOT, { host: APP_HOST, isolated: PRODUCT.isolated }));
 
   // The game needs no camera, microphone, geolocation, notifications... but
   // its own fullscreen button, pointer lock and "copy address" must keep working.

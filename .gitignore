@@ -15,3 +15,7 @@ web/reports
 
 # English voice model for spoken names (about 115 MB): node web/tools/voice/fetch-model.mjs
 web/public/voice-model
+
+# The board games built on the shared interface
+web/dist-*
+desktop/dist-*
