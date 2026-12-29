@@ -15,10 +15,23 @@ Cờ Vua Chiến Binh được ghép và phát triển từ các dự án mã ng
 | Chạy mô hình giọng nói | [@huggingface/transformers](https://github.com/huggingface/transformers.js) (Apache-2.0), [onnxruntime-web](https://github.com/microsoft/onnxruntime) (MIT), [phonemizer](https://www.npmjs.com/package/phonemizer) (Apache-2.0, kèm [espeak-ng](https://github.com/espeak-ng/espeak-ng) **GPL-3.0**) | xem từng mục | Worker `web/src/audio/kokoro.worker.ts` |
 | Giọng giảng tiếng Việt | Giọng mẫu "Nữ · Bắc · Tin tức" của MediaForge (engine [VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo)) | **chưa kiểm chứng** | Clip tiếng Việt trong `web/public/voice/vi` |
 
+## Riêng cho Cờ Tướng và Cờ Vây
+
+| Thành phần | Nguồn | Giấy phép | Dùng cho |
+| --- | --- | --- | --- |
+| Máy cờ tướng hai cấp cao và phần phân tích | [Fairy-Stockfish](https://github.com/fairy-stockfish/Fairy-Stockfish), bản WASM [fairy-stockfish-nnue.wasm](https://github.com/fairy-stockfish/fairy-stockfish.wasm) 1.1.12 | **GPL-3.0**, xem `web/games/xiangqi/public/engine/COPYING.txt` | Chạy như một worker riêng, giao tiếp qua UCI, không sửa |
+| Mạng đánh cờ vây | [KataGo](https://github.com/lightvector/KataGo) g170-b6c96-s175395328-d26788732, đổi sang ONNX bằng `web/tools/go-net/convert.mjs` | CC0 1.0, xem `web/games/go/public/engine/NETWORK.txt` | Ba cấp trên và phần phân tích |
+| Chạy mạng cờ vây | [onnxruntime-web](https://github.com/microsoft/onnxruntime) | MIT | Worker cờ vây |
+| Chữ Hán trên quân và bàn cờ tướng | [LXGW WenKai TC](https://github.com/lxgw/LxgwWenkaiTC), đã cắt còn các chữ cần dùng | SIL OFL 1.1, xem `web/src/xiangqi/scene/hanzi-OFL.txt` | Mặt quân cờ, biểu tượng ứng dụng |
+
+Luật chơi, máy tự viết, tìm kiếm cây cho cờ vây, bàn cờ và quân cờ 3D, bảy chiến binh cờ tướng, các bài học và hai biểu tượng
+(`web/tools/icons/draw.py`) được viết mới trong dự án này. Giọng giảng dùng cùng hai giọng như bản cờ vua, nên các lưu ý về giọng ở dưới
+áp dụng cho cả hai game.
+
 ## Lưu ý
 
-- **Stockfish là GPL-3.0.** Engine được đóng gói nguyên bản (không sửa) trong `web/public/engine/` và chỉ được gọi qua UCI.
-  Nếu phân phối bản cài cho người khác, phải kèm thông báo giấy phép này và chỉ tới mã nguồn Stockfish ở liên kết trên.
+- **Stockfish và Fairy-Stockfish là GPL-3.0.** Engine được đóng gói nguyên bản (không sửa) trong `web/public/engine/` và `web/games/xiangqi/public/engine/`, và chỉ được gọi qua UCI.
+  Nếu phân phối bản cài cho người khác, phải kèm thông báo giấy phép này và chỉ tới mã nguồn Stockfish và Fairy-Stockfish ở các liên kết trên.
 - **Mô hình 3D nhân vật và âm thanh** (`web/public/models`, `web/public/audio`) đi kèm repo nền. README của repo nền ghi
   chúng "were generated for it and may be reused under the same terms" (MIT). Chúng được tạo bằng công cụ sinh mô hình; nguồn gốc
   chi tiết hơn thế chưa được kiểm chứng độc lập.

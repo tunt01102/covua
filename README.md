@@ -4,6 +4,9 @@ Cờ vua 3D cho macOS. Trên bàn là bộ quân cờ cổ điển; khi một qu
 hai quân hoá thành chiến binh và giao đấu, quân bị ăn là quân thua. Chơi với máy (5 cấp độ),
 hai người một máy, hoặc hai máy cùng Wi-Fi.
 
+Cùng kho mã này còn có hai game anh em, dùng chung giao diện và tính năng: **[Cờ Tướng Chiến Binh và Cờ Vây Chiến Binh](#cờ-tướng-và-cờ-vây)**,
+cài được trên cả macOS và Windows.
+
 Dựng trên [King's Gambit](https://github.com/ade5791/rork-medieval-3d-chess) (MIT). Nguồn và giấy phép: xem `CREDITS.md`.
 
 ## Cài đặt
@@ -133,6 +136,41 @@ cổ điển mà nó đại diện. Xem cả sáu thân hình cạnh nhau: `bun 
 Phong cách chỉ đổi hình và hiệu ứng: ai đánh lúc nào, ai thắng vẫn do `duel.ts` quyết định, nên hai máy chơi LAN có thể
 chọn hai phong cách khác nhau mà vẫn thấy cùng một trận.
 
+## Cờ Tướng và Cờ Vây
+
+Hai ứng dụng riêng, mỗi ứng dụng có thành tích và cài đặt của mình. Bản thiết kế: [`docs/SDD-CO-TUONG-CO-VAY.md`](docs/SDD-CO-TUONG-CO-VAY.md).
+
+| | macOS 12 trở lên (Apple Silicon và Intel) | Windows 10/11 64-bit |
+| --- | --- | --- |
+| Cờ Tướng | `desktop/dist-xiangqi/Co Tuong Chien Binh-1.0.0-universal.dmg` | `desktop/dist-xiangqi/Co Tuong Chien Binh-1.0.0-win-x64.exe` |
+| Cờ Vây | `desktop/dist-go/Co Vay Chien Binh-1.0.0-universal.dmg` | `desktop/dist-go/Co Vay Chien Binh-1.0.0-win-x64.exe` |
+
+- **macOS:** kéo ứng dụng vào Applications, lần đầu bấm chuột phải rồi chọn **Open** (giống bản cờ vua ở trên).
+- **Windows:** chạy file `.exe`. Bộ cài không có chữ ký số nên SmartScreen sẽ hỏi: chọn **More info**, rồi **Run anyway**.
+  Khi tạo phòng LAN lần đầu, tường lửa hỏi quyền: chọn **Private networks**.
+- Máy Mac và máy Windows chơi LAN được với nhau.
+
+| | Cờ Tướng | Cờ Vây |
+| --- | --- | --- |
+| Đấu với máy, 5 cấp | Ba cấp đầu là máy tự viết, hai cấp cao dùng Fairy-Stockfish | Hai cấp đầu là máy tự viết, ba cấp trên dùng mạng KataGo nhỏ với tìm kiếm cây tự viết |
+| Bàn cờ | 9x10 | 9x9, 13x13, 19x19 |
+| Ăn quân | Bảy loại quân hoá bảy chiến binh | Quân vừa đặt hoá chiến binh, hạ cả đám quân bị bắt |
+| Mặt quân | Chữ Hán, chữ cái, hình vẽ | Đánh dấu nước cuối, đánh số nước, không đánh dấu |
+| Trường cờ có giọng giảng Việt và Anh | 39 bài | 36 bài |
+| Luật cần biết | Hết nước đi là thua; chiếu mãi là thua; "đuổi quân mãi" xử hoà | Luật Trung Quốc, komi 7,5; hai lần bỏ lượt thì tính điểm |
+
+Hai người một máy, chơi LAN, trình diễn, đồng hồ, đi lại, thành tích, sáu giải đấu và phân tích ván đều có như bản cờ vua.
+Khác với cờ vua: chỉ có một phong cách chiến binh (kim loại, dựng bằng mã), không có bốn thời đại.
+
+```sh
+cd web && bun install && bun run dev:xiangqi            # hoặc dev:go: chạy trong trình duyệt
+cd web && bun run test:xiangqi && bun run test:go       # luật, máy, bài học, giọng nói
+cd desktop && npm install && npm run dist:xiangqi       # hoặc dist:go: build web, ra cả .dmg và .exe (cần máy Mac)
+cd desktop && npm run dist:xiangqi:win                  # chỉ bộ cài Windows, build được trên Mac hoặc Windows
+cd desktop && node test/packaged-games.mjs --game xiangqi   # chơi thử ứng dụng đã đóng gói
+cd web && bun --tsconfig-override tsconfig.go.json tools/voice/dump-lines.ts && node tools/voice/record.mjs --game go --lang vi   # thu lại giọng
+```
+
 ## Phát triển
 
 Cần Node 20+, npm và [bun](https://bun.sh).
@@ -154,5 +192,5 @@ cd web && node tools/flow-school-ranked.mjs --electron "../desktop/dist/mac-univ
                                           # bài học, thưởng khi thắng máy, lưu thành tích qua lần mở lại
 ```
 
-Cấu trúc: `web/` là game (React, three.js), `server/` là relay WebSocket dùng cho LAN, `desktop/` là vỏ Electron
-và bộ đóng gói. Chi tiết phần desktop: `desktop/README.md`.
+Cấu trúc: `web/` là game (React, three.js), `server/` là relay WebSocket dùng cho LAN (và luật cờ tướng, cờ vây trong
+`server/rules/`), `desktop/` là vỏ Electron và bộ đóng gói. Chi tiết phần desktop: `desktop/README.md`.

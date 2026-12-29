@@ -30,6 +30,21 @@ If `npm start` reports that Electron failed to install (no `node_modules/electro
 run `node node_modules/electron/install.js` once. Packaging does not need it:
 electron-builder downloads its own Electron for each architecture.
 
+## Cờ Tướng and Cờ Vây
+
+The same shell carries two more games, for macOS and Windows. `electron-builder.games.cjs` holds their names and
+ids, `src/products.js` tells the running app which game it is.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dist:xiangqi`, `npm run dist:go` | Build the web part, then the universal `.dmg` and the Windows x64 `.exe` (needs a Mac) |
+| `npm run dist:xiangqi:win`, `npm run dist:go:win` | Windows installer only; works on macOS and Windows |
+| `node build-game.mjs xiangqi mac win` | Package only, reusing `../web/dist-xiangqi` |
+| `node test/packaged-games.mjs --game go` | Plays the packaged app: engine, lesson, tournament, voice, a LAN game between two copies |
+
+Output goes to `dist-xiangqi/` and `dist-go/`. Neither installer is signed with a paid certificate. The workflow
+`.github/workflows/games-desktop.yml` builds, installs, plays and uninstalls both games on a real Windows machine.
+
 ## Signing
 
 There is no Apple Developer certificate. The app is **ad-hoc signed** (`identity: "-"`),

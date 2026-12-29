@@ -29,7 +29,7 @@ Ngoài phạm vi: chơi qua Internet, bản điện thoại, chữ ký số củ
 
 | Tính năng cờ vua | Cờ tướng | Cờ vây |
 | --- | --- | --- |
-| Đấu với máy, 5 cấp | Như cũ: 3 cấp máy tự viết, 2 cấp Fairy-Stockfish | Như cũ: 5 cấp trên mạng KataGo, cấp thấp cố ý chọn nước yếu |
+| Đấu với máy, 5 cấp | Như cũ: 3 cấp máy tự viết, 2 cấp Fairy-Stockfish | Như cũ: 2 cấp máy tự viết (chơi thử ngẫu nhiên), 3 cấp trên mạng KataGo |
 | Hai người một máy, xoay camera theo lượt | Như cũ | Như cũ (mặc định không xoay: bàn cờ vây nhìn phía nào cũng như nhau) |
 | Chơi LAN, tự tìm phòng, gõ IP, nối lại khi rớt mạng | Như cũ | Như cũ, thêm chọn cỡ bàn khi tạo phòng |
 | Trình diễn (máy đấu máy), tạm dừng, tốc độ, ẩn giao diện | Như cũ | Như cũ |
@@ -44,7 +44,7 @@ Ngoài phạm vi: chơi qua Internet, bản điện thoại, chữ ký số củ
 | Huy hiệu trên đầu quân | Điều chỉnh thành **mặt quân**: chữ Hán, chữ Việt hoặc hình vẽ | Điều chỉnh thành **đánh số nước đi** và toạ độ |
 | Bản đồ 2D, xoay 180°, các góc camera | Như cũ | Như cũ |
 | Biên bản, chép ra bộ nhớ tạm | Ký hiệu Việt (P2-5) và Anh (C2=5); chép ký hiệu và FEN | Toạ độ (D4); chép SGF |
-| Trường cờ có giọng cô giáo, gọi tên, 3 sao | 36 bài, 3 cấp | 36 bài, 3 cấp |
+| Trường cờ có giọng cô giáo, gọi tên, 3 sao | 39 bài, 10 chương, 3 cấp | 36 bài, 9 chương, 3 cấp |
 | Thành tích: 10 danh hiệu, huy hiệu, 8 người chơi | Như cũ, huy hiệu riêng của cờ tướng | Như cũ, huy hiệu riêng của cờ vây |
 | Thi đấu 6 giải hệ Thuỵ Sĩ, hoãn ván, lịch sử, cúp | Như cũ | Như cũ; cỡ bàn tăng theo giải 9 → 13 → 19 |
 | Chạm quân phải đi, phạt nước sai luật | Như cũ | Chạm quân không áp dụng (quân đặt là xong); phạt nước sai luật như cũ |
@@ -77,6 +77,8 @@ Mã dùng chung import từ `@game/…`. Đây là bí danh lúc build, trỏ t�
 | `definition.tsx` | Tạo ván, tạo sân khấu 3D, bàn cờ nhỏ, thể lệ, tuỳ chọn riêng, phần HUD riêng |
 
 Kiểu chung của các tệp này nằm ở `web/src/kit/contract.ts`. Với cờ vua, các tệp chỉ xuất lại mã đang có.
+
+Sân khấu tự dời bàn cờ sang phải khi bảng bài học mở (`keepClear`), để bảng không che góc bàn.
 
 | Phần của khung (`web/src/kit/`) | Vai trò | Thay cho (cờ vua) |
 | --- | --- | --- |
@@ -126,7 +128,7 @@ Chạy trong Web Worker để giao diện không đứng.
 
 **Cờ tướng.** Ba cấp dưới dùng máy tự viết (alpha-beta, xếp nước, tìm tĩnh, bảng vị trí). Hai cấp trên dùng Fairy-Stockfish biến thể `xiangqi`. Bản WASM này chạy đa luồng nên trang phải có hai header `COOP: same-origin` và `COEP: require-corp`; giao thức `app://` thêm hai header này. Nếu không khởi động được thì lùi về máy tự viết ở độ sâu lớn nhất.
 
-**Cờ vây.** `tools/go-net/convert.mjs` đổi mạng KataGo sang ONNX. Trình duyệt chạy bằng onnxruntime-web (WASM). Đầu vào 22 mặt phẳng và 19 giá trị theo đúng `fillRowV7` của KataGo, gồm cả dò thang (ladder). Tìm kiếm PUCT, cấp độ khác nhau ở số lượt tìm và mức ngẫu nhiên có chủ đích. Nếu mạng không tải được thì lùi về MCTS thuần, và giao diện báo điều đó.
+**Cờ vây.** `tools/go-net/convert.mjs` đổi mạng KataGo sang ONNX. Trình duyệt chạy bằng onnxruntime-web (WASM). Đầu vào 22 mặt phẳng và 19 giá trị theo đúng `fillRowV7` của KataGo, gồm cả dò thang (ladder). Tìm kiếm PUCT, ba cấp trên khác nhau ở số lượt tìm (1, 24, 400) và mức ngẫu nhiên có chủ đích. Hai cấp dưới chỉ chơi thử ngẫu nhiên và đôi lúc cố ý đi nước yếu. Nếu mạng không tải được thì lùi về MCTS thuần, và giao diện báo điều đó.
 
 ### 4.5 Giao thức LAN
 
@@ -137,7 +139,7 @@ Dùng lại relay, mã phòng, nối lại, đồng hồ. Thay đổi:
 - Trong tin `move`, trường `from` mang cả hành động (`h3e3`, `D4`, `pass`, `mark D4 …`, `accept`, `resume`).
 - Mỗi game có loại dịch vụ mDNS và cổng riêng, nên các game không thấy phòng của nhau: cờ vua `covua-chess`/8787, cờ tướng `cotuong-lan`/8788, cờ vây `covay-lan`/8789.
 
-Máy chủ phòng luôn là bên quyết định; máy khách chỉ gửi yêu cầu.
+Máy chủ phòng luôn là bên quyết định; máy khách chỉ gửi yêu cầu. Chỗ ngồi được xác nhận trước khi bàn cờ mở ra, nên `OnlineBridge` bắt đầu ván từ trạng thái mà `OnlineClient` đang giữ, không chờ tin `seated` lần nữa.
 
 ### 4.6 Lưu trữ
 
@@ -150,7 +152,7 @@ Máy chủ phòng luôn là bên quyết định; máy khách chỉ gửi yêu c
 | Dạng | DMG, universal | NSIS `.exe`, x64, có chọn thư mục cài, tạo lối tắt, gỡ cài đặt |
 | Chữ ký | ad-hoc; lần đầu phải bấm chuột phải rồi Open | không ký; SmartScreen hỏi, chọn "More info" rồi "Run anyway" |
 | Mạng LAN | macOS hỏi quyền Mạng nội bộ | Tường lửa Windows hỏi khi tạo phòng lần đầu, chọn Private networks |
-| Lệnh | `npm run dist:xiangqi:mac`, `dist:go:mac` | `npm run dist:xiangqi:win`, `dist:go:win` |
+| Lệnh (trong `desktop/`) | `npm run dist:xiangqi:mac`, `dist:go:mac` | `npm run dist:xiangqi:win`, `dist:go:win` |
 
 Cả hai build được từ máy Mac: electron-builder 26 sửa tài nguyên `.exe` bằng thư viện JavaScript nên không cần Wine (đã thử). Vỏ Electron đọc trường `boardGame` trong `package.json` của gói để biết tên hiển thị, thư mục web, luật, dịch vụ mDNS và cổng. Không có trường này thì là cờ vua, như trước.
 
@@ -163,9 +165,9 @@ Cả hai build được từ máy Mac: electron-builder 26 sửa tài nguyên `.
 | Máy đánh | Luôn trả nước hợp lệ; cấp trên thắng cấp dưới khi đấu thử |
 | Bài học | Mọi thế hợp lệ, mọi đáp án được luật chấp nhận, gợi ý trùng đáp án, chuỗi bước nối được với nhau |
 | Giọng nói | Mỗi câu có clip khớp mã băm, cả hai ngôn ngữ |
-| LAN | Hai máy khách thật nối vào relay, chơi đến hết ván; thử nước sai luật, sai lượt |
-| Ứng dụng đã đóng gói | Mở app từ gói macOS: menu, đi một nước, máy trả lời, engine thật chạy, LAN |
-| Bộ cài Windows | Cài im lặng và mở app trên Windows thật (GitHub Actions `windows-latest`) |
+| LAN | Hai máy khách thật nối vào relay, chơi đến hết ván; thử nước sai luật, sai lượt. `lanBoard.test.ts`: hai bàn cờ thật trên một relay |
+| Ứng dụng đã đóng gói | `desktop/test/packaged-games.mjs` chơi app thật: máy mạnh nhất trả lời, kết thúc ván, học một bài, một vòng giải và phân tích, đủ clip giọng nói, hai bản app chơi LAN với nhau |
+| Bộ cài Windows | `.github/workflows/games-desktop.yml` cài im lặng trên Windows thật, chạy cùng bộ kiểm trên, rồi gỡ cài đặt |
 | Cờ vua | Toàn bộ test cũ vẫn xanh |
 
 Test mới phải từng đỏ khi bỏ phần mã nó bảo vệ.
