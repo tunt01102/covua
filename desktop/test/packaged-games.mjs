@@ -487,7 +487,8 @@ async function againstScript(me) {
       other = await scripted(`ws://${address}`);
       other.send({ t: "join", v, name: "Script", code: rooms[0]?.code });
       seated = await other.next("seated");
-      check("the app hosts, and another player joins at the address it shows", true, address);
+      const cards = Object.entries(os.networkInterfaces()).map(([name, entries]) => `${name} ${entries.filter((entry) => entry.family === "IPv4").map((entry) => entry.address).join(" ")}`);
+      check("the app hosts, and another player joins at the address it shows", true, `${address} of ${cards.join(", ")}`);
     } else {
       relay = await startRelay({ host: "0.0.0.0", port: 0, lanInfo: true, log: () => {}, rules: rulesFor(GAME) });
       other = await scripted(`ws://127.0.0.1:${relay.port}`);

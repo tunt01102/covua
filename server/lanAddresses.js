@@ -6,6 +6,8 @@
 import { networkInterfaces } from "node:os";
 
 const TUNNEL_IFACE = /^(utun|tun|tap|ipsec|ppp|wg|tailscale|zt)/i;
+/** Cards Windows makes for WSL, Docker and virtual machines: nobody else on the network can reach them. */
+const VIRTUAL_IFACE = /^(vEthernet \((nat|WSL|Default Switch|Docker)|VirtualBox|VMware)/i;
 
 function octets(address) {
   return address.split(".").map((part) => Number(part));
@@ -29,8 +31,9 @@ function rank(entry) {
 /**
  * Non-loopback IPv4 addresses of this machine, most likely LAN address first.
  * Link-local (169.254/16) is dropped: it means "no DHCP", nothing can join.
- * VPN/overlay interfaces (utun, tun, wg, ... or a /32 netmask) are kept but
- * sorted last and flagged `tunnel`, so the UI can de-emphasise them.
+ * VPN/overlay interfaces (utun, tun, wg, ... or a /32 netmask) and the cards of
+ * virtual machines are kept but sorted last and flagged `tunnel`, so the UI can
+ * de-emphasise them.
  *
  * @returns {{ address: string, iface: string, private: boolean, tunnel: boolean }[]}
  */
@@ -45,7 +48,7 @@ export function lanAddresses(interfaces = networkInterfaces()) {
         address: entry.address,
         iface,
         private: isPrivateIPv4(entry.address),
-        tunnel: entry.netmask === "255.255.255.255" || TUNNEL_IFACE.test(iface),
+        tunnel: entry.netmask === "255.255.255.255" || TUNNEL_IFACE.test(iface) || VIRTUAL_IFACE.test(iface),
       });
     }
   }

@@ -148,7 +148,8 @@ Hai ứng dụng riêng, mỗi ứng dụng có thành tích và cài đặt c�
 - **macOS:** kéo ứng dụng vào Applications, lần đầu bấm chuột phải rồi chọn **Open** (giống bản cờ vua ở trên).
 - **Windows:** chạy file `.exe`. Bộ cài không có chữ ký số nên SmartScreen sẽ hỏi: chọn **More info**, rồi **Run anyway**.
   Khi tạo phòng LAN lần đầu, tường lửa hỏi quyền: chọn **Private networks**.
-- Máy Mac và máy Windows chơi LAN được với nhau.
+- Máy Mac và máy Windows dùng chung một giao thức LAN; chưa thử trực tiếp hai máy với nhau.
+- Nên có card đồ hoạ (kể cả loại tích hợp): không có thì game vẫn chạy nhưng rất chậm.
 
 | | Cờ Tướng | Cờ Vây |
 | --- | --- | --- |

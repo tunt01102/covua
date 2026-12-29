@@ -7,7 +7,7 @@ Tài liệu thiết kế phần mềm cho hai game mới, xây từ nền của 
 1. Hai ứng dụng desktop riêng: **Cờ Tướng Chiến Binh** và **Cờ Vây Chiến Binh**, có bộ tính năng tương đương bản cờ vua (bảng ở mục 3).
 2. Mỗi game có bộ cài cho **macOS** (DMG universal: Apple Silicon và Intel) và **Windows 10/11 64-bit** (NSIS `.exe`).
 3. Chơi được không cần mạng. Chơi hai máy qua LAN, kể cả một máy Mac với một máy Windows.
-4. Ứng dụng cờ vua giữ nguyên tính năng, và bộ test cờ vua phải vẫn xanh. Bốn thay đổi có chủ ý ở phần dùng chung: khi card đồ hoạ khởi động lại thì hình 3D tự trở lại và thông báo tự mất (trước đây phải tải lại, mất ván); sửa lỗi ván LAN không bao giờ bắt đầu (lỗi có sẵn từ trước), nhãn phòng dời xuống dưới đồng hồ, thông báo người chơi vào/ra phòng theo ngôn ngữ đang chọn.
+4. Ứng dụng cờ vua giữ nguyên tính năng, và bộ test cờ vua phải vẫn xanh. Sáu thay đổi có chủ ý ở phần dùng chung: nhận ra máy Windows không có card đồ hoạ để vẽ nhẹ; địa chỉ phòng LAN không còn ưu tiên card mạng ảo của Windows; khi card đồ hoạ khởi động lại thì hình 3D tự trở lại và thông báo tự mất (trước đây phải tải lại, mất ván); sửa lỗi ván LAN không bao giờ bắt đầu (lỗi có sẵn từ trước), nhãn phòng dời xuống dưới đồng hồ, thông báo người chơi vào/ra phòng theo ngôn ngữ đang chọn.
 
 Ngoài phạm vi: chơi qua Internet, bản điện thoại, chữ ký số của Apple hay Microsoft (cần chứng chỉ trả phí của chủ dự án), cập nhật tự động.
 
@@ -172,7 +172,11 @@ Cả hai build được từ máy Mac: electron-builder 26 sửa tài nguyên `.
 
 Test mới phải từng đỏ khi bỏ phần mã nó bảo vệ.
 
-Chưa kiểm được trên máy phát triển (29/12/2026): bộ cài Windows chạy trên Windows thật; tự tìm phòng LAN qua mDNS ở hai game mới (macOS chặn quyền Mạng nội bộ, chỉ kiểm được cách gõ địa chỉ); một máy Mac chơi với một máy Windows; Mac chip Intel; đường vẽ bằng phần mềm của bộ kiểm.
+Đã kiểm trên Windows thật (30/12/2026, GitHub Actions `windows-latest`, lượt 52581591475): cả hai bộ cài `.exe` cài được, có trong Start Menu, qua đủ 26/26 mục của bộ kiểm và gỡ được. Máy đó không có card đồ hoạ, nên ván LAN ở đó là app thật đấu với một người chơi chạy bằng lệnh, ở cả vai chủ phòng lẫn vai khách, thay vì hai cửa sổ app.
+
+Chưa kiểm (30/12/2026): Windows trên máy có card đồ hoạ; hai cửa sổ app đấu LAN với nhau trên Windows; một máy Mac chơi với một máy Windows; tự tìm phòng LAN qua mDNS ở hai game mới (macOS chặn quyền Mạng nội bộ, chỉ kiểm được cách gõ địa chỉ); Mac chip Intel.
+
+Máy không có card đồ hoạ chơi được nhưng rất chậm: đo được 1–2 hình mỗi giây trên máy 4 nhân, dù game đã tự chọn mức hình thấp nhất.
 
 ## 7. Rủi ro
 
