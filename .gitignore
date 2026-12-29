@@ -19,4 +19,7 @@ web/public/voice-model
 # The board games built on the shared interface
 web/dist-*
 desktop/dist-*
-desktop/evidence/*-dev
+
+# What the gate of the board games saw on this machine
+desktop/evidence/xiangqi-*
+desktop/evidence/go-*
