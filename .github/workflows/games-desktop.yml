@@ -19,7 +19,7 @@ jobs:
         os: [windows-latest, macos-latest]
         game: [xiangqi, go]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 95
     env:
       GAME: ${{ matrix.game }}
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -69,7 +69,7 @@ jobs:
           hdiutil detach /tmp/game
 
       - name: Play the installed app
-        run: node desktop/test/packaged-games.mjs --game $GAME --app "$APP" --software-gl --minutes 35
+        run: node desktop/test/packaged-games.mjs --game $GAME --app "$APP" --software-gl --minutes 60
 
       - name: Uninstall it
         if: runner.os == 'Windows'

@@ -78,6 +78,8 @@ const running = [];
 let drawing = [];
 /** Drawing on the processor: a frame can take a second, two windows several. */
 let slow = false;
+/** Fewer pixels for a processor to draw. */
+const SMALL = [1024, 640];
 
 /** Finds a way of drawing 3D that works here: the machine's own, else one done in software. */
 async function findDrawing() {
@@ -106,7 +108,7 @@ async function findDrawing() {
   throw new Error("nothing further can be checked without 3D");
 }
 
-async function launch(label) {
+async function launch(label, [width, height] = [1280, 800]) {
   const env = { ...process.env, COVUA_GAME: DEV ? GAME : "" };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({
@@ -116,15 +118,15 @@ async function launch(label) {
     timeout: 120_000,
   });
   const page = await app.firstWindow({ timeout: 120_000 });
-  page.setDefaultTimeout(60_000);
+  page.setDefaultTimeout(slow ? 240_000 : 60_000);
   const errors = [];
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   page.on("pageerror", (error) => errors.push(String(error.stack ?? error)));
   report.errors[label] = errors;
   const warnings = [];
   page.on("console", (message) => message.text().startsWith("[ui]") && warnings.push(message.text()));
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
-  await page.waitForURL(/^app:/);
+  await app.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setContentSize(...size), [width, height]);
+  await page.waitForURL(/^app:/, { waitUntil: "commit" });
   const root = new URL("/", page.url()).href;
   const get = (id) => page.getByTestId(id);
   const one = {
@@ -132,7 +134,7 @@ async function launch(label) {
     /** Opens a page of the game with the board's test handle on. */
     async open(query = "") {
       await page.goto(`${root}?probe=1${query}`);
-      await page.waitForFunction(() => window.__stage, null, { timeout: 120_000 });
+      await page.waitForFunction(() => window.__stage, null, { timeout: slow ? 240_000 : 120_000 });
     },
     async menu() {
       for (let i = 0; i < 60 && !(await get("menu-start").isVisible().catch(() => false)); i += 1) {
@@ -175,7 +177,7 @@ async function main() {
     // Two windows drawn in full by the processor leave neither time to answer: start afresh, drawing lightly.
     await me.app.close();
     running.splice(running.indexOf(me), 1);
-    const host = await launch("host");
+    const host = await launch("host", SMALL);
     await host.open("&quality=low");
     await together(host);
   } else await together(me);
@@ -358,7 +360,7 @@ async function brightness(one) {
 /** Two copies of the app, one game over the network. */
 async function together(me) {
   const { page, get } = me;
-  const guest = await launch("guest");
+  const guest = await launch("guest", slow ? SMALL : undefined);
   for (const [who, name] of [[me, "Chu Nha"], [guest, "Khach"]]) {
     await who.open(slow ? "&quality=low" : "");
     await who.menu();
@@ -384,12 +386,12 @@ async function together(me) {
     let moved = null;
     for (const mover of movers) {
       await mover.tap(points);
-      moved = await mover.changed(same, slow ? 20_000 : 4000);
+      moved = await mover.changed(same, slow ? 45_000 : 4000);
       if (moved) break;
     }
     await delay(2500);
     let [here, there] = [await me.standing(), await guest.standing()];
-    for (let i = 0; i < 30 && here !== there; i += 1) {
+    for (let i = 0; i < (slow ? 90 : 30) && here !== there; i += 1) {
       await delay(1000);
       [here, there] = [await me.standing(), await guest.standing()];
     }
