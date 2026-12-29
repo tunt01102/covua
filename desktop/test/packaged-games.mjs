@@ -9,6 +9,7 @@
  *   node test/packaged-games.mjs --game go --app "C:\path\to\Co Vay Chien Binh.exe"
  *   node test/packaged-games.mjs --game go --dev        (electron . , not packaged)
  *
+ * --lan runs only the network game. --minutes N gives up after N minutes (20).
  * --software-gl falls back to drawing in software, for build machines without a graphics card.
  *
  * Screenshots and a JSON report go to desktop/evidence/<game>-<platform>/.
@@ -40,6 +41,7 @@ const GAMES = {
     first: ["h3", "e3"],
     lesson: { id: "fork", steps: [["d7", "c9"], ["c9", "a10"]] },
     lan: [["h3", "e3"], ["h10", "g8"]],
+    record: /FEN/,
     clip: "lesson.fork.s1",
   },
   go: {
@@ -50,6 +52,7 @@ const GAMES = {
     first: ["E5"],
     lesson: { id: "ko", steps: [["F5"], ["E5"]] },
     lan: [["E5"], ["C3"]],
+    record: /^\(;.*SZ\[9\].*;B\[ee\]/s,
     clip: "lesson.ko.s1",
   },
 };
@@ -88,10 +91,12 @@ async function findDrawing() {
       const info = gl?.getExtension("WEBGL_debug_renderer_info");
       return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : null;
     });
+    const features = await one.app.evaluate(({ app }) => app.getGPUFeatureStatus());
     running.splice(running.indexOf(one), 1);
     delete report.errors.drawing;
     await one.app.close();
     if (renderer) return check("this machine can draw the board", true, `${renderer} ${drawing.join(" ")}`);
+    console.log(`    no WebGL 2 with [${drawing.join(" ")}] :: ${JSON.stringify(features)}`);
   }
   check("this machine can draw the board", false, "no WebGL 2, with or without a graphics card");
   throw new Error("nothing further can be checked without 3D");
@@ -159,6 +164,13 @@ async function launch(label) {
 async function main() {
   if (argv.includes("--software-gl")) await findDrawing();
   const me = await launch("player");
+  if (!argv.includes("--lan")) await alone(me);
+  await together(me);
+  const noisy = Object.values(report.errors).flat().filter((line) => !/GL_INVALID|Security Warning/.test(line));
+  check("no errors in either window", noisy.length === 0, noisy.slice(0, 3).join(" | "));
+}
+
+async function alone(me) {
   const { page, get } = me;
 
   // ---------------------------------------------------------------- the shell
@@ -222,6 +234,42 @@ async function main() {
   await me.shot("04-game-over");
   check("a finished game shows its result", true, (await get("game-over").innerText()).split("\n").filter(Boolean).slice(0, 3).join(" / "));
 
+  // ----------------------------------- two players here: taking back, the record
+  await me.open();
+  await me.menu();
+  await page.getByText("Hai người", { exact: true }).first().click();
+  await get("menu-start").click();
+  await delay(4000);
+  before = await me.standing();
+  await me.tap(spec.lan[0]);
+  await me.changed(before);
+  await delay(2500);
+  await page.locator("button:has(svg.lucide-scroll-text)").first().click();
+  const kept = await me.app.evaluate(({ clipboard }) => clipboard.readText());
+  await page.locator(".mc-ledger-tool:has(svg.lucide-copy)").first().click();
+  await delay(500);
+  const copied = await me.app.evaluate(({ clipboard }, old) => {
+    const text = clipboard.readText();
+    clipboard.writeText(old); // whoever runs this keeps what they had copied
+    return text;
+  }, kept);
+  check("the record can be copied", spec.record.test(copied), copied.replace(/\s+/g, " ").slice(0, 120));
+  await page.locator("button:has(svg.lucide-rotate-ccw), button:has(svg.lucide-undo-2)").first().click();
+  await delay(1500);
+  check("a move can be taken back", (await me.standing()) === before);
+
+  // ------------------------------------------------------------- the showcase
+  await me.open();
+  await me.menu();
+  await page.getByText("Trình diễn", { exact: true }).first().click();
+  await get("menu-start").click();
+  let shown = 0;
+  for (let now = await me.standing(); shown < 4 && (now = await me.changed(now, 60_000)); ) shown += 1;
+  await me.shot("04b-showcase");
+  await get("demo-exit").click();
+  await get("menu-start").waitFor();
+  check("the showcase plays by itself and can be left", shown === 4, `${shown} moves seen`);
+
   // -------------------------------------------------------------- the school
   await me.open();
   await me.menu();
@@ -263,7 +311,11 @@ async function main() {
   await me.shot("08-review");
   check("the review analyses the round", true, (await get("review-summary").innerText()).replace(/\n+/g, " / ").slice(0, 160));
 
-  // ------------------------------------------------------------- two players
+}
+
+/** Two copies of the app, one game over the network. */
+async function together(me) {
+  const { page, get } = me;
   const guest = await launch("guest");
   for (const [who, name] of [[me, "Chu Nha"], [guest, "Khach"]]) {
     await who.open();
@@ -301,17 +353,52 @@ async function main() {
   await me.shot("10-lan-host");
   await guest.shot("11-lan-guest");
 
-  const noisy = Object.values(report.errors).flat().filter((line) => !/GL_INVALID|Security Warning/.test(line));
-  check("no errors in either window", noisy.length === 0, noisy.slice(0, 3).join(" | "));
+  // The game over the network must also be able to end, on both screens alike.
+  const both = [me, guest];
+  if (GAME === "go") {
+    for (let passes = 0; passes < 2; passes += 1) {
+      const mover = (await get("go-pass").isEnabled()) ? me : guest;
+      await mover.get("go-pass").click();
+      await delay(1500);
+    }
+    await Promise.all(both.map((one) => one.get("go-count").waitFor()));
+    const count = async (one) => `${await one.get("go-count").getAttribute("data-black")}-${await one.get("go-count").getAttribute("data-white")}`;
+    const alive = await count(me);
+    await guest.tap(["C3"]);
+    await delay(1500);
+    const marked = [await count(me), await count(guest)];
+    check("a stone marked dead by one player changes the count of both", marked[0] === marked[1] && marked[0] !== alive, `${alive} -> ${marked.join(" / ")}`);
+    await me.shot("12-lan-counting");
+    await get("go-accept").click();
+    await delay(1500);
+    check("one player alone cannot close the count", !(await get("game-over").isVisible().catch(() => false)));
+    await guest.get("go-accept").click();
+  } else {
+    await guest.page.locator("button:has(svg.lucide-flag)").first().click();
+  }
+  await Promise.all(both.map((one) => one.get("game-over").waitFor()));
+  await delay(1500);
+  const ends = await Promise.all(both.map(async (one) => (await one.get("game-over").innerText()).split("\n").filter(Boolean).slice(0, 3).join(" / ")));
+  check("a LAN game ends with the same result on both screens", ends[0] === ends[1], ends.join("  |  "));
+  await guest.shot("13-lan-over");
 }
 
 try {
-  await main();
+  const limit = Number(option("--minutes") ?? 20);
+  await Promise.race([main(), delay(limit * 60_000).then(() => Promise.reject(new Error(`not finished after ${limit} minutes: a window has stopped answering`)))]);
 } catch (error) {
   check("the run reached its end", false, String(error?.stack ?? error).slice(0, 600));
-  for (const one of running) await one.shot(`failure-${one.label}`).catch(() => {});
+  for (const one of running) {
+    // A window that no longer answers must not keep the report from being written.
+    const words = await Promise.race([one.page.evaluate(() => document.body.innerText).catch(String), delay(10_000).then(() => "(the window does not answer)")]);
+    console.log(`    ${one.label} shows: ${words.replace(/\s+/g, " ").slice(0, 500)}`);
+    await Promise.race([one.shot(`failure-${one.label}`).catch(() => {}), delay(20_000)]);
+  }
 } finally {
-  for (const one of running) await one.app.close().catch(() => {});
+  for (const one of running) {
+    const child = one.app.process();
+    await Promise.race([one.app.close().catch(() => {}), delay(15_000).then(() => child.kill("SIGKILL"))]);
+  }
   const failed = report.checks.filter((entry) => !entry.pass).length;
   report.summary = `${report.checks.length - failed}/${report.checks.length} passed`;
   writeFileSync(path.join(EVIDENCE, "report.json"), JSON.stringify(report, null, 2));

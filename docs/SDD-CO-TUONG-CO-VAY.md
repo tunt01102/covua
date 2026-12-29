@@ -7,7 +7,7 @@ Tài liệu thiết kế phần mềm cho hai game mới, xây từ nền của 
 1. Hai ứng dụng desktop riêng: **Cờ Tướng Chiến Binh** và **Cờ Vây Chiến Binh**, có bộ tính năng tương đương bản cờ vua (bảng ở mục 3).
 2. Mỗi game có bộ cài cho **macOS** (DMG universal: Apple Silicon và Intel) và **Windows 10/11 64-bit** (NSIS `.exe`).
 3. Chơi được không cần mạng. Chơi hai máy qua LAN, kể cả một máy Mac với một máy Windows.
-4. Ứng dụng cờ vua không đổi hành vi. Mọi chỗ sửa vào mã cờ vua chỉ là thêm tham số tuỳ chọn, và bộ test cờ vua phải vẫn xanh.
+4. Ứng dụng cờ vua giữ nguyên tính năng, và bộ test cờ vua phải vẫn xanh. Ba thay đổi có chủ ý ở phần dùng chung: sửa lỗi ván LAN không bao giờ bắt đầu (lỗi có sẵn từ trước), nhãn phòng dời xuống dưới đồng hồ, thông báo người chơi vào/ra phòng theo ngôn ngữ đang chọn.
 
 Ngoài phạm vi: chơi qua Internet, bản điện thoại, chữ ký số của Apple hay Microsoft (cần chứng chỉ trả phí của chủ dự án), cập nhật tự động.
 
@@ -166,11 +166,13 @@ Cả hai build được từ máy Mac: electron-builder 26 sửa tài nguyên `.
 | Bài học | Mọi thế hợp lệ, mọi đáp án được luật chấp nhận, gợi ý trùng đáp án, chuỗi bước nối được với nhau |
 | Giọng nói | Mỗi câu có clip khớp mã băm, cả hai ngôn ngữ |
 | LAN | Hai máy khách thật nối vào relay, chơi đến hết ván; thử nước sai luật, sai lượt. `lanBoard.test.ts`: hai bàn cờ thật trên một relay |
-| Ứng dụng đã đóng gói | `desktop/test/packaged-games.mjs` chơi app thật: máy mạnh nhất trả lời, kết thúc ván, học một bài, một vòng giải và phân tích, đủ clip giọng nói, hai bản app chơi LAN với nhau |
+| Ứng dụng đã đóng gói | `desktop/test/packaged-games.mjs` chơi app thật: máy mạnh nhất trả lời, kết thúc ván, học một bài, một vòng giải và phân tích, đủ clip giọng nói, đi lại, chép biên bản, trình diễn, hai bản app chơi LAN với nhau tới hết ván (cờ vây: đánh dấu quân chết và cùng đồng ý) |
 | Bộ cài Windows | `.github/workflows/games-desktop.yml` cài im lặng trên Windows thật, chạy cùng bộ kiểm trên, rồi gỡ cài đặt |
 | Cờ vua | Toàn bộ test cũ vẫn xanh |
 
 Test mới phải từng đỏ khi bỏ phần mã nó bảo vệ.
+
+Chưa kiểm được trên máy phát triển (29/12/2026): bộ cài Windows chạy trên Windows thật; tự tìm phòng LAN qua mDNS ở hai game mới (macOS chặn quyền Mạng nội bộ, chỉ kiểm được cách gõ địa chỉ); một máy Mac chơi với một máy Windows; Mac chip Intel; đường vẽ bằng phần mềm của bộ kiểm.
 
 ## 7. Rủi ro
 
