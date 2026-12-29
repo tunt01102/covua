@@ -11,6 +11,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
+    // Some lessons are proved by reading every line of play: seconds here, several times that on a small machine.
+    testTimeout: 60_000,
     include: [`src/test/games/shared/**/*.test.{ts,tsx}`, `src/test/games/${game}/**/*.test.{ts,tsx}`],
   },
   define: { "import.meta.env.VITE_BOARD_GAME": JSON.stringify(game) },
