@@ -6,6 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:xiangqi": "BOARD_GAME=xiangqi vite build --config vite.games.config.ts",
+    "build:go": "BOARD_GAME=go vite build --config vite.games.config.ts",
+    "dev:xiangqi": "BOARD_GAME=xiangqi vite --config vite.games.config.ts",
+    "dev:go": "BOARD_GAME=go vite --config vite.games.config.ts",
+    "test:xiangqi": "BOARD_GAME=xiangqi vitest run --config vitest.games.config.ts",
+    "test:go": "BOARD_GAME=go vitest run --config vitest.games.config.ts",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",

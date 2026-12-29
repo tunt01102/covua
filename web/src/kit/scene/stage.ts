@@ -89,6 +89,7 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
   private attract = false;
   private showcase = false;
   private showcaseOrbitSpeed = 0.32;
+  private covered = 0;
   private lastManualCameraAt = -999;
   private introPlaying = false;
   private introSkipped = false;
@@ -334,7 +335,9 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
   /** Sends a move off, to the relay when playing online. */
   protected async commit(from: string, to: string): Promise<void> {
     if (this.sink) {
-      const sent = this.sink(from, to);
+      // The relay speaks in whole actions ("h3e3"), as the record does.
+      const action = from === to ? from : from + to;
+      const sent = this.sink(action, action);
       this.clearSelection();
       if (!sent) this.refuse(from);
       return;
@@ -356,8 +359,22 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
     return { position: front.position.clone().setZ(-front.position.z), target: front.target.clone().setZ(-front.target.z) };
   }
 
+  /** Shape of the part of the window no panel covers: the board is framed for this. */
+  private clearAspect(): number {
+    const width = this.canvas.parentElement?.clientWidth ?? window.innerWidth;
+    return this.camera.aspect * (1 - this.covered / Math.max(1, width));
+  }
+
+  /** A panel covers this many pixels on the left: the board moves over to what is left of the window. */
+  keepClear(left: number): void {
+    const width = this.canvas.parentElement?.clientWidth ?? window.innerWidth;
+    // On a narrow window the panel lies across the top instead, and there is nothing to move over to.
+    this.covered = left > 0 && left < width / 2 ? left : 0;
+    this.handleResize();
+  }
+
   private effectiveFov(base: number): number {
-    const aspect = this.camera.aspect;
+    const aspect = this.clearAspect();
     if (!Number.isFinite(aspect) || aspect >= REF_ASPECT) return base;
     const half = THREE.MathUtils.degToRad(base) / 2;
     const wanted = THREE.MathUtils.radToDeg(2 * Math.atan((Math.tan(half) * REF_ASPECT) / Math.max(aspect, 0.2)));
@@ -366,7 +383,7 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
 
   /** How much further back the camera must stand for the board to fill a narrow window as it does a wide one. */
   protected frameScale(): number {
-    const aspect = Math.max(this.camera.aspect, 0.2);
+    const aspect = Math.max(this.clearAspect(), 0.2);
     if (!Number.isFinite(aspect) || aspect >= REF_ASPECT) return 1;
     const half = THREE.MathUtils.degToRad(this.camera.fov) / 2;
     const shown = Math.min(half, Math.atan(Math.tan(half) * aspect));
@@ -749,6 +766,8 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
     const width = parent?.clientWidth ?? window.innerWidth;
     const height = parent?.clientHeight ?? window.innerHeight;
     this.camera.aspect = width / Math.max(1, height);
+    if (this.covered > 0) this.camera.setViewOffset(width, height, -this.covered / 2, 0, width, height);
+    else this.camera.clearViewOffset();
     this.applyFraming();
     this.renderer.setSize(width, height, false);
     this.postfx.setSize(width, height);

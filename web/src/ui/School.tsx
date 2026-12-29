@@ -242,6 +242,18 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     [controller, engine, lesson],
   );
 
+  // The panel must not lie over the part of the board the lesson is about.
+  const panel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const clear = () => engine?.keepClear?.(panel.current ? panel.current.getBoundingClientRect().right : 0);
+    clear();
+    window.addEventListener("resize", clear);
+    return () => {
+      window.removeEventListener("resize", clear);
+      engine?.keepClear?.(0);
+    };
+  }, [engine]);
+
   // Start (or restart) the lesson whenever a different one is picked.
   useEffect(() => {
     slips.current = { mistakes: 0, hints: 0, hintedStep: -1 };
@@ -367,7 +379,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-start p-3 sm:p-4" data-testid="lesson-panel" data-stage={stage} data-speaking={voice.speaking ?? ""}>
-      <div className="mc-slate mc-goldleaf mc-rise pointer-events-auto w-full max-w-sm p-4">
+      <div ref={panel} className="mc-slate mc-goldleaf mc-rise pointer-events-auto w-full max-w-sm p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="mc-display text-[0.6rem] tracking-[0.28em] text-[#a89268]">{chapter ? pick(chapter.title).toUpperCase() : ""}</p>

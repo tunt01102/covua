@@ -1,0 +1,292 @@
+/**
+ * PACKAGED GAME GATE for Cờ Tướng and Cờ Vây, on macOS and on Windows.
+ *
+ * Drives the real packaged app the way a player would and checks that it
+ * starts, plays, teaches, runs a tournament, reviews a game, and seats two
+ * copies of itself in one LAN game.
+ *
+ *   node test/packaged-games.mjs --game xiangqi
+ *   node test/packaged-games.mjs --game go --app "C:\path\to\Co Vay Chien Binh.exe"
+ *   node test/packaged-games.mjs --game go --dev        (electron . , not packaged)
+ *
+ * --software-gl draws without a graphics card, for build machines that have none.
+ *
+ * Screenshots and a JSON report go to desktop/evidence/<game>-<platform>/.
+ * Playwright comes from ../web/node_modules.
+ */
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import os from "node:os";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DESKTOP = path.resolve(HERE, "..");
+const WEB = path.resolve(DESKTOP, "../web");
+const { _electron } = createRequire(path.join(WEB, "package.json"))("playwright");
+
+const argv = process.argv.slice(2);
+const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null);
+const DEV = argv.includes("--dev");
+const GAME = option("--game");
+
+const GAMES = {
+  xiangqi: {
+    name: "Co Tuong Chien Binh",
+    title: "Cờ Tướng Chiến Binh",
+    // Red mates at once with the chariot.
+    won: { fen: "4k4/1R7/9/9/9/9/9/9/9/R2K5 w - - 0 1", taps: ["a1", "a10"] },
+    first: ["h3", "e3"],
+    lesson: { id: "fork", steps: [["d7", "c9"], ["c9", "a10"]] },
+    lan: [["h3", "e3"], ["h10", "g8"]],
+    clip: "lesson.fork.s1",
+  },
+  go: {
+    name: "Co Vay Chien Binh",
+    title: "Cờ Vây Chiến Binh",
+    // Every border is closed: both sides pass and the board is counted.
+    won: { fen: "9 5XO2/5XO2/5XO2/5XO2/5XO2/5XO2/5XO2/5XO2/5XO2 b 7.5", taps: [] },
+    first: ["E5"],
+    lesson: { id: "ko", steps: [["F5"], ["E5"]] },
+    lan: [["E5"], ["C3"]],
+    clip: "lesson.ko.s1",
+  },
+};
+const spec = GAMES[GAME];
+if (!spec) throw new Error(`--game is one of: ${Object.keys(GAMES).join(", ")}`);
+
+const WINDOWS = process.platform === "win32";
+const packagedApp = option("--app") ?? path.join(DESKTOP, `dist-${GAME}`, WINDOWS ? `win-unpacked/${spec.name}.exe` : `mac-universal/${spec.name}.app`);
+const devElectron = path.join(DESKTOP, "node_modules/electron/dist", WINDOWS ? "electron.exe" : "Electron.app/Contents/MacOS/Electron");
+const EXECUTABLE = DEV ? devElectron : packagedApp.endsWith(".app") ? path.join(packagedApp, "Contents/MacOS", spec.name) : packagedApp;
+const EVIDENCE = path.join(DESKTOP, "evidence", `${GAME}-${process.platform}${DEV ? "-dev" : ""}`);
+mkdirSync(EVIDENCE, { recursive: true });
+
+const report = { game: GAME, platform: `${process.platform} ${process.arch}`, executable: EXECUTABLE, checks: [], errors: {} };
+const check = (name, pass, detail = "") => {
+  report.checks.push({ name, pass: Boolean(pass), detail });
+  console.log(`[${pass ? "PASS" : "FAIL"}] ${name}${detail ? ` :: ${detail}` : ""}`);
+};
+
+const running = [];
+async function launch(label) {
+  const env = { ...process.env, COVUA_GAME: DEV ? GAME : "" };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const app = await _electron.launch({
+    executablePath: EXECUTABLE,
+    args: [...(DEV ? [DESKTOP] : []), ...(argv.includes("--software-gl") ? ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : []), `--user-data-dir=${mkdtempSync(path.join(os.tmpdir(), "covua-game-"))}`],
+    env,
+    timeout: 120_000,
+  });
+  const page = await app.firstWindow({ timeout: 120_000 });
+  page.setDefaultTimeout(60_000);
+  const errors = [];
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  page.on("pageerror", (error) => errors.push(String(error.stack ?? error)));
+  report.errors[label] = errors;
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
+  await page.waitForURL(/^app:/);
+  const root = new URL("/", page.url()).href;
+  const get = (id) => page.getByTestId(id);
+  const one = {
+    label, app, page, get, errors,
+    /** Opens a page of the game with the board's test handle on. */
+    async open(query = "") {
+      await page.goto(`${root}?probe=1${query}`);
+      await page.waitForFunction(() => window.__stage, null, { timeout: 120_000 });
+    },
+    async menu() {
+      for (let i = 0; i < 60 && !(await get("menu-start").isVisible().catch(() => false)); i += 1) {
+        await page.mouse.click(20, 400);
+        await delay(700);
+      }
+      await get("menu-start").waitFor();
+    },
+    async tap(points) {
+      for (const point of points) {
+        const spot = await page.evaluate((name) => window.__stage.screenOf(name), point);
+        await page.mouse.move(spot.x, spot.y);
+        await page.mouse.down();
+        await page.mouse.up();
+        await delay(400);
+      }
+    },
+    /** How many moves the running game has: read from the board itself. */
+    standing: () => page.evaluate(() => JSON.stringify(window.__stage.standing())),
+    async changed(before, ms = 90_000) {
+      const until = Date.now() + ms;
+      while (Date.now() < until) {
+        const now = await one.standing();
+        if (now !== before) return now;
+        await delay(250);
+      }
+      return null;
+    },
+    shot: (name) => page.screenshot({ path: path.join(EVIDENCE, `${name}.png`), timeout: 120_000 }),
+  };
+  running.push(one);
+  return one;
+}
+
+async function main() {
+  const me = await launch("player");
+  const { page, get } = me;
+
+  // ---------------------------------------------------------------- the shell
+  const facts = await page.evaluate(() => ({
+    secure: isSecureContext,
+    isolated: crossOriginIsolated,
+    node: typeof window.require !== "undefined" || typeof window.process !== "undefined",
+    lan: Object.keys(window.desktop?.lan ?? {}),
+    host: location.host,
+  }));
+  const title = await me.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle());
+  check("the window carries the game's name", title === spec.title, title);
+  check("it is the packaged app", DEV || (await me.app.evaluate(({ app }) => app.isPackaged)));
+  check("the page is isolated, so the engines may use threads, and has no Node access", facts.secure && facts.isolated && !facts.node, JSON.stringify(facts));
+  check("LAN play is wired to the page", facts.lan.includes("startHost"), facts.lan.join(","));
+
+  // ---------------------------------------------------------------- the voice
+  const manifest = JSON.parse(readFileSync(path.join(WEB, "src", GAME, "voiceManifest.json"), "utf8"));
+  const clips = Object.entries(manifest.clips).flatMap(([lang, all]) => Object.keys(all).map((id) => `/voice/${lang}/${id}.mp3`));
+  const missing = await page.evaluate(async (urls) => {
+    const out = [];
+    for (const url of urls) if (!(await fetch(url, { headers: { Range: "bytes=0-99" } })).ok) out.push(url);
+    return out;
+  }, clips);
+  check("every recorded line of the school is in the package", clips.length > 200 && missing.length === 0, `${clips.length} clips, ${missing.length} missing`);
+  const seconds = await page.evaluate(async (url) => (await new AudioContext().decodeAudioData(await (await fetch(url)).arrayBuffer())).duration, `/voice/vi/${spec.clip}.mp3`);
+  check("a Vietnamese line can be played", seconds > 1, `${seconds.toFixed(1)} s`);
+
+  // ------------------------------------------------------------- a game
+  await me.open();
+  await me.menu();
+  await me.shot("01-menu");
+  await page.getByText("Chuyên gia", { exact: true }).first().click();
+  await get("menu-start").click();
+  await delay(3000);
+  let before = await me.standing();
+  await me.tap(spec.first);
+  const mine = await me.changed(before);
+  const reply = mine && (await me.changed(mine));
+  check("the strongest level answers a move", Boolean(reply), reply ? "" : "no reply in 90 s");
+  await delay(1500);
+  await me.shot("02-game");
+
+  // --------------------------------------------------- a game that ends
+  await me.open(`&play=1&fen=${encodeURIComponent(spec.won.fen)}`);
+  await delay(2500);
+  if (GAME === "go") {
+    await get("go-pass").click();
+    await delay(500);
+    for (let i = 0; i < 20 && !(await get("go-scoring").isVisible().catch(() => false)); i += 1) {
+      if (await get("go-pass").isEnabled().catch(() => false)) await get("go-pass").click({ timeout: 2000 }).catch(() => {});
+      await delay(1000);
+    }
+    await me.shot("03-counting");
+    await get("go-accept").click();
+  } else {
+    await me.tap(spec.won.taps);
+  }
+  await get("game-over").waitFor();
+  await delay(1500);
+  await me.shot("04-game-over");
+  check("a finished game shows its result", true, (await get("game-over").innerText()).split("\n").filter(Boolean).slice(0, 3).join(" / "));
+
+  // -------------------------------------------------------------- the school
+  await me.open();
+  await me.menu();
+  await get("menu-school").click();
+  await get(`lesson-${spec.lesson.id}`).click();
+  await delay(2500);
+  for (const answer of spec.lesson.steps) {
+    await page.locator('[data-testid="lesson-panel"][data-stage="playing"]').waitFor({ timeout: 90_000 });
+    await delay(800);
+    await me.tap(answer);
+    await page.locator('[data-testid="lesson-continue"]:enabled').click();
+  }
+  await get("lesson-done").waitFor();
+  await delay(800);
+  await me.shot("06-lesson");
+  check("a lesson can be finished", true, (await get("lesson-congrats").innerText()).trim());
+  await get("lesson-exit").or(get("lesson-back")).first().click();
+
+  // ------------------------------------------------------------ a tournament
+  await me.open();
+  await me.menu();
+  await get("menu-tournament").click();
+  await get("tier-enter").first().click();
+  await get("tournament-play").click();
+  await get("tournament-banner").waitFor();
+  // The learner may have either side: if nobody has moved after a while, the first move is ours.
+  await delay(8000);
+  before = await me.standing();
+  await me.tap(spec.first);
+  await me.changed(before, 5000);
+  await page.locator("button:has(svg.lucide-flag)").first().click();
+  await get("tournament-over").waitFor();
+  await delay(1000);
+  await me.shot("07-tournament-round");
+  check("a tournament round is played and the table moves on", (await get("over-standing").count()) > 0, (await get("over-standing").first().innerText()).replace(/\n+/g, " / ").slice(0, 160));
+
+  await get("over-review").click();
+  await page.locator('[data-testid="review"][data-analysed="true"]').waitFor({ timeout: 180_000 });
+  await me.shot("08-review");
+  check("the review analyses the round", true, (await get("review-summary").innerText()).replace(/\n+/g, " / ").slice(0, 160));
+
+  // ------------------------------------------------------------- two players
+  const guest = await launch("guest");
+  for (const [who, name] of [[me, "Chu Nha"], [guest, "Khach"]]) {
+    await who.open();
+    await who.menu();
+    await who.page.locator('[data-testid="main-menu"] .mc-chip:has(svg.lucide-network), [data-testid="main-menu"] .mc-chip:has(svg.lucide-globe)').first().click();
+    await who.get("menu-start").click();
+    await who.get("lobby-tab-host").waitFor();
+    await who.page.locator(".mc-input").first().fill(name);
+  }
+  await get("lobby-primary").click();
+  await get("lan-host-addresses").waitFor();
+  const address = (await page.locator('[data-testid="lan-host-addresses"] li').first().innerText()).trim();
+  await me.shot("09-host");
+  await guest.get("lobby-tab-join").click();
+  await guest.get("lan-address-input").fill(address);
+  await guest.get("lobby-primary").click();
+  await Promise.all([get("lan-host-info").waitFor({ state: "detached" }), guest.get("lobby-tab-join").waitFor({ state: "detached" })]);
+  check("a second copy joins by typing the host's address", true, address);
+  await delay(4000);
+  let same = await me.standing();
+  // Either player may have drawn the first side: whoever moves changes both boards.
+  for (const [index, points] of spec.lan.entries()) {
+    const movers = index === 0 ? [me, guest] : [guest, me];
+    let moved = null;
+    for (const mover of movers) {
+      await mover.tap(points);
+      moved = await mover.changed(same, 4000);
+      if (moved) break;
+    }
+    await delay(2500);
+    const [here, there] = [await me.standing(), await guest.standing()];
+    check(`LAN move ${index + 1} appears on both screens`, moved && here === there && here !== same, points.join("-"));
+    same = here;
+  }
+  await me.shot("10-lan-host");
+  await guest.shot("11-lan-guest");
+
+  const noisy = Object.values(report.errors).flat().filter((line) => !/GL_INVALID|Security Warning/.test(line));
+  check("no errors in either window", noisy.length === 0, noisy.slice(0, 3).join(" | "));
+}
+
+try {
+  await main();
+} catch (error) {
+  check("the run reached its end", false, String(error?.stack ?? error).slice(0, 600));
+  for (const one of running) await one.shot(`failure-${one.label}`).catch(() => {});
+} finally {
+  for (const one of running) await one.app.close().catch(() => {});
+  const failed = report.checks.filter((entry) => !entry.pass).length;
+  report.summary = `${report.checks.length - failed}/${report.checks.length} passed`;
+  writeFileSync(path.join(EVIDENCE, "report.json"), JSON.stringify(report, null, 2));
+  console.log(`\n${spec.name} on ${report.platform}: ${report.summary}`);
+  process.exit(failed ? 1 : 0);
+}

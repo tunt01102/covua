@@ -1,0 +1,93 @@
+name: Board games on Windows and macOS
+
+# Builds each installer on the system it is for, installs it the way a player
+# would, and drives the installed app (desktop/test/packaged-games.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [co-tuong-co-vay]
+    paths: ["web/**", "server/**", "desktop/**", ".github/workflows/games-desktop.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        game: [xiangqi, go]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      GAME: ${{ matrix.game }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install packages
+        run: |
+          (cd web && bun install --frozen-lockfile)
+          (cd server && npm ci)
+          (cd desktop && npm ci)
+      - name: Rules, engines and lessons
+        run: cd web && BOARD_GAME=$GAME bunx vitest run --config vitest.games.config.ts
+      - name: Build the web part
+        run: cd web && bun run build:$GAME
+
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        run: cd desktop && node build-game.mjs $GAME win
+      - name: Install it silently, as a player's double click would
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "desktop/dist-$env:GAME/*-win-x64.exe" | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $name = $setup.BaseName -replace "-\d.*$", ""
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter "$name.exe" | Select-Object -First 1
+          if (-not $exe) { throw "$name was not installed" }
+          if (-not (Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs" -Recurse -Filter "*.lnk" | Where-Object { $_.Name -match "Chi" })) { throw "no Start menu entry" }
+          "APP=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build the macOS disk image
+        if: runner.os == 'macOS'
+        run: cd desktop && node build-game.mjs $GAME mac
+      - name: Install it from the disk image
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach "$(ls desktop/dist-$GAME/*.dmg | head -1)" -nobrowse -mountpoint /tmp/game
+          cp -R /tmp/game/*.app /Applications/
+          echo "APP=$(ls -d /Applications/Co*Chien\ Binh.app | head -1)" >> "$GITHUB_ENV"
+          hdiutil detach /tmp/game
+
+      - name: Play the installed app
+        run: node desktop/test/packaged-games.mjs --game $GAME --app "$APP" --software-gl
+
+      - name: Uninstall it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = Split-Path $env:APP
+          Start-Process -FilePath (Get-ChildItem "$folder/Uninstall*.exe").FullName -ArgumentList "/S" -Wait
+          Start-Sleep 10
+          if (Test-Path $env:APP) { throw "still there after uninstalling" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.game }}-${{ runner.os }}
+          path: desktop/evidence/${{ matrix.game }}-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.game }}-${{ runner.os }}
+          path: |
+            desktop/dist-${{ matrix.game }}/*.exe
+            desktop/dist-${{ matrix.game }}/*.dmg

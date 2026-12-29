@@ -19,3 +19,4 @@ web/public/voice-model
 # The board games built on the shared interface
 web/dist-*
 desktop/dist-*
+desktop/evidence/*-dev

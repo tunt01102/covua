@@ -121,6 +121,7 @@ export class OnlineClient extends Emitter<OnlineEvents> {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private seat: StoredSeat | null = null;
+  private game: WireGameState | null = null;
   /** Queued intent for the moment the socket opens. */
   private pendingIntent: ClientMessage | null = null;
   private disposed = false;
@@ -185,6 +186,11 @@ export class OnlineClient extends Emitter<OnlineEvents> {
   /** True when a previous session left a seat we can walk back into. */
   hasResumableSeat(): boolean {
     return this.seat !== null;
+  }
+
+  /** The relay's latest full account of the game. Whoever starts listening after the seat was taken begins from this. */
+  getGame(): WireGameState | null {
+    return this.game;
   }
 
   host(name: string, seat: SeatPreference, clockMinutes: number | null, setup?: string): void {
@@ -337,11 +343,13 @@ export class OnlineClient extends Emitter<OnlineEvents> {
       case "seated": {
         this.seat = { code: msg.code, token: msg.token, color: msg.color };
         writeStoredSeat(this.seat);
+        this.game = msg.state;
         this.emit("seated", { code: msg.code, color: msg.color, state: msg.state });
         return;
       }
 
       case "state":
+        this.game = msg.state;
         this.emit("state", msg.state);
         return;
 

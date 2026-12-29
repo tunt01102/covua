@@ -21,6 +21,7 @@
  * positions with no way back.
  */
 
+import { t } from "../i18n";
 import type { ControllerLike } from "../kit/contract";
 import type { Faction, GameResult, PieceKind, SquareId } from "../core/types";
 import type { OnlineClient } from "./onlineClient";
@@ -60,6 +61,13 @@ export class OnlineBridge {
     private readonly handlers: BridgeHandlers,
   ) {
     this.wire();
+    // The seat was confirmed before this bridge existed: that news will not come again.
+    const seat = client.getSeat();
+    const game = client.getGame();
+    if (seat && game) {
+      this.color = seat.color;
+      this.beginMatch(game);
+    }
   }
 
   getColor(): Faction {
@@ -132,10 +140,10 @@ export class OnlineBridge {
 
     this.unsubscribes.push(
       this.client.on("peer", ({ event, name }) => {
-        if (event === "joined") this.handlers.onNotice(`${name} has taken the field.`);
-        if (event === "dropped") this.handlers.onNotice(`${name} lost connection - holding their seat.`);
-        if (event === "resumed") this.handlers.onNotice(`${name} is back at the board.`);
-        if (event === "left") this.handlers.onNotice(`${name} has left the hall.`);
+        if (event === "joined") this.handlers.onNotice(t("notice.peerJoined", { name }));
+        if (event === "dropped") this.handlers.onNotice(t("notice.peerDropped", { name }));
+        if (event === "resumed") this.handlers.onNotice(t("notice.peerResumed", { name }));
+        if (event === "left") this.handlers.onNotice(t("notice.peerLeft", { name }));
       }),
     );
 

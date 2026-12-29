@@ -53,6 +53,8 @@ export type SceneLike = Pick<
 > & {
   /** Which drawing the pieces carry, where a game offers a choice. */
   setPieceFace?(face: string): void;
+  /** A panel covers this many pixels on the left: show the board in what is left of the window. */
+  keepClear?(left: number): void;
 };
 
 export type SceneCallbacks = ConstructorParameters<typeof SceneEngine>[2];
