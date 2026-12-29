@@ -269,12 +269,14 @@ export function SettingsPanel({
           value={settings.rotateBoard}
           onChange={(value) => onChange({ ...settings, rotateBoard: value })}
         />
-        <Toggle
-          label={t("settings.badges")}
-          note={t("settings.badges.note")}
-          value={settings.rankBadges}
-          onChange={(value) => onChange({ ...settings, rankBadges: value })}
-        />
+        {game.settings.badges ? (
+          <Toggle
+            label={t("settings.badges")}
+            note={t("settings.badges.note")}
+            value={settings.rankBadges}
+            onChange={(value) => onChange({ ...settings, rankBadges: value })}
+          />
+        ) : null}
         {game.settings.touchMove ? (
           <Toggle
             label={t("settings.touchMove")}

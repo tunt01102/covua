@@ -16,8 +16,8 @@ import type { ArenaTheme } from "../scene/arena";
 import type { EraId } from "../scene/eras";
 import type { QualityPreset } from "../scene/quality";
 
-/** A game in progress, as the interface sees it. */
-export type ControllerLike = Pick<GameController, keyof GameController> & {
+/** A game in progress, as the interface sees it. Only a scene sets the animator, and it knows its own controller. */
+export type ControllerLike = Omit<Pick<GameController, keyof GameController>, "setAnimator"> & {
   /** Rebuilds the game from the relay's record, where the relay keeps one. True when ours differed. */
   syncToRecord?(start: string, actions: readonly string[], by: readonly Faction[]): boolean;
 };
@@ -111,6 +111,8 @@ export interface GameDefinition {
     era: boolean;
     fightStyle: boolean;
     touchMove: boolean;
+    /** Rank badges over the pieces. */
+    badges: boolean;
     /** Whether two players at one screen start with the board turning to the side on move. */
     rotate: boolean;
     faces: { title: Words; choices: { id: string; label: Words; sample: string }[]; initial: string } | null;

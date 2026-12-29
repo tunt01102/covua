@@ -80,6 +80,6 @@ export const game: GameDefinition = {
     ).map(([en, vi]) => ({ en, vi })),
   setups: null,
   tournamentSetup: () => undefined,
-  settings: { era: true, fightStyle: true, touchMove: true, rotate: true, faces: null },
+  settings: { era: true, fightStyle: true, touchMove: true, badges: true, rotate: true, faces: null },
   HudExtras: null,
 };

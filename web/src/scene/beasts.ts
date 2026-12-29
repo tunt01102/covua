@@ -58,9 +58,9 @@ export interface Beast {
 // ---------------------------------------------------------------- materials
 
 /** plate: the armour. under: joints and under-suit. trim: edging. cloth: capes and plumes, of thin sheet metal. glow: eyes and gems. */
-type Slot = "plate" | "under" | "trim" | "cloth" | "glow";
+export type Slot = "plate" | "under" | "trim" | "cloth" | "glow";
 
-interface SlotLook {
+export interface SlotLook {
   color: number;
   roughness: number;
   metalness: number;
@@ -99,28 +99,28 @@ function shared(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeom
   return geometry;
 }
 
-type Pair = readonly [number, number];
+export type Pair = readonly [number, number];
 const keyOf = (points: readonly Pair[]): string => points.map(([a, b]) => `${a},${b}`).join(";");
 
-const HALF = Math.PI / 2;
+export const HALF = Math.PI / 2;
 
 /** A box with softened edges. */
-const block = (w: number, h: number, d: number, round = 0.012): THREE.BufferGeometry =>
+export const block = (w: number, h: number, d: number, round = 0.012): THREE.BufferGeometry =>
   shared(`block:${w}:${h}:${d}:${round}`, () => new RoundedBoxGeometry(w, h, d, 2, Math.min(round, w / 2.2, h / 2.2, d / 2.2)));
-const ball = (r: number): THREE.BufferGeometry => shared(`ball:${r}`, () => new THREE.SphereGeometry(r, 20, 14));
+export const ball = (r: number): THREE.BufferGeometry => shared(`ball:${r}`, () => new THREE.SphereGeometry(r, 20, 14));
 /** The top half of a ball: shoulder caps, knee cops, helm domes. */
-const dome = (r: number): THREE.BufferGeometry => shared(`dome:${r}`, () => new THREE.SphereGeometry(r, 20, 10, 0, Math.PI * 2, 0, HALF));
+export const dome = (r: number): THREE.BufferGeometry => shared(`dome:${r}`, () => new THREE.SphereGeometry(r, 20, 10, 0, Math.PI * 2, 0, HALF));
 /** A cylinder standing on its base; `top` and `bottom` are radii. */
-const tube = (top: number, bottom: number, h: number, sides = 16): THREE.BufferGeometry =>
+export const tube = (top: number, bottom: number, h: number, sides = 16): THREE.BufferGeometry =>
   shared(`tube:${top}:${bottom}:${h}:${sides}`, () => new THREE.CylinderGeometry(top, bottom, h, sides));
-const cone = (r: number, h: number, sides = 14): THREE.BufferGeometry => shared(`cone:${r}:${h}:${sides}`, () => new THREE.ConeGeometry(r, h, sides));
-const ring = (r: number, thick: number, arc = Math.PI * 2): THREE.BufferGeometry =>
+export const cone = (r: number, h: number, sides = 14): THREE.BufferGeometry => shared(`cone:${r}:${h}:${sides}`, () => new THREE.ConeGeometry(r, h, sides));
+export const ring = (r: number, thick: number, arc = Math.PI * 2): THREE.BufferGeometry =>
   shared(`ring:${r}:${thick}:${arc}`, () => new THREE.TorusGeometry(r, thick, 8, 28, arc));
 /**
  * A shape turned on a lathe about the Y axis from a profile of [radius, height]
  * points, bottom to top: greaves, cuirasses, helms, robes, lances.
  */
-const turned = (profile: readonly Pair[], sides = 20): THREE.BufferGeometry =>
+export const turned = (profile: readonly Pair[], sides = 20): THREE.BufferGeometry =>
   shared(`turned:${sides}:${keyOf(profile)}`, () =>
     new THREE.LatheGeometry(
       profile.map(([r, y]) => new THREE.Vector2(Math.max(r, 0.0001), y)),
@@ -132,7 +132,7 @@ const turned = (profile: readonly Pair[], sides = 20): THREE.BufferGeometry =>
  * (centred on z = 0), with bevelled edges: blades, crests, shields, the horse's
  * head.
  */
-const plate = (outline: readonly Pair[], depth: number, bevel = 0.006): THREE.BufferGeometry =>
+export const plate = (outline: readonly Pair[], depth: number, bevel = 0.006): THREE.BufferGeometry =>
   shared(`plate:${depth}:${bevel}:${keyOf(outline)}`, () => {
     const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
     const body = Math.max(0.001, depth - bevel * 2);
@@ -141,9 +141,9 @@ const plate = (outline: readonly Pair[], depth: number, bevel = 0.006): THREE.Bu
     return geometry;
   });
 
-type Triple = [number, number, number];
+export type Triple = [number, number, number];
 
-class Builder {
+export class Builder {
   readonly group = new THREE.Group();
   readonly materials: THREE.MeshStandardMaterial[] = [];
   readonly meshes: THREE.Mesh[] = [];
@@ -192,7 +192,7 @@ class Builder {
 // --------------------------------------------------------------------- frame
 
 /** The proportions of one body. Lengths are in board tiles. */
-interface Frame {
+export interface Frame {
   /** Height of the hip joints above the ground: the length of a leg. */
   leg: number;
   /** Hips to the line of the shoulders. */
@@ -223,7 +223,7 @@ interface Leg {
   knee: THREE.Group;
 }
 
-interface Rig {
+export interface Rig {
   frame: Frame;
   /** The hips: the whole body rides on this. */
   root: THREE.Group;
@@ -259,7 +259,7 @@ function segment(b: Builder, joint: THREE.Object3D, length: number, top: number,
  * and greaves, sabatons, upper arms, vambraces and fists. Trunk, helm and
  * everything that makes a rank itself are added by the caller.
  */
-function frameUp(b: Builder, frame: Frame, options: { fists?: boolean; feet?: "sabaton" | "hoof" | "none" } = {}): Rig {
+export function frameUp(b: Builder, frame: Frame, options: { fists?: boolean; feet?: "sabaton" | "hoof" | "none" } = {}): Rig {
   const { leg, torso, shoulder, hip, arm, limb, head, neck } = frame;
   const root = b.joint(b.group, [0, leg, 0]);
   const waist = b.joint(root, [0, torso * 0.22, 0]);
@@ -317,7 +317,7 @@ function frameUp(b: Builder, frame: Frame, options: { fists?: boolean; feet?: "s
 }
 
 /** A layered spaulder over each shoulder: `size` is the radius of the top lame. */
-function spaulders(b: Builder, rig: Rig, size: number, lames = 2): void {
+export function spaulders(b: Builder, rig: Rig, size: number, lames = 2): void {
   for (const [index, arm] of rig.arms.entries()) {
     const side = index === 0 ? 1 : -1;
     for (let i = 0; i < lames; i += 1) {
@@ -329,7 +329,7 @@ function spaulders(b: Builder, rig: Rig, size: number, lames = 2): void {
 }
 
 /** A cuirass turned on the lathe and flattened front to back: the chest of most of the bodies. */
-function cuirass(b: Builder, rig: Rig, girth: number, depth = 0.74): void {
+export function cuirass(b: Builder, rig: Rig, girth: number, depth = 0.74): void {
   const { torso } = rig.frame;
   // Belly and belt on the hips.
   b.part(rig.root, turned([
@@ -351,16 +351,16 @@ function cuirass(b: Builder, rig: Rig, girth: number, depth = 0.74): void {
 }
 
 /** Two glowing eyes behind a visor slit, on a head of radius `r`. */
-function eyes(b: Builder, head: THREE.Object3D, r: number, y = 0, spread = 0.36): void {
+export function eyes(b: Builder, head: THREE.Object3D, r: number, y = 0, spread = 0.36): void {
   for (const side of [1, -1]) b.part(head, ball(r * 0.13), "glow", [side * r * spread, y, r * 0.9], [0, 0, 0], [1.5, 0.55, 0.6]);
 }
 
 // --------------------------------------------------------------------- motion
 
 /** How a body throws its blow. */
-type Blow = "punch" | "thrust" | "slash" | "brace" | "cast" | "cleave";
+export type Blow = "punch" | "thrust" | "slash" | "brace" | "cast" | "cleave";
 
-interface Motion {
+export interface Motion {
   blow: Blow;
   /** 1 = an ordinary stride; heavier bodies take shorter, slower steps. */
   stride: number;
@@ -375,7 +375,7 @@ const BLOW_FULL = 0.34;
  * Poses the joints for one frame: breathing, the walk, and the wind-up and
  * release of the rank's own blow. Returns nothing; all state lives in `memory`.
  */
-function animate(rig: Rig, motion: Motion, memory: { stride: number; gait: number }, delta: number, state: BeastState): { wind: number; blow: number; gait: number } {
+export function animate(rig: Rig, motion: Motion, memory: { stride: number; gait: number }, delta: number, state: BeastState): { wind: number; blow: number; gait: number } {
   const moving = THREE.MathUtils.clamp(state.speed / 1.1, 0, 1);
   memory.gait += (moving - memory.gait) * Math.min(1, delta * 8);
   const gait = memory.gait;
@@ -510,7 +510,7 @@ function finish(body: BeastBody, b: Builder, made: Made): Beast {
 }
 
 /** A cape hung from the back of the shoulders in three panels, so it can sway. */
-function cape(b: Builder, rig: Rig, width: number, length: number): THREE.Group[] {
+export function cape(b: Builder, rig: Rig, width: number, length: number): THREE.Group[] {
   const panels: THREE.Group[] = [];
   for (const [index, x] of [-width * 0.34, 0, width * 0.34].entries()) {
     const hinge = b.joint(rig.chest, [x, -0.01, -rig.frame.shoulder * 0.42]);
@@ -534,7 +534,7 @@ function cape(b: Builder, rig: Rig, width: number, length: number): THREE.Group[
   return panels;
 }
 
-function swayCape(panels: THREE.Group[], state: BeastState, pose: { wind: number; blow: number; gait: number }): void {
+export function swayCape(panels: THREE.Group[], state: BeastState, pose: { wind: number; blow: number; gait: number }): void {
   panels.forEach((panel, index) => {
     panel.rotation.x = 0.14 + pose.gait * 0.16 + pose.blow * 0.08 + Math.sin(state.elapsed * 1.9 + index * 0.9) * (0.03 + pose.gait * 0.05);
     panel.rotation.z = Math.sin(state.elapsed * 1.3 + index * 1.7) * 0.03;
