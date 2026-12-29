@@ -9,6 +9,7 @@
  *   node test/packaged-games.mjs --game go --app "C:\path\to\Co Vay Chien Binh.exe"
  *   node test/packaged-games.mjs --game go --dev        (electron . , not packaged)
  *
+ * --slow treats this machine as one without a graphics card.
  * --lan runs only the network game. --minutes N gives up after N minutes (20).
  * --software-gl falls back to drawing in software, for build machines without a graphics card.
  *
@@ -97,7 +98,7 @@ async function findDrawing() {
     running.splice(running.indexOf(one), 1);
     delete report.errors.drawing;
     await one.app.close();
-    slow = /Basic Render|SwiftShader|llvmpipe/i.test(renderer ?? "");
+    slow = argv.includes("--slow") || /Basic Render|SwiftShader|llvmpipe/i.test(renderer ?? "");
     if (renderer) return check("this machine can draw the board", true, `${renderer} ${drawing.join(" ")}`);
     console.log(`    no WebGL 2 with [${drawing.join(" ")}] :: ${JSON.stringify(features)}`);
   }
@@ -170,7 +171,14 @@ async function main() {
   if (argv.includes("--software-gl")) await findDrawing();
   const me = await launch("player");
   if (!argv.includes("--lan")) await alone(me);
-  await together(me);
+  if (slow) {
+    // Two windows drawn in full by the processor leave neither time to answer: start afresh, drawing lightly.
+    await me.app.close();
+    running.splice(running.indexOf(me), 1);
+    const host = await launch("host");
+    await host.open("&quality=low");
+    await together(host);
+  } else await together(me);
   const noisy = Object.values(report.errors).flat().filter((line) => !/GL_INVALID|Security Warning/.test(line));
   check("no errors in either window", noisy.length === 0, noisy.slice(0, 3).join(" | "));
 }
@@ -226,7 +234,7 @@ async function alone(me) {
     await get("go-pass").click();
     await delay(500);
     for (let i = 0; i < 20 && !(await get("go-scoring").isVisible().catch(() => false)); i += 1) {
-      if (await get("go-pass").isEnabled().catch(() => false)) await get("go-pass").click({ timeout: 2000 }).catch(() => {});
+      if (await get("go-pass").isEnabled().catch(() => false)) await get("go-pass").click({ timeout: slow ? 30_000 : 2000 }).catch(() => {});
       await delay(1000);
     }
     await me.shot("03-counting");
