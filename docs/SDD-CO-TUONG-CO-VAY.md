@@ -16,7 +16,7 @@ Ngoài phạm vi: chơi qua Internet, bản điện thoại, chữ ký số củ
 | # | Quyết định | Vì sao | Đã loại |
 | --- | --- | --- | --- |
 | Q1 | Hai ứng dụng riêng, chung một bộ khung mã (`web/src/kit`) | Người dùng yêu cầu "2 game nữa"; mỗi game có tên, biểu tượng, thành tích riêng | Một ứng dụng gộp ba game: bộ cài nặng 500 MB và phải sửa bản cờ vua |
-| Q2 | Khung mới, không ép game mới vào `GameController`/`SceneEngine` cờ vua | Hai lớp đó gắn chặt với `chess.js`, SAN và 6 loại quân; cờ vây không có "đi từ ô này sang ô kia" | Tổng quát hoá mã cờ vua tại chỗ: rủi ro cao cho bản đang chạy tốt |
+| Q2 | Giao diện dùng chung với cờ vua; bộ điều khiển ván và sân khấu 3D viết mới | Giao diện chỉ cần một ảnh chụp trạng thái nên cắm game nào cũng được, và ba game luôn giống tính năng nhau. `GameController`/`SceneEngine` thì gắn chặt với `chess.js`, SAN và 6 loại quân | Chép giao diện thành bản thứ hai: hai bản sẽ lệch nhau. Tổng quát hoá cả sân khấu cờ vua: rủi ro cao cho bản đang chạy tốt |
 | Q3 | Luật chơi viết bằng JavaScript thuần trong `server/rules/`, giao diện và máy chủ LAN dùng **cùng một file** | Relay chạy Node ESM, không đọc được `.ts`; một nguồn luật thì hai bên không thể lệch nhau | Viết luật hai lần |
 | Q4 | Cờ tướng: máy cấp cao dùng Fairy-Stockfish (WASM, GPL-3, file riêng) | Tương đương vai trò Stockfish bên cờ vua; đã chạy thử, perft(3) = 79 666 | Chỉ dùng máy tự viết |
 | Q5 | Cờ vây: máy dùng mạng KataGo nhỏ `g170-b6c96` (3,8 MB) với tìm kiếm cây tự viết | Đã đổi sang ONNX và chạy thử: bàn 9x9 trống chọn thiên nguyên, 19x19 chọn sao/tiểu mục, tỉ lệ thắng 50/50 | GNU Go WASM (yếu hơn, không có gói sẵn), MCTS thuần (rất yếu trên 19x19) |
@@ -63,6 +63,28 @@ web/src/{core,scene,audio,net,ui}  mô-đun cờ vua trung tính, được impor
 web/games/<game>/index.html      điểm vào của mỗi game; vite.games.config.ts build ra dist-<game>
 desktop/                         một vỏ Electron, đọc cấu hình game trong package.json đã đóng gói
 ```
+
+### 4.0 Cách một game cắm vào giao diện chung
+
+Mã dùng chung import từ `@game/…`. Đây là bí danh lúc build, trỏ tới thư mục của game đang build, nên gói của game này không chứa mã của game kia.
+
+| Tệp trong `web/src/{chess,xiangqi,go}/` | Nội dung |
+| --- | --- |
+| `messages.ts` | Tên game, tên bên, tên quân, lời giao diện riêng, tiền tố lưu trữ |
+| `badges.ts` | Huy hiệu theo ván, huy hiệu trường cờ, danh hiệu cao nhất, cách tóm tắt một ván |
+| `grades.ts` | Sức máy của 7 hạng đối thủ trong giải |
+| `lessons.ts` | Bài học và bộ chấm bài |
+| `definition.tsx` | Tạo ván, tạo sân khấu 3D, bàn cờ nhỏ, thể lệ, tuỳ chọn riêng, phần HUD riêng |
+
+Kiểu chung của các tệp này nằm ở `web/src/kit/contract.ts`. Với cờ vua, các tệp chỉ xuất lại mã đang có.
+
+| Phần của khung (`web/src/kit/`) | Vai trò | Thay cho (cờ vua) |
+| --- | --- | --- |
+| `core/controller.ts` | Ván đấu theo *hành động*, cùng phương thức công khai với `GameController` | `core/gameController.ts` |
+| `core/analyst.ts` | Phân tích từng nước | `ai/analyst.ts` |
+| `scene/stage.ts` | Máy quay, ánh sáng, chiến trường, chất lượng, bản đồ 2D, mở màn | phần tương ứng của `scene/sceneEngine.ts` |
+
+Dùng lại nguyên: `ui/*`, `net/*`, `audio/*`, `core/{progress,profileStore,tournament,tournamentStore,analysis,fairPlay,narration}`, `scene/{battlefield,jungle,environment,postfx,quality,arena,effects,strikes,spells,textures,detail,tween}`.
 
 ### 4.1 Hợp đồng luật chơi (`BoardGame`)
 
