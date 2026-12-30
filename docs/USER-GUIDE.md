@@ -75,7 +75,8 @@ It teaches the 2x2, 3x3 and 4x4 cubes from the very first turn. The front page h
 | --- | --- |
 | Drag on the cube | Drag a coloured sticker the way you want it to go: its whole layer turns. |
 | Buttons | The row under the cube: `U` up, `D` down, `L` left, `R` right, `F` front, `B` back. The row with a mark (`U'`) turns the other way. |
-| Keyboard | Type the letter of a side; hold **Shift** for the other way. `x`, `y`, `z` turn the whole cube. |
+| Keyboard | Type the letter of a side; hold **Shift** for the other way. `x`, `y`, `z` turn the whole cube. On the 3x3, `M`, `E`, `S` turn the middle layer. |
+| The 3x3 | Three buttons above the row choose: one layer, two layers together (`Rw`), or the middle layer (`M`, `E`, `S`). Only the Advanced part needs the last two. |
 | The 4x4 | Three buttons above choose: one layer, two layers together (`Rw`), or the inner layer alone (`2R`). |
 | Looking around | Drag on the empty space around the cube. The round-arrow button (or a double click) returns to the first view. |
 

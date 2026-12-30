@@ -58,7 +58,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
   const table = useRef<TableHandle | null>(null);
   const step = lesson.steps[index];
   /** Everything about the step in hand that changes with each turn: kept out of React's way. */
-  const run = useRef({ index: 0, begin: positions[0].start, target: positions[0].target, follow: follower(lesson.steps[0].alg) as Follower, path: null as Follower | null, mistakes: 0, hints: 0, praise: 0, retry: 0, over: false, alive: true });
+  const run = useRef({ index: 0, begin: positions[0].start, target: positions[0].target, follow: follower(lesson.steps[0].alg, lesson.size) as Follower, path: null as Follower | null, mistakes: 0, hints: 0, praise: 0, retry: 0, over: false, alive: true });
 
   const light = useCallback((): void => {
     const state = run.current;
@@ -82,7 +82,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       state.index = next;
       state.begin = from;
       state.target = apply(from, nextStep.alg);
-      state.follow = follower(nextStep.alg);
+      state.follow = follower(nextStep.alg, lesson.size);
       state.path = null;
       state.over = false;
       setIndex(next);
@@ -167,7 +167,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
   const restart = (): void => {
     const state = run.current;
     table.current?.board.setCube(state.begin);
-    state.follow = follower(lesson.steps[state.index].alg);
+    state.follow = follower(lesson.steps[state.index].alg, lesson.size);
     state.path = null;
     setShown(null);
     light();
@@ -190,7 +190,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       board.setCube(state.begin);
       left = own;
     }
-    state.path = follower(left.join(" "));
+    state.path = follower(left.join(" "), lesson.size);
     setShown(left);
     light();
     void narrator.say([{ reaction: "hint" }]);
@@ -211,7 +211,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       window.setTimeout(() => {
         if (!state.alive || state.over) return;
         board.setCube(state.begin);
-        state.follow = follower(now.alg);
+        state.follow = follower(now.alg, lesson.size);
         state.path = null;
         setLocked(false);
         light();

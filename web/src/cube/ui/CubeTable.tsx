@@ -28,7 +28,14 @@ interface CubeTableProps {
   onReady: (handle: TableHandle) => void;
 }
 
-type Depth = "outer" | "wide" | "inner";
+/** Which layers the buttons turn: the outer one, two together, the second one alone (4x4) or the middle (3x3). */
+type Depth = "outer" | "wide" | "inner" | "middle";
+const SLICES = ["M", "E", "S"] as const;
+const SLICE_NAME: Record<string, { vi: string; en: string }> = {
+  M: { vi: "Giữa, như mặt trái", en: "Middle, as the left" },
+  E: { vi: "Giữa, như mặt dưới", en: "Middle, as the bottom" },
+  S: { vi: "Giữa, như mặt trước", en: "Middle, as the front" },
+};
 const SIDES = ["U", "D", "L", "R", "F", "B"] as const;
 const SIDE_NAME: Record<string, { vi: string; en: string }> = {
   U: { vi: "Trên", en: "Up" },
@@ -39,11 +46,20 @@ const SIDE_NAME: Record<string, { vi: string; en: string }> = {
   B: { vi: "Sau", en: "Back" },
 };
 const SPINS = ["x", "y", "z"] as const;
+const DEPTH_NAME: Record<Depth, { vi: string; en: string }> = {
+  outer: { vi: "Một lớp", en: "One layer" },
+  wide: { vi: "Hai lớp (w)", en: "Two layers (w)" },
+  inner: { vi: "Lớp trong (2)", en: "Inner layer (2)" },
+  middle: { vi: "Lớp giữa (M E S)", en: "Middle layer (M E S)" },
+};
 
-const depthOf = (move: string): Depth => (/^\d/.test(move) ? "inner" : move.includes("w") ? "wide" : "outer");
+const depthOf = (move: string): Depth => (/^\d/.test(move) ? "inner" : /^[MES]/.test(move) ? "middle" : /w|^[a-w]/.test(move) ? "wide" : "outer");
+/** A turn as the buttons write it: "r" is "Rw". */
+const onPad = (move: string | null): string | null => (move && /^[urfdlb]/.test(move) ? `${move[0].toUpperCase()}w${move.slice(1)}` : move);
 const written = (side: string, depth: Depth, prime: boolean): string => `${depth === "inner" ? "2" : ""}${side}${depth === "wide" ? "w" : ""}${prime ? "'" : ""}`;
 
-export function CubeTable({ start, onInput, lit, locked = false, onReady }: CubeTableProps) {
+export function CubeTable({ start, onInput, lit: asked, locked = false, onReady }: CubeTableProps) {
+  const lit = onPad(asked);
   const canvas = useRef<HTMLCanvasElement>(null);
   const board = useRef<Board | null>(null);
   const input = useRef(onInput);
@@ -53,7 +69,9 @@ export function CubeTable({ start, onInput, lit, locked = false, onReady }: Cube
   const [depth, setDepth] = useState<Depth>("outer");
   const size = start.n;
   // The buttons follow the turn that is lit: a turn of two layers shows the two-layer buttons.
-  const shown: Depth = lit && !"xyz".includes(lit[0]) && size >= 4 ? depthOf(lit) : size >= 4 ? depth : "outer";
+  const choices: readonly Depth[] = size >= 4 ? ["outer", "wide", "inner"] : size === 3 ? ["outer", "wide", "middle"] : ["outer"];
+  const wanted = lit && !"xyz".includes(lit[0]) ? depthOf(lit) : depth;
+  const shown: Depth = choices.includes(wanted) ? wanted : "outer";
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -95,12 +113,15 @@ export function CubeTable({ start, onInput, lit, locked = false, onReady }: Cube
 
   const depthNow = useRef(shown);
   depthNow.current = shown;
+  const sizeNow = useRef(size);
+  sizeNow.current = size;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey || lockedNow.current) return;
       if (event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
       const key = event.key.toUpperCase();
-      if ((SIDES as readonly string[]).includes(key)) input.current(written(key, depthNow.current, event.shiftKey));
+      if ((SLICES as readonly string[]).includes(key) && sizeNow.current === 3) input.current(key + (event.shiftKey ? "'" : ""));
+      else if ((SIDES as readonly string[]).includes(key)) input.current(written(key, depthNow.current === "middle" ? "outer" : depthNow.current, event.shiftKey));
       else if ((SPINS as readonly string[]).includes(key.toLowerCase())) input.current(key.toLowerCase() + (event.shiftKey ? "'" : ""));
       else return;
       event.preventDefault();
@@ -123,36 +144,45 @@ export function CubeTable({ start, onInput, lit, locked = false, onReady }: Cube
       </div>
 
       <div className="cw-pad shrink-0 px-3 pb-3 pt-2" data-testid="cube-pad" data-locked={locked || undefined}>
-        {size >= 4 ? (
+        {choices.length > 1 ? (
           <div className="mb-2 flex justify-center gap-1.5">
-            {(
-              [
-                ["outer", { vi: "Một lớp", en: "One layer" }],
-                ["wide", { vi: "Hai lớp (w)", en: "Two layers (w)" }],
-                ["inner", { vi: "Lớp trong (2)", en: "Inner layer (2)" }],
-              ] as const
-            ).map(([id, label]) => (
+            {choices.map((id) => (
               <button key={id} type="button" className="mc-chip px-3 py-1 text-[0.72rem]" data-active={shown === id} data-depth={id} onClick={() => setDepth(id)}>
-                {pick(label)}
+                {pick(DEPTH_NAME[id])}
               </button>
             ))}
           </div>
         ) : null}
-        <div className="mx-auto grid max-w-[44rem] grid-cols-6 gap-1.5">
-          {SIDES.map((side) => (
-            <div key={side} className="flex flex-col gap-1.5">
-              {[false, true].map((prime) => {
-                const move = written(side, shown, prime);
-                return (
-                  <button key={move} type="button" className="cw-key" data-move={move} data-lit={lit === move || undefined} disabled={locked} onClick={() => press(move)} title={`${pick(SIDE_NAME[side])}${prime ? pick({ vi: ", ngược chiều kim đồng hồ", en: ", anticlockwise" }) : pick({ vi: ", theo chiều kim đồng hồ", en: ", clockwise" })}`}>
-                    <b>{move}</b>
-                    <small>{pick(SIDE_NAME[side])}</small>
+        {shown === "middle" ? (
+          <div className="mx-auto grid max-w-[22rem] grid-cols-3 gap-1.5">
+            {SLICES.map((slice) => (
+              <div key={slice} className="flex flex-col gap-1.5">
+                {["", "'"].map((mark) => (
+                  <button key={slice + mark} type="button" className="cw-key" data-move={slice + mark} data-lit={lit === slice + mark || undefined} disabled={locked} onClick={() => press(slice + mark)} title={pick(SLICE_NAME[slice])}>
+                    <b>{slice + mark}</b>
+                    <small>{pick(SLICE_NAME[slice])}</small>
                   </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mx-auto grid max-w-[44rem] grid-cols-6 gap-1.5">
+            {SIDES.map((side) => (
+              <div key={side} className="flex flex-col gap-1.5">
+                {[false, true].map((prime) => {
+                  const move = written(side, shown, prime);
+                  return (
+                    <button key={move} type="button" className="cw-key" data-move={move} data-lit={lit === move || undefined} disabled={locked} onClick={() => press(move)} title={`${pick(SIDE_NAME[side])}${prime ? pick({ vi: ", ngược chiều kim đồng hồ", en: ", anticlockwise" }) : pick({ vi: ", theo chiều kim đồng hồ", en: ", clockwise" })}`}>
+                      <b>{move}</b>
+                      <small>{pick(SIDE_NAME[side])}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
         <div className="mx-auto mt-1.5 flex max-w-[44rem] items-center justify-center gap-1.5">
           <span className="mc-display mr-1 text-[0.6rem] uppercase tracking-[0.22em] text-[#8d7d60]">{pick({ vi: "Xoay cả khối", en: "Whole cube" })}</span>
           {SPINS.flatMap((spin) => [spin, `${spin}'`]).map((move) => (

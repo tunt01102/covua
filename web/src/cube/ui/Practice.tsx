@@ -129,7 +129,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
       setTip({ stage: next.stage, moves: [], at: 0 });
       return;
     }
-    state.path = follower(next.moves.join(" "));
+    state.path = follower(next.moves.join(" "), board.cube.n);
     setTip({ stage: next.stage, moves: next.moves, at: 0 });
     setLit(nextQuarter(state.path));
   };

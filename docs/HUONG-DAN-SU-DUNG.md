@@ -71,7 +71,8 @@ Dạy xoay khối 2x2, 3x3 và 4x4 từ lượt xoay đầu tiên. Sảnh chính
 | --- | --- |
 | Kéo trên khối | Kéo một ô màu theo hướng muốn xoay: cả lớp chứa ô đó xoay theo. |
 | Bấm nút | Hàng nút dưới khối: `U` trên, `D` dưới, `L` trái, `R` phải, `F` trước, `B` sau. Hàng có dấu phẩy (`U'`) là xoay ngược lại. |
-| Gõ phím | Gõ chữ cái của mặt; giữ **Shift** để xoay ngược. `x`, `y`, `z` xoay cả khối. |
+| Gõ phím | Gõ chữ cái của mặt; giữ **Shift** để xoay ngược. `x`, `y`, `z` xoay cả khối. Ở khối 3x3, `M`, `E`, `S` xoay lớp giữa. |
+| Khối 3x3 | Ba nút phía trên hàng nút chọn: một lớp, hai lớp cùng lúc (`Rw`), hay lớp giữa (`M`, `E`, `S`). Chỉ phần Nâng cao cần tới hai kiểu sau. |
 | Khối 4x4 | Ba nút phía trên chọn: một lớp, hai lớp cùng lúc (`Rw`), hay chỉ lớp trong (`2R`). |
 | Đổi góc nhìn | Kéo ở khoảng trống quanh khối. Nút mũi tên tròn (hoặc bấm đúp) đưa về góc nhìn ban đầu. |
 

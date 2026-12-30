@@ -38,6 +38,7 @@ export default function CubeApp() {
       lesson: (id: string) => setScreen({ at: "lesson", lesson: LESSONS.find((lesson) => lesson.id === id)! }),
       exam: (id: string) => setScreen({ at: "exam", id, sitting: Date.now() }),
       room: (room: Room | "home") => setScreen({ at: room }),
+      lessons: LESSONS.map((lesson) => lesson.id),
     };
   }, []);
 

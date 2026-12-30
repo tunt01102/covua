@@ -90,7 +90,7 @@ async function type(move) {
 /** Presses the button of a quarter turn. */
 const press = (move) => page.locator(`[data-testid="cube-pad"] [data-move="${move}"]`).click();
 /** The turn that is lit on the buttons, or null. */
-const lit = () => page.locator('[data-testid="cube-pad"] [data-lit]').first().getAttribute("data-move", { timeout: 4000 }).catch(() => null);
+const lit = () => page.evaluate(() => document.querySelector('[data-testid="cube-pad"] [data-lit]:not(:disabled)')?.dataset.move ?? null);
 /** Follows the lit turn until the step on screen changes or the lesson ends. */
 async function followLights(limit = 200) {
   for (let i = 0; i < limit; i += 1) {
@@ -342,6 +342,40 @@ try {
   await get("trophies-rename").click();
   check("the player can change their name", (await get("trophies-name").textContent()) === "Na Na");
   await shot("11-trophies");
+
+  // ------------------------------------------------- the whole school
+  // Every lesson can be finished with nothing but the buttons: the lit turn where one is lit, the hint where none is.
+  if (!argv.includes("--quick")) {
+    const only = option("--lessons")?.split(",");
+    const all = (await page.evaluate(() => window.__cubeApp.lessons)).filter((id) => !only || only.includes(id));
+    const stuck = [];
+    for (const id of all) {
+      await openLesson(id);
+      const until = Date.now() + 240_000;
+      let waited = 0;
+      while (Date.now() < until && !(await get("lesson-done").isVisible())) {
+        const move = await lit();
+        if (move) {
+          await press(move);
+          waited = 0;
+          continue;
+        }
+        const hint = get("lesson-hint");
+        if (waited > 2 && (await hint.isEnabled().catch(() => false))) {
+          await hint.click();
+          waited = 0;
+        }
+        waited += 1;
+        await delay(150);
+      }
+      if (!(await get("lesson-done").isVisible())) stuck.push(`${id} at step ${await step()}, waiting for ${await page.locator('[data-testid="cube-alg"] [data-next]').textContent().catch(() => "?")}`);
+    }
+    check(`all ${all.length} lessons can be finished with the buttons alone`, stuck.length === 0, stuck.join("; "));
+    if (!only) {
+      me = await profile();
+      check("finishing them all earns the school's badges", all.every((id) => me.lessons[id] > 0) && ["school-all", "level-meet", "level-two", "level-three", "level-four", "level-advanced"].every((id) => me.badges[id]), Object.keys(me.badges).join(","));
+    }
+  }
 
   // ------------------------------------------------- languages and voice
   await page.evaluate(() => window.__cubeApp.room("home"));

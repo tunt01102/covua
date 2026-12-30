@@ -111,7 +111,7 @@ export function ExamRoom({ exam, onExit }: { exam: Exam; onExit: () => void }) {
         const task = paper.tasks[next.at] as Exclude<Task, { kind: "solve" }>;
         state.begin = apply(solvedCube(exam.size), task.setup);
         state.target = apply(state.begin, task.alg);
-        state.follow = task.kind === "perform" ? follower(task.alg) : null;
+        state.follow = task.kind === "perform" ? follower(task.alg, exam.size) : null;
         setStart(state.begin);
       } else if (next.kind === "solve") {
         state.begin = apply(solvedCube(exam.size), paper.mix);
@@ -138,7 +138,7 @@ export function ExamRoom({ exam, onExit }: { exam: Exam; onExit: () => void }) {
       state.used = 0;
       setUsed(0);
       setAt(0);
-      if (task.kind === "perform") state.follow = follower(task.alg);
+      if (task.kind === "perform") state.follow = follower(task.alg, exam.size);
       table.current?.board.setCube(state.begin);
     }
   }, [exam, paper, finish]);

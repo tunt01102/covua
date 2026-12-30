@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { apply, nameOfTurn, parseMove, sameCube, solvedCube } from "../../../cube/model";
-import { finished, follower, nextQuarter, quarters, sideTurns, take } from "../../../cube/play";
+import { finished, follower, nextQuarter, quarters, sameTurn, sideTurns, take } from "../../../cube/play";
 
 describe("following an algorithm", () => {
   it("takes the right turn and refuses a wrong one", () => {
-    const state = follower("R U R' U'");
+    const state = follower("R U R' U'", 4);
     expect(nextQuarter(state)).toBe("R");
     expect(take(state, "U")).toBe(false);
     expect(state.at).toBe(0);
@@ -19,7 +19,7 @@ describe("following an algorithm", () => {
 
   it("takes a half turn as two quarter turns the same way, either way round", () => {
     for (const way of ["U", "U'"]) {
-      const state = follower("U2 R");
+      const state = follower("U2 R", 4);
       expect(nextQuarter(state)).toBe("U");
       expect(take(state, way)).toBe(true);
       expect(finished(state) || state.at).toBe(0);
@@ -28,10 +28,22 @@ describe("following an algorithm", () => {
       expect(take(state, way)).toBe(true);
       expect(nextQuarter(state)).toBe("R");
     }
-    const wide = follower("Uw2 2R2 x2");
+    const wide = follower("Uw2 2R2 x2", 4);
     for (const move of ["Uw'", "Uw'", "2R", "2R", "x", "x"]) expect(take(wide, move), move).toBe(true);
     expect(finished(wide)).toBe(true);
-    expect(take(follower("U2"), "U2")).toBe(false);
+    expect(take(follower("U2", 4), "U2")).toBe(false);
+  });
+
+  it("takes a turn by what it does, however it is written", () => {
+    // On a 3x3 the buttons write "Rw" where an algorithm writes "r", and a drag across the middle gives M, E or S.
+    const wide = follower("r U R' U' r' F R F'", 3);
+    for (const move of ["Rw", "U", "R'", "U'", "Rw'", "F", "R", "F'"]) expect(take(wide, move), move).toBe(true);
+    expect(finished(wide)).toBe(true);
+    const slices = follower("M2 U M'", 3);
+    expect(take(slices, "R")).toBe(false);
+    for (const move of ["M'", "M'", "U", "M'"]) expect(take(slices, move), move).toBe(true);
+    expect(sameTurn(3, "f", "Fw") && sameTurn(3, "M", "M") && sameTurn(4, "Rw", "r")).toBe(true);
+    expect(sameTurn(3, "r", "R") || sameTurn(3, "M", "M'") || sameTurn(3, "x", "r") || sameTurn(3, "Q", "Q2")).toBe(false);
   });
 
   it("splits an algorithm into quarter turns that do the same to the cube", () => {
