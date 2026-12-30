@@ -187,6 +187,11 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
           {tip ? (
             <div className="mb-3" data-testid="practice-tip" data-stage={tip.stage}>
               <p className="mc-display mb-1.5 text-[0.6rem] uppercase tracking-[0.24em] text-[#a89268]">{pick(COACH_NAME[tip.stage])}</p>
+              {puzzle.skin === "mirror" ? (
+                <p className="mb-1.5 text-[0.78rem] italic leading-snug text-[#9c8b6c]" data-testid="practice-mirror-note">
+                  {pick({ vi: "Ở khối Gương, \"trắng\" là lớp mỏng nhất và \"vàng\" là lớp dày nhất.", en: "On the Mirror cube, \"white\" is the thinnest layer and \"yellow\" the thickest." })}
+                </p>
+              ) : null}
               {tip.moves.length > 0 ? (
                 <AlgLine moves={tip.moves} at={tip.at} />
               ) : (
@@ -218,7 +223,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
         </div>
       </aside>
       <main className="min-w-0 flex-1">
-        <CubeTable key={puzzle.skin ?? "plain"} skin={puzzle.skin} start={start} onInput={onInput} lit={lit} locked={status === "done"} onReady={(handle) => (table.current = handle)} />
+        <CubeTable key={`${puzzle.skin ?? "plain"}-${coached ? "cube" : size}`} skin={puzzle.skin} start={start} onInput={onInput} lit={lit} locked={status === "done"} onReady={(handle) => (table.current = handle)} />
       </main>
     </div>
   );

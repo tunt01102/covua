@@ -8,6 +8,7 @@ import { pick, useT } from "../../i18n";
 import { EXAMS } from "../exams";
 import type { Lesson, Level } from "../lessonKit";
 import { CHAPTERS, LEVELS, lessonsIn, lessonsOf } from "../lessons";
+import { puzzleOf } from "../puzzles";
 import { Stars, VoiceButton } from "./Lesson";
 
 interface SchoolHallProps {
@@ -66,7 +67,7 @@ export function SchoolHall({ level, onLevel, onOpen, onExam, onExit }: SchoolHal
                   const stars = profile.lessons[lesson.id] ?? 0;
                   return (
                     <button key={lesson.id} type="button" className="cw-lesson-row" data-lesson={lesson.id} onClick={() => onOpen(lesson)}>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c8ab74]/40 text-[#e8d8b2]">{stars > 0 ? <Check size={16} /> : lesson.size}</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c8ab74]/40 text-[#e8d8b2]">{stars > 0 ? <Check size={16} /> : puzzleOf(lesson).mark}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[1.02rem] text-[#f1e4c6]">{pick(lesson.title)}</span>
                         <span className="block truncate text-[0.8rem] italic text-[#9c8b6c]">{pick(lesson.about)}</span>

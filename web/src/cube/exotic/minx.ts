@@ -304,8 +304,10 @@ export interface MinxEffect {
   /** U corners now somewhere else, and U corners twisted where they are. */
   cornersMoved: number;
   cornersTwisted: number;
-  /** Stickers on the U face that no longer show U's colour. */
+  /** Stickers on the U face that no longer show U's colour: all of them, then the edge ones (the star) and the corner ones. */
   topWrong: number;
+  starWrong: number;
+  topCornersWrong: number;
   /** How many times over it must be done to come back to the start. */
   order: number;
 }
@@ -329,12 +331,29 @@ export function minxEffect(moves: string): MinxEffect {
   };
   const [edgesMoved, edgesFlipped] = tally("edge");
   const [cornersMoved, cornersTwisted] = tally("corner");
-  let topWrong = 0;
-  for (let k = 0; k < PER_FACE; k += 1) topWrong += after.s[k] === 0 ? 0 : 1;
+  const wrong = (from: number, to: number): number => after.s.slice(from, to + 1).filter((colour) => colour !== 0).length;
   let order = 1;
   for (let now = after; !now.s.every((colour, i) => colour === start.s[i]); order += 1) now = minxApply(now, moves);
-  return { lowerKept: minxFacts(after).lowerDone, edgesMoved, edgesFlipped, cornersMoved, cornersTwisted, topWrong, order };
+  return { lowerKept: minxFacts(after).lowerDone, edgesMoved, edgesFlipped, cornersMoved, cornersTwisted, topWrong: wrong(0, 10), starWrong: wrong(1, 5), topCornersWrong: wrong(6, 10), order };
 }
+
+/**
+ * Last-layer algorithms, each measured on this model (see the tests): what is said of them is what `minxEffect` counts.
+ * All four leave everything outside the U layer as it was.
+ */
+export const MINX_ALGS = {
+  /**
+   * On a solved top, two star stickers leave it (the U-F and U-R edges end up showing another colour upward); three U edges and four U corners change places.
+   * Used the other way: a top whose only two wrong star stickers are at U-F and U-BR gets its star from one go. Six times over is nothing.
+   */
+  star: "F R U R' U' F'",
+  /** Cycles three U edges and touches nothing else at all: the star stays whole. Three times over is nothing. */
+  edges3: "R U R' U R' U' R2 U' R' U R' U R U2'",
+  /** Cycles three U corners (U-F-L to U-BL-L to U-BR-BL) and touches nothing else; the three twist as they go, so their U stickers leave the top. Three times over is nothing. */
+  corners3: "L' U2 R U2' L U2 R' U2'",
+  /** Twists two U corners where they stand (the one at U-F-R and the one at U-R-BR, opposite ways) and touches nothing else. Three times over is nothing. */
+  twist: "DR' R' DR R DR' R' DR R U R' DR' R DR R' DR' R DR U'",
+} as const;
 
 // ----------------------------------------------------------------- the pads
 

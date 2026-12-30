@@ -26,7 +26,7 @@ export interface CubeBadge extends Badge {
   earned: (profile: Profile, record: CubeRecord) => boolean;
 }
 
-const LEVEL_ICON: Record<string, string> = { meet: "Sprout", two: "Leaf", three: "Shield", four: "Castle", advanced: "Rocket", five: "Mountain", expert: "Crown" };
+const LEVEL_ICON: Record<string, string> = { meet: "Sprout", two: "Leaf", three: "Shield", four: "Castle", advanced: "Rocket", five: "Mountain", megaminx: "Gem", expert: "Crown" };
 const levelBadges: CubeBadge[] = LEVELS.map((level) => ({
   id: `level-${level.id}`,
   group: "school",

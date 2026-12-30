@@ -15,6 +15,7 @@ import { reduced } from "../facts";
 import { goalMet, stepPositions, type Lesson } from "../lessonKit";
 import { LESSONS } from "../lessons";
 import { apply, sameCube, tokens, type Cube } from "../model";
+import { puzzleOf } from "../puzzles";
 import { finished, follower, nextQuarter, take, type Follower } from "../play";
 import { AlgLine, CubeTable, type TableHandle } from "./CubeTable";
 
@@ -234,7 +235,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
           <VoiceButton />
         </div>
         <p className="mc-display text-[0.62rem] uppercase tracking-[0.28em] text-[#a89268]">
-          {pick({ vi: "Bước", en: "Step" })} {index + 1}/{lesson.steps.length} · {lesson.size}x{lesson.size}
+          {pick({ vi: "Bước", en: "Step" })} {index + 1}/{lesson.steps.length} · {pick(puzzleOf(lesson).name)}
         </p>
         <h2 className="mc-display mt-1 text-2xl font-bold text-[#f4e3bd]">{pick(lesson.title)}</h2>
         <div className="mc-rule my-3" />
@@ -295,7 +296,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <CubeTable key={lesson.skin ?? "plain"} skin={lesson.skin} start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
+        <CubeTable key={`${lesson.skin ?? "plain"}-${lesson.size > 7 || lesson.size < 2 ? lesson.size : "cube"}`} skin={lesson.skin} start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
       </main>
     </div>
   );

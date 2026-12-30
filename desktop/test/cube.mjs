@@ -73,6 +73,8 @@ async function quit() {
   await Promise.race([app.close().catch(() => {}), delay(15_000).then(() => child.kill("SIGKILL"))]);
 }
 
+/** The levels of the school, in the order of its tabs. */
+const LEVELS = ["meet", "two", "three", "four", "advanced", "five", "megaminx", "expert"];
 const get = (id) => page.getByTestId(id);
 const shot = (name) => page.screenshot({ path: path.join(EVIDENCE, `${name}.png`), timeout: 120_000 }).catch(() => {});
 const state = () => page.evaluate(() => window.__cube.state());
@@ -135,14 +137,15 @@ try {
   await page.locator('[data-room="school"]').click();
   await get("cube-school").waitFor();
   const levels = await page.locator("[data-level]").evaluateAll((tabs) => tabs.map((tab) => tab.dataset.level));
-  check("the school has five levels", levels.join() === "meet,two,three,four,advanced", levels.join());
+  check("the school has its eight levels", levels.join() === LEVELS.join(), levels.join());
   let lessons = 0;
   for (const level of levels) {
     await page.locator(`[data-level="${level}"]`).click();
     lessons += await page.locator("[data-lesson]").count();
     check(`level ${level} leads to its examination`, (await page.locator("[data-exam]").count()) === 1);
   }
-  check("forty lessons are on offer", lessons === 40, lessons);
+  const known = (await page.evaluate(() => window.__cubeApp.lessons)).length;
+  check(`every lesson is on offer (${known})`, lessons === known && known >= 68, lessons);
   await shot("02-school");
   await page.locator('[data-level="meet"]').click();
   await page.locator('[data-lesson="pieces"]').click();
@@ -269,7 +272,7 @@ try {
   // ---------------------------------------------------------------- exams
   await page.evaluate(() => window.__cubeApp.room("exams"));
   await get("cube-exams").waitFor();
-  check("five examinations are on offer", (await page.locator("[data-exam]").count()) === 5);
+  check("an examination for every level is on offer", (await page.locator("[data-exam]").count()) === LEVELS.length);
   await shot("09-exams");
   await page.locator('[data-exam="novice"]').click();
   check("a new player is asked for the name to put on the certificate", (await get("exam-name").inputValue()) === "");
@@ -373,7 +376,7 @@ try {
     check(`all ${all.length} lessons can be finished with the buttons alone`, stuck.length === 0, stuck.join("; "));
     if (!only) {
       me = await profile();
-      check("finishing them all earns the school's badges", all.every((id) => me.lessons[id] > 0) && ["school-all", "level-meet", "level-two", "level-three", "level-four", "level-advanced"].every((id) => me.badges[id]), Object.keys(me.badges).join(","));
+      check("finishing them all earns the school's badges", all.every((id) => me.lessons[id] > 0) && ["school-all", ...LEVELS.map((level) => `level-${level}`)].every((id) => me.badges[id]), Object.keys(me.badges).join(","));
     }
   }
 

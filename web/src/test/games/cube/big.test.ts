@@ -4,6 +4,7 @@ import { ALGS, parityAlgs, wingParity } from "../../../cube/algs";
 import { plan, solves } from "../../../cube/coach";
 import { centresDone, edgesPaired, reduced } from "../../../cube/facts";
 import { EXAMS } from "../../../cube/exams";
+import { exoticOf } from "../../../cube/exotic/registry";
 import { LESSONS } from "../../../cube/lessons";
 import { apply, geometry, isSolved, parseMove, sameCube, scramble, seeded, solvedCube, tokens, type Cube } from "../../../cube/model";
 import { depthOf, depthsOf, onPad, written } from "../../../cube/pads";
@@ -98,6 +99,13 @@ describe("the big cubes", () => {
 
   it("have a button for every turn a lesson or an examination asks for", () => {
     const check = (size: number, alg: string, where: string) => {
+      const other = exoticOf(size);
+      if (other) {
+        // A puzzle that is not a cube: every press of every move is a key on one of its pads (or a turn of the whole puzzle).
+        const keys = other.pads.flatMap((pad) => pad.keys.map((key) => key.move));
+        for (const asked of tokens(alg)) for (const press of other.presses(asked)) expect(other.isSpin(press) || keys.includes(press), `${where}: no button for ${press}`).toBe(true);
+        return;
+      }
       for (const asked of tokens(alg)) {
         if ("xyz".includes(asked[0])) continue;
         const move = onPad(asked)!;

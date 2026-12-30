@@ -5,6 +5,7 @@ import { ADVANCED } from "./lessons/advanced";
 import { EXPERT } from "./lessons/expert";
 import { FIVE } from "./lessons/five";
 import { FOUR } from "./lessons/four";
+import { MEGAMINX_LESSONS } from "./lessons/megaminx";
 import { MEET } from "./lessons/meet";
 import { THREE } from "./lessons/three";
 import { TWO } from "./lessons/two";
@@ -18,6 +19,7 @@ export const LEVELS: readonly { id: Level; title: Words; about: Words }[] = [
   { id: "four", title: { vi: "Khối 4x4", en: "The 4x4" }, about: { vi: "Ghép tâm, ghép cạnh và hai lỗi riêng", en: "Centres, edges and its two own cases" } },
   { id: "advanced", title: { vi: "Nâng cao", en: "Advanced" }, about: { vi: "Ghép cặp và mặt cuối trong hai lần nhìn", en: "Pairs, and the last layer in two looks" } },
   { id: "five", title: { vi: "Khối 5x5", en: "The 5x5" }, about: { vi: "Tâm chín mảnh, cạnh ba mảnh và lỗi parity", en: "Centres of nine, edges of three, and parity" } },
+  { id: "megaminx", title: { vi: "Megaminx", en: "Megaminx" }, about: { vi: "Mười hai mặt năm cạnh, và bốn công thức cho mặt cuối", en: "Twelve sides of five, and four algorithms for the last side" } },
   { id: "expert", title: { vi: "Chuyên gia", en: "Expert" }, about: { vi: "Khối 6x6, 7x7, Square-1 và khối Gương biến dạng khi xoay", en: "The 6x6, the 7x7, the Square-1 and the Mirror cube that changes shape" } },
 ];
 
@@ -36,12 +38,14 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "adv-pll", level: "advanced", title: { vi: "Đổi chỗ tầng cuối", en: "Moving the Last Layer" } },
   { id: "five-build", level: "five", title: { vi: "Ghép tâm và cạnh", en: "Centres and Edges" } },
   { id: "five-finish", level: "five", title: { vi: "Parity và hoàn thành", en: "Parity and the Finish" } },
+  { id: "minx-start", level: "megaminx", title: { vi: "Làm quen với Megaminx", en: "Meeting the Megaminx" } },
+  { id: "minx-last", level: "megaminx", title: { vi: "Mặt cuối cùng", en: "The Last Side" } },
   { id: "expert-six", level: "expert", title: { vi: "Khối 6x6", en: "The 6x6" } },
   { id: "expert-seven", level: "expert", title: { vi: "Khối 7x7", en: "The 7x7" } },
   { id: "expert-mirror", level: "expert", title: { vi: "Khối Gương: biến dạng khi xoay", en: "The Mirror Cube: It Changes Shape" } },
 ];
 
-export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...EXPERT];
+export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...MEGAMINX_LESSONS, ...EXPERT];
 export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
 export const lessonsIn = (chapter: string): Lesson[] => LESSONS.filter((lesson) => lesson.chapter === chapter);
 export const levelOf = (lesson: Lesson): Level => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)!.level;

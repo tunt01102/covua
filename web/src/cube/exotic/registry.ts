@@ -1,5 +1,6 @@
 /** The puzzles that are not cubes, by the code each uses for `Cube.n`. */
 import type { Exotic } from "./kit";
+import { MINX } from "./minx";
 
 const EXOTICS = new Map<number, Exotic>();
 
@@ -9,3 +10,5 @@ export function register(puzzle: Exotic): void {
 
 /** The puzzle a code stands for; undefined for a real size of cube. */
 export const exoticOf = (n: number): Exotic | undefined => EXOTICS.get(n);
+
+register(MINX);

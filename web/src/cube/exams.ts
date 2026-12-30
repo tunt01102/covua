@@ -8,6 +8,8 @@
  */
 import type { Words } from "../core/progress";
 import { ADVANCED_ALGS, ALGS, namedAlg, parityAlgs, wingParity } from "./algs";
+import { MEGAMINX } from "./exotic/kit";
+import { MINX_ALGS } from "./exotic/minx";
 import type { Goal, Level, Size } from "./lessonKit";
 import { invert, scramble, times, tokens } from "./model";
 import type { Grade } from "./store";
@@ -34,6 +36,8 @@ export interface Exam {
   seconds: Record<Grade, number>;
   /** Wrong attempts at the tasks allowed in all before the examination is failed. */
   slips: number;
+  /** Mixes the cube of the solve in its own way, where a full scramble would ask for more than the lessons taught. */
+  mix?: (random: () => number) => string;
 }
 
 const T = ALGS.twist;
@@ -41,6 +45,15 @@ const caseOf = (say: Words, alg: string, goal: Goal, spare = 2): Task => ({ kind
 
 const SIX = parityAlgs(6);
 const PAIR_DEEP = "3Uw' R U R' 3Uw";
+
+const minxUndo = (alg: string): string => invert(alg, MEGAMINX);
+/** The last side of a Megaminx, upset by the four algorithms of the lessons said backwards, with the puzzle turned between them. */
+function minxLastSide(random: () => number): string {
+  const pool = [MINX_ALGS.star, MINX_ALGS.edges3, MINX_ALGS.corners3, MINX_ALGS.twist];
+  const parts: string[] = [];
+  for (let i = 0; i < 4; i += 1) parts.push(minxUndo(pool[(i + Math.floor(random() * 2)) % 4]), ["y", "y'", "y2", "U"][Math.floor(random() * 4)]);
+  return parts.join(" ");
+}
 
 const OLL = ADVANCED_ALGS.filter((entry) => entry.group === "oll" && entry.id !== "oll-dot");
 const PLL = ADVANCED_ALGS.filter((entry) => entry.group === "pll");
@@ -142,6 +155,24 @@ export const EXAMS: readonly Exam[] = [
     slips: 4,
   },
   {
+    id: "megaminx",
+    level: "megaminx",
+    size: 12,
+    title: { vi: "Chứng chỉ Megaminx", en: "Megaminx Certificate" },
+    about: { vi: "Đọc được mười hai mặt và làm được mặt cuối cùng", en: "Reading the twelve sides and finishing the last one" },
+    tasks: [
+      { kind: "perform", say: { vi: "Hãy xoay đúng theo dòng ký hiệu. Không có lượt nào sáng lên.", en: "Make the turns as they are written. Nothing lights up." }, alg: "R U BR' L2 DR", setup: "" },
+      { kind: "case", say: { vi: "Dựng lại ngôi sao: hai cạnh của mặt trên đang lật.", en: "Make the star again: two edges of the top are flipped." }, setup: minxUndo(MINX_ALGS.star), goal: "solved", within: 8, alg: MINX_ALGS.star },
+      { kind: "case", say: { vi: "Ba cạnh của ngôi sao đang lệch chỗ. Đưa chúng về.", en: "Three edges of the star are out of place. Bring them home." }, setup: minxUndo(MINX_ALGS.edges3), goal: "solved", within: 16, alg: MINX_ALGS.edges3 },
+      { kind: "case", say: { vi: "Ba góc của mặt trên đang lệch chỗ. Đưa chúng về.", en: "Three corners of the top are out of place. Bring them home." }, setup: minxUndo(MINX_ALGS.corners3), goal: "solved", within: 10, alg: MINX_ALGS.corners3 },
+      { kind: "perform", say: { vi: "Xoay hai góc tại chỗ: hãy làm công thức theo dòng ký hiệu.", en: "Turn two corners where they stand: do the algorithm as it is written." }, alg: MINX_ALGS.twist, setup: minxUndo(MINX_ALGS.twist) },
+    ],
+    solve: { kind: "solve", say: { vi: "Bài cuối: mười một mặt dưới đã xong, mặt cuối cùng bị xáo. Hãy hoàn thành khối Megaminx.", en: "The last task: the eleven lower sides are done and the last side is mixed. Finish the Megaminx." }, goal: "solved" },
+    seconds: { bronze: 3600, silver: 1200, gold: 480 },
+    slips: 4,
+    mix: minxLastSide,
+  },
+  {
     id: "expert",
     level: "expert",
     size: 6,
@@ -182,6 +213,6 @@ export function sitting(exam: Exam, random: () => number = Math.random): { tasks
     tasks = [];
     while (tasks.length < exam.draw) tasks.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
   }
-  const mix = exam.id === "novice" ? times(ALGS.sexy, 2 + Math.floor(random() * 3)) : scramble(exam.size, random);
+  const mix = exam.mix ? exam.mix(random) : exam.id === "novice" ? times(ALGS.sexy, 2 + Math.floor(random() * 3)) : scramble(exam.size, random);
   return { tasks, mix };
 }
