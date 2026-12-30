@@ -1,9 +1,10 @@
 import { useRef, type CSSProperties } from "react";
 import { X } from "lucide-react";
 
+import { game } from "@game/definition";
 import { narrator, useNarrator } from "../audio/narrator";
 import { FIGHT_STYLES, type FightStyle } from "../core/fightStyle";
-import { LANGS, tOr, useLang, useT, type MessageKey } from "../i18n";
+import { LANGS, pick, tOr, useLang, useT, type MessageKey } from "../i18n";
 import { ARENA_LOOKS, ARENA_ORDER, type ArenaTheme } from "../scene/arena";
 import { ERAS, ERA_ORDER, type EraId } from "../scene/eras";
 import type { QualityPreset } from "../scene/quality";
@@ -22,6 +23,8 @@ export interface GameSettings {
   rankBadges: boolean;
   /** Tournament games: a piece that has been picked up must be moved. Off by default. */
   touchMove: boolean;
+  /** Drawing on the pieces, for games that offer a choice ("" otherwise). */
+  pieceFace: string;
   muted: boolean;
   /** Background music level, 0 (off) to 1. Sound effects are separate. */
   musicVolume: number;
@@ -70,6 +73,7 @@ export function SettingsPanel({
     onChange({ ...settings, musicVolume: clamped });
   };
   const voice = useNarrator();
+  const faces = game.settings.faces;
   const musicPercent = Math.round(settings.musicVolume * 100);
 
   return (
@@ -103,63 +107,94 @@ export function SettingsPanel({
 
         <div className="mc-rule my-5" />
 
-        <p className={SECTION}>{t("settings.fight")}</p>
-        <div className="grid grid-cols-2 gap-2" data-testid="fight-style">
-          {FIGHT_STYLES.map((style) => (
-            <button
-              key={style}
-              type="button"
-              className="mc-arena-card"
-              data-active={settings.fightStyle === style}
-              data-testid={`fight-${style}`}
-              onClick={() => onChange({ ...settings, fightStyle: style })}
-            >
-              <span className="mc-display text-[0.8rem] leading-tight text-[#f0e0be]">{t(`settings.fight.${style}` as MessageKey)}</span>
-              <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">{t(`settings.fight.${style}.note` as MessageKey)}</span>
-            </button>
-          ))}
-        </div>
+        {faces ? (
+          <>
+            <p className={SECTION}>{pick(faces.title)}</p>
+            <div className="grid grid-cols-3 gap-2" data-testid="piece-face">
+              {faces.choices.map((choice) => (
+                <button
+                  key={choice.id}
+                  type="button"
+                  className="mc-arena-card"
+                  data-active={settings.pieceFace === choice.id}
+                  data-testid={`face-${choice.id}`}
+                  onClick={() => onChange({ ...settings, pieceFace: choice.id })}
+                >
+                  <span className="text-lg leading-tight text-[#f0e0be]">{choice.sample}</span>
+                  <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">{pick(choice.label)}</span>
+                </button>
+              ))}
+            </div>
 
-        <div className="mc-rule my-5" />
+            <div className="mc-rule my-5" />
+          </>
+        ) : null}
 
-        <p className={SECTION}>{t("settings.era")}</p>
-        <div className="grid grid-cols-2 gap-2">
-          {ERA_ORDER.map((era) => (
-            <button
-              key={era}
-              type="button"
-              className="mc-arena-card"
-              data-active={settings.era === era}
-              title={tOr(`era.${era}.note`, ERAS[era].note)}
-              onClick={() =>
-                onChange({
-                  ...settings,
-                  era,
-                  // Each era carries its own battleground, so switching period
-                  // restages the map too instead of stranding legionaries in
-                  // the rainforest.
-                  arena: ERAS[era].arena,
-                })
-              }
-            >
-              <span className="mc-arena-swatch" data-arena={ERAS[era].arena} />
-              <span className="mc-display text-[0.8rem] leading-tight text-[#f0e0be]">
-                {tOr(`era.${era}.label`, ERAS[era].label)}
-              </span>
-              <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">
-                {tOr(`era.${era}.period`, ERAS[era].period)}
-              </span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-xs italic text-[#9c8b6c]">
-          {t("settings.era.versus", {
-            w: tOr(`era.${settings.era}.army.w`, ERAS[settings.era].armies.w),
-            b: tOr(`era.${settings.era}.army.b`, ERAS[settings.era].armies.b),
-          })}
-        </p>
+        {game.settings.fightStyle ? (
+          <>
+            <p className={SECTION}>{t("settings.fight")}</p>
+            <div className="grid grid-cols-2 gap-2" data-testid="fight-style">
+              {FIGHT_STYLES.map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  className="mc-arena-card"
+                  data-active={settings.fightStyle === style}
+                  data-testid={`fight-${style}`}
+                  onClick={() => onChange({ ...settings, fightStyle: style })}
+                >
+                  <span className="mc-display text-[0.8rem] leading-tight text-[#f0e0be]">{t(`settings.fight.${style}` as MessageKey)}</span>
+                  <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">{t(`settings.fight.${style}.note` as MessageKey)}</span>
+                </button>
+              ))}
+            </div>
 
-        <div className="mc-rule my-5" />
+            <div className="mc-rule my-5" />
+          </>
+        ) : null}
+
+        {game.settings.era ? (
+          <>
+            <p className={SECTION}>{t("settings.era")}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {ERA_ORDER.map((era) => (
+                <button
+                  key={era}
+                  type="button"
+                  className="mc-arena-card"
+                  data-active={settings.era === era}
+                  title={tOr(`era.${era}.note`, ERAS[era].note)}
+                  onClick={() =>
+                    onChange({
+                      ...settings,
+                      era,
+                      // Each era carries its own battleground, so switching period
+                      // restages the map too instead of stranding legionaries in
+                      // the rainforest.
+                      arena: ERAS[era].arena,
+                    })
+                  }
+                >
+                  <span className="mc-arena-swatch" data-arena={ERAS[era].arena} />
+                  <span className="mc-display text-[0.8rem] leading-tight text-[#f0e0be]">
+                    {tOr(`era.${era}.label`, ERAS[era].label)}
+                  </span>
+                  <span className="text-[0.7rem] leading-tight text-[#9c8b6c]">
+                    {tOr(`era.${era}.period`, ERAS[era].period)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs italic text-[#9c8b6c]">
+              {t("settings.era.versus", {
+                w: tOr(`era.${settings.era}.army.w`, ERAS[settings.era].armies.w),
+                b: tOr(`era.${settings.era}.army.b`, ERAS[settings.era].armies.b),
+              })}
+            </p>
+
+            <div className="mc-rule my-5" />
+          </>
+        ) : null}
 
         <p className={SECTION}>{t("settings.battleground")}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -234,19 +269,23 @@ export function SettingsPanel({
           value={settings.rotateBoard}
           onChange={(value) => onChange({ ...settings, rotateBoard: value })}
         />
-        <Toggle
-          label={t("settings.badges")}
-          note={t("settings.badges.note")}
-          value={settings.rankBadges}
-          onChange={(value) => onChange({ ...settings, rankBadges: value })}
-        />
-        <Toggle
-          label={t("settings.touchMove")}
-          note={t("settings.touchMove.note")}
-          value={settings.touchMove}
-          testId="setting-touch-move"
-          onChange={(value) => onChange({ ...settings, touchMove: value })}
-        />
+        {game.settings.badges ? (
+          <Toggle
+            label={t("settings.badges")}
+            note={t("settings.badges.note")}
+            value={settings.rankBadges}
+            onChange={(value) => onChange({ ...settings, rankBadges: value })}
+          />
+        ) : null}
+        {game.settings.touchMove ? (
+          <Toggle
+            label={t("settings.touchMove")}
+            note={t("settings.touchMove.note")}
+            value={settings.touchMove}
+            testId="setting-touch-move"
+            onChange={(value) => onChange({ ...settings, touchMove: value })}
+          />
+        ) : null}
         <Toggle
           label={t("settings.sound")}
           note={t("settings.sound.note")}

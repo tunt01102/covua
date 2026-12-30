@@ -21,7 +21,9 @@
   --font-body: "Crimson Pro", Georgia, "Times New Roman", serif;
   /* Duel banner tints: White cool blue-ivory, Black ember red. */
   --side-white: #e4ecfa;
+  --side-white-glow: 124, 164, 240;
   --side-black: #ff6b4a;
+  --side-black-glow: 255, 84, 40;
 }
 
 .mc-root {
@@ -1465,15 +1467,15 @@
 .mc-duel-side[data-side="w"] {
   color: var(--side-white);
   text-shadow:
-    0 0 18px rgba(124, 164, 240, 0.75),
-    0 0 2px rgba(124, 164, 240, 0.9);
+    0 0 18px rgba(var(--side-white-glow), 0.75),
+    0 0 2px rgba(var(--side-white-glow), 0.9);
 }
 
 .mc-duel-side[data-side="b"] {
   color: var(--side-black);
   text-shadow:
-    0 0 18px rgba(255, 84, 40, 0.7),
-    0 0 2px rgba(255, 84, 40, 0.85);
+    0 0 18px rgba(var(--side-black-glow), 0.7),
+    0 0 2px rgba(var(--side-black-glow), 0.85);
 }
 
 .mc-duel-glyph {

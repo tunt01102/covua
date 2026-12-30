@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "paths": { "@game/*": ["./src/go/*"], "@/*": ["./src/*"] } },
+  "include": ["src", "games/go"],
+  "exclude": ["src/chess", "src/xiangqi", "src/test", "src/ai", "src/scene/sceneEngine.ts"]
+}

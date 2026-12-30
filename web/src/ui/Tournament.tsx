@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Chess } from "chess.js";
+import { game } from "@game/definition";
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, DoorOpen, Lock, Play, ScrollText, Search, Users, X } from "lucide-react";
 
 import { LABELS, sideReport } from "../core/analysis";
-import { ILLEGAL_MOVES_TO_LOSE } from "../core/fairPlay";
 import { useActiveProfile } from "../core/profileStore";
 import {
   GRADES,
@@ -23,8 +22,8 @@ import {
   type Tournament,
 } from "../core/tournament";
 import { tournamentWriteFailed, useTournamentBook } from "../core/tournamentStore";
-import type { Faction } from "../core/types";
-import { getLang, pick, tOr, useT } from "../i18n";
+import { toSide } from "../kit/core/seat";
+import { getLang, pick, sideName, tOr, useT } from "../i18n";
 import { TrophyMedal } from "./TrophyArt";
 import { analysisEngine, enterTournament, requestAnalysis, useAnalysisProgress, withdraw } from "./tournamentActions";
 
@@ -185,7 +184,7 @@ function ActiveCard({ tournament, onPlay, onOpen, onLeave }: { tournament: Tourn
           {next ? (
             <p className="mt-1 text-[#f0dfb6]" data-testid="tournament-next">
               {L("Next:", "Trận tới:")} <b>{next.opponent.name}</b> ({gradeName(next.opponent)}) ·{" "}
-              {next.colour === "w" ? L("you have White", "bạn cầm Trắng") : L("you have Black", "bạn cầm Đen")}
+              {L(`you have ${sideName(toSide(next.colour))}`, `bạn cầm ${sideName(toSide(next.colour))}`)}
             </p>
           ) : null}
           <p className="mt-1 flex items-center gap-1.5 text-xs text-[#9c8b6c]">
@@ -329,25 +328,15 @@ function Hall({
 }
 
 function Rules({ touchMove, onTouchMove }: { touchMove: boolean; onTouchMove: (enabled: boolean) => void }) {
-  const rules: [string, string][] = [
-    ["Swiss system: each round you meet a player on the same score whom you have not played. Win 1, draw ½, loss 0. Ties are split by Buchholz (your opponents' scores).", "Hệ Thuỵ Sĩ: mỗi vòng gặp một đối thủ cùng điểm chưa từng gặp. Thắng 1, hoà ½, thua 0. Bằng điểm thì xét hệ số Buchholz (tổng điểm các đối thủ)."],
-    ["The clock runs on your move. If your time runs out you lose, unless your opponent could never checkmate, which is a draw.", "Đồng hồ chạy khi tới lượt bạn. Hết giờ là thua, trừ khi đối thủ không còn đủ quân để chiếu hết thì hoà."],
-    touchMove
-      ? ["Touch-move is on: a piece you have picked up must be moved if it can move.", "Chạm quân phải đi đang bật: đã chọn quân nào đi được thì phải đi quân đó."]
-      : ["Touch-move is off: you may put a piece back down and pick another one.", "Chạm quân phải đi đang tắt: được đặt quân xuống và chọn quân khác."],
-    [`Illegal move: the first one gives your opponent two extra minutes; the second (${ILLEGAL_MOVES_TO_LOSE}) loses the game.`, `Nước đi sai luật: lần đầu đối thủ được cộng 2 phút; lần thứ ${ILLEGAL_MOVES_TO_LOSE} bị xử thua.`],
-    ["No take-backs and no hints.", "Không đi lại, không gợi ý."],
-    ["You may adjourn a game and finish it later. Withdrawing forfeits every game not yet played.", "Có thể hoãn ván để đấu tiếp lần sau. Rút khỏi giải thì mọi trận chưa đấu bị xử thua bỏ cuộc."],
-    ["Draws: stalemate, threefold repetition, the fifty-move rule and not enough pieces to mate are declared automatically.", "Hoà: hết nước đi, lặp thế cờ ba lần, luật 50 nước và không đủ quân chiếu hết được tự động xử hoà."],
-  ];
+  const rules = game.tournamentRules(touchMove);
   return (
     <details className="rounded-md border border-white/10 px-3 py-2 text-sm text-[#d8c8a4]" data-testid="tournament-rules">
       <summary className="mc-display flex cursor-pointer items-center gap-2 text-[0.7rem] tracking-[0.22em] text-[#e2c98f]">
         <ScrollText size={14} /> {L("RULES OF PLAY", "THỂ LỆ THI ĐẤU")}
       </summary>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-[#b7a88a]">
-        {rules.map(([en, vi]) => (
-          <li key={en}>{L(en, vi)}</li>
+        {rules.map(({ en, vi }) => (
+          <li key={en}>{pick({ vi, en })}</li>
         ))}
       </ol>
       <button
@@ -498,7 +487,7 @@ function EventView({ tournament, onPlay, onLeave, onReview }: { tournament: Tour
                       <b className="text-[#f2e2bd]">
                         {L(`Round ${game.round}`, `Vòng ${game.round}`)} · {name(game.opponent)}
                       </b>{" "}
-                      · {game.playerColor === "w" ? L("White", "Trắng") : L("Black", "Đen")} ·{" "}
+                      · {sideName(toSide(game.playerColor))} ·{" "}
                       <span style={{ color: game.outcome === "win" ? "#8fd6a0" : game.outcome === "loss" ? "#f0a090" : "#e8d58a" }}>{outcomeWord(game.outcome)}</span>
                       <span className="text-xs text-[#9c8b6c]"> — {tOr(`reason.${game.reason}`, game.reason)}</span>
                     </span>
@@ -530,87 +519,40 @@ function EventView({ tournament, onPlay, onLeave, onReview }: { tournament: Tour
 
 // -------------------------------------------------------------------- review
 
-const GLYPH: Record<string, string> = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
-
-function MiniBoard({ fen, flip, last }: { fen: string; flip: boolean; last: { from: string; to: string } | null }) {
-  const rows = useMemo(() => new Chess(fen).board(), [fen]);
-  const cells: React.ReactNode[] = [];
-  for (let r = 0; r < 8; r += 1) {
-    for (let f = 0; f < 8; f += 1) {
-      const rank = flip ? r : 7 - r;
-      const file = flip ? 7 - f : f;
-      const square = `${"abcdefgh"[file]}${rank + 1}`;
-      const piece = rows[7 - rank][file];
-      const dark = (rank + file) % 2 === 0;
-      const lit = last && (last.from === square || last.to === square);
-      cells.push(
-        <span
-          key={square}
-          className="flex aspect-square items-center justify-center text-[1.35rem] leading-none sm:text-[1.6rem]"
-          style={{
-            background: lit ? (dark ? "#b59a3a" : "#e3cf68") : dark ? "#7a5c3c" : "#e7d3aa",
-            color: piece?.color === "w" ? "#fffdf5" : "#15110c",
-            textShadow: piece?.color === "w" ? "0 0 2px #000, 0 1px 1px #000" : "0 0 1px rgba(255,255,255,0.35)",
-          }}
-        >
-          {piece ? GLYPH[piece.type] : ""}
-        </span>,
-      );
-    }
-  }
-  return (
-    <div className="grid w-full max-w-[19rem] grid-cols-8 overflow-hidden rounded border border-[#8a6522]" data-testid="review-board" data-fen={fen}>
-      {cells}
-    </div>
-  );
-}
-
 function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament; profileId: string; gameId: string }) {
   useT();
-  const game = tournament.games.find((entry) => entry.id === gameId) ?? null;
+  const lang = getLang();
+  const record = tournament.games.find((entry) => entry.id === gameId) ?? null;
   const progress = useAnalysisProgress(gameId);
   const [ply, setPly] = useState(0);
 
   useEffect(() => {
-    if (game && !game.analysis && game.sans.length > 0 && progress === null) requestAnalysis(profileId, tournament.id, gameId);
-  }, [game, gameId, profileId, progress, tournament.id]);
+    if (record && !record.analysis && record.sans.length > 0 && progress === null) requestAnalysis(profileId, tournament.id, gameId);
+  }, [record, gameId, profileId, progress, tournament.id]);
 
-  const positions = useMemo(() => {
-    const chess = new Chess();
-    const list: { fen: string; last: { from: string; to: string } | null }[] = [{ fen: chess.fen(), last: null }];
-    if (!game) return list;
-    try {
-      for (const san of game.sans) {
-        const move = chess.move(san);
-        list.push({ fen: chess.fen(), last: { from: move.from, to: move.to } });
-      }
-    } catch {
-      // A record that does not replay shows as far as it goes.
-    }
-    return list;
-  }, [game]);
+  const positions = useMemo(() => game.replay(record?.sans ?? [], tournament.tier), [record, tournament.tier, lang]);
 
-  if (!game) return <p className="text-sm italic text-[#9c8b6c]">{L("That game is no longer stored.", "Ván này không còn được lưu.")}</p>;
-  const opponent = tournament.entrants.find((entrant) => entrant.id === game.opponent);
-  const notes = game.analysis;
-  const mine = notes ? sideReport(notes, game.playerColor) : null;
-  const theirs = notes ? sideReport(notes, game.playerColor === "w" ? "b" : "w") : null;
+  if (!record) return <p className="text-sm italic text-[#9c8b6c]">{L("That game is no longer stored.", "Ván này không còn được lưu.")}</p>;
+  const opponent = tournament.entrants.find((entrant) => entrant.id === record.opponent);
+  const notes = record.analysis;
+  const mine = notes ? sideReport(notes, record.playerColor) : null;
+  const theirs = notes ? sideReport(notes, record.playerColor === "w" ? "b" : "w") : null;
   const at = Math.min(ply, positions.length - 1);
   const note = notes && at > 0 ? notes[at - 1] : null;
-  const mover: Faction = at % 2 === 1 ? "w" : "b";
+  const mover = positions[at].by;
 
   return (
     <div className="space-y-4" data-testid="review" data-analysed={notes ? "true" : "false"}>
       <p className="text-sm text-[#d8c8a4]">
         <b className="text-[#f2e2bd]">
-          {L(`Round ${game.round}`, `Vòng ${game.round}`)} · {opponent?.name}
+          {L(`Round ${record.round}`, `Vòng ${record.round}`)} · {opponent?.name}
         </b>{" "}
-        · {outcomeWord(game.outcome)} — {tOr(`reason.${game.reason}`, game.reason)}
+        · {outcomeWord(record.outcome)} — {tOr(`reason.${record.reason}`, record.reason)}
       </p>
 
-      {game.violations.length > 0 ? (
+      {record.violations.length > 0 ? (
         <ul className="rounded border border-[#a8342a]/60 bg-[#a8342a1a] px-3 py-2 text-xs text-[#ffb3a6]" data-testid="review-violations">
-          {game.violations.map((entry, index) => (
+          {record.violations.map((entry, index) => (
             <li key={index}>
               {L(`Move ${Math.floor(entry.ply / 2) + 1}:`, `Nước ${Math.floor(entry.ply / 2) + 1}:`)}{" "}
               {entry.kind === "touch"
@@ -676,13 +618,13 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
 
       <section className="grid gap-4 sm:grid-cols-[auto_1fr]">
         <div>
-          <MiniBoard fen={positions[at].fen} flip={game.playerColor === "b"} last={positions[at].last} />
+          <game.MiniBoard fen={positions[at].fen} flip={record.playerColor === "b"} last={positions[at].last} />
           <div className="mt-2 flex items-center justify-between gap-2">
             <button type="button" className="mc-chip px-2 py-1.5" onClick={() => setPly(Math.max(0, at - 1))} disabled={at === 0} aria-label={L("Previous move", "Nước trước")} data-testid="review-prev">
               <ChevronLeft size={14} />
             </button>
             <span className="text-xs text-[#b7a88a]" data-testid="review-ply">
-              {at === 0 ? L("Start", "Thế xuất phát") : `${Math.ceil(at / 2)}${at % 2 === 1 ? "." : "…"} ${game.sans[at - 1]}`}
+              {at === 0 ? L("Start", "Thế xuất phát") : `${Math.ceil(at / 2)}${at % 2 === 1 ? "." : "…"} ${positions[at].text}`}
             </span>
             <button type="button" className="mc-chip px-2 py-1.5" onClick={() => setPly(Math.min(positions.length - 1, at + 1))} disabled={at >= positions.length - 1} aria-label={L("Next move", "Nước sau")} data-testid="review-next">
               <ChevronRight size={14} />
@@ -693,10 +635,10 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
               <b style={{ color: LABEL_INFO[note.label].tint }}>
                 {LABEL_INFO[note.label].mark} {pick(LABEL_INFO[note.label])}
               </b>{" "}
-              — {mover === game.playerColor ? L("your move", "nước của bạn") : L("opponent's move", "nước của đối thủ")}
+              — {mover === record.playerColor ? L("your move", "nước của bạn") : L("opponent's move", "nước của đối thủ")}
               {note.better ? (
                 <span className="block text-[#d8c8a4]">
-                  {L("Better was", "Nên đi")} <b>{note.better}</b>
+                  {L("Better was", "Nên đi")} <b>{note.betterText ? pick(note.betterText) : note.better}</b>
                 </span>
               ) : null}
             </p>
@@ -704,13 +646,13 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
         </div>
 
         <ol className="grid max-h-[24rem] grid-cols-[auto_1fr_1fr] content-start gap-x-2 gap-y-0.5 overflow-y-auto pr-1 text-xs" data-testid="review-moves">
-          {Array.from({ length: Math.ceil(game.sans.length / 2) }, (_, row) => (
+          {Array.from({ length: Math.ceil(record.sans.length / 2) }, (_, row) => (
             <li key={row} className="contents">
               <span className="py-0.5 text-right text-[#9c8b6c]">{row + 1}.</span>
               {[0, 1].map((side) => {
                 const index = row * 2 + side;
-                const san = game.sans[index];
-                if (!san) return <span key={side} />;
+                const step = positions[index + 1];
+                if (!step) return <span key={side} />;
                 const label = notes?.[index]?.label;
                 const info = label ? LABEL_INFO[label] : null;
                 return (
@@ -722,9 +664,9 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
                     onClick={() => setPly(index + 1)}
                     data-testid="review-move"
                     data-label={label ?? ""}
-                    data-mine={(side === 0 ? "w" : "b") === game.playerColor}
+                    data-mine={step.by === record.playerColor}
                   >
-                    <span>{san}</span>
+                    <span>{step.text}</span>
                     {info ? (
                       <span className="shrink-0 rounded px-1 text-[0.62rem] font-bold" style={{ color: info.tint }} title={pick(info)}>
                         {info.mark}
@@ -741,8 +683,8 @@ function ReviewView({ tournament, profileId, gameId }: { tournament: Tournament;
       {notes ? (
         <p className="text-[0.68rem] italic text-[#7d6f57]" data-testid="review-engine">
           {analysisEngine() === "builtin"
-            ? L("Analysed by the game's own small engine (Stockfish was not available), so the verdicts are rough.", "Phân tích bằng bộ máy nhỏ của trò chơi (không khởi động được Stockfish) nên nhận định chỉ ở mức sơ bộ.")
-            : L("Analysed by Stockfish with a short think per move: a guide, not a final verdict.", "Phân tích bằng Stockfish với thời gian nghĩ ngắn cho mỗi nước: để tham khảo, chưa phải kết luận cuối cùng.")}
+            ? tOr("review.engine.builtin", "")
+            : tOr("review.engine.strong", "")}
         </p>
       ) : null}
     </div>

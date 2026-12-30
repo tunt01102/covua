@@ -10,6 +10,7 @@
  * voice: the computer's own voice is never used, not even to say a name.
  */
 
+import { STORAGE_PREFIX } from "@game/messages";
 import { useSyncExternalStore } from "react";
 
 import { reactionId, reactionText, speakableName, type ReactionId, type VoiceLang } from "../core/narration";
@@ -47,7 +48,7 @@ export interface NarratorDeps {
   saveEnabled(enabled: boolean): void;
 }
 
-export const NARRATION_KEY = "covua.narration";
+export const NARRATION_KEY = `${STORAGE_PREFIX}.narration`;
 
 /**
  * Lines spoken at run time against the recorded ones (levelled to -19 LUFS):

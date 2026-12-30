@@ -48,11 +48,19 @@ export type WireEndReason =
   | "insufficient"
   | "fiftymove"
   | "draw"
-  | "abandoned";
+  | "abandoned"
+  // The other board games on this relay (server/rules).
+  | "material"
+  | "perpetual"
+  | "repetition"
+  | "quiet"
+  | "score";
 
 export interface WireResult {
   winner: WireColor | null;
   reason: WireEndReason;
+  /** Go: points of each side, komi included. */
+  score?: { b: number; w: number };
 }
 
 /** One played ply as broadcast. `fen` is the position AFTER the move. */
@@ -83,6 +91,12 @@ export interface WirePlayer {
 export interface WireGameState {
   code: string;
   fen: string;
+  /**
+   * Position the game started from. Sent by the relays of the other board
+   * games, whose moves carry the whole action in `from`: the client then
+   * replays the record instead of loading a bare position.
+   */
+  start?: string;
   moves: WireMove[];
   turn: WireColor;
   started: boolean;
@@ -100,6 +114,8 @@ export interface CreateMsg {
   name: string;
   seat: SeatPreference;
   clockMinutes: number | null;
+  /** Starting setup, for games that offer several (Go board sizes). */
+  setup?: string;
 }
 
 export interface JoinMsg {
@@ -274,7 +290,7 @@ export function isValidRoomCode(raw: string): boolean {
  * throwing, so a malformed or hostile payload can never kill the socket.
  */
 export function parseMessage<T>(raw: string): T | null {
-  if (typeof raw !== "string" || raw.length > 64_000) return null;
+  if (typeof raw !== "string" || raw.length > 1_000_000) return null;
   try {
     const value = JSON.parse(raw) as unknown;
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;

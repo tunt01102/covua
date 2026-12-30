@@ -1,15 +1,20 @@
 import { DEFAULT_FIGHT_STYLE } from "../core/fightStyle";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
+import { game } from "@game/definition";
+import { SIDES, pieceGlyph } from "@game/pieces";
+import { SETTINGS_PREFIX } from "@game/messages";
+import type { Lesson } from "@game/lessons";
 import { audio } from "../audio/audioManager";
-import { GameController } from "../core/gameController";
-import type { LedgerMove } from "../core/types";
+import { toSide } from "../kit/core/seat";
+import type { SceneLike } from "../kit/contract";
+import type { Faction, LedgerMove } from "../core/types";
 import { Clapperboard, Swords } from "lucide-react";
 import { ARENA_LOOKS, DEFAULT_ARENA, type ArenaTheme } from "../scene/arena";
 import { DEFAULT_ERA, ERAS, type EraId } from "../scene/eras";
 import { detectQualityPreset, type QualityPreset } from "../scene/quality";
 import { readReviewState } from "../scene/reviewState";
-import { SceneEngine, type CameraPreset, type DuelBanner } from "../scene/sceneEngine";
+import type { CameraPreset, DuelBanner } from "../scene/sceneEngine";
 import { pieceOfSide, t as translate, useT } from "../i18n";
 import { GameOverModal } from "./GameOverModal";
 import { ExitDemoButton, Hud } from "./Hud";
@@ -18,13 +23,11 @@ import { OnlineBridge } from "../net/onlineBridge";
 import type { ConnectionStatus } from "../net/onlineClient";
 import { normaliseRoomCode } from "../net/protocol";
 import { OnlineLobby, type OnlineSession } from "./OnlineLobby";
-import { pieceGlyph } from "./Heraldry";
 import { qualityName, SettingsPanel, type GameSettings } from "./SettingsPanel";
 import { useGameSnapshot } from "./useGameSnapshot";
 import { Achievements } from "./Achievements";
 import { LessonRunner, SchoolPicker } from "./School";
 import { useRanked } from "./useRanked";
-import type { Lesson } from "../core/lessons";
 import { getActiveProfile } from "../core/profileStore";
 import { GRADES, playerPairing, tierOf, type Tournament, type Violation } from "../core/tournament";
 import { TournamentHall, type TournamentView } from "./Tournament";
@@ -46,7 +49,23 @@ interface TourneySeat {
 const ATTRACT_DELAY_MS = 30_000;
 
 /** The touch-move rule is the player's standing choice, so it outlives the session. Off unless stored as on. */
-const TOUCH_MOVE_KEY = "kg.rules.touchMove";
+const TOUCH_MOVE_KEY = `${SETTINGS_PREFIX}.rules.touchMove`;
+const FACE_KEY = `${SETTINGS_PREFIX}.pieceFace`;
+
+/** The camera position behind a side's own pieces. */
+const cameraOf = (side: Faction): CameraPreset => (side === "b" ? "black" : "white");
+
+function readFace(): string {
+  const faces = game.settings.faces;
+  if (!faces) return "";
+  try {
+    const stored = globalThis.localStorage?.getItem(FACE_KEY);
+    if (faces.choices.some((choice) => choice.id === stored)) return stored as string;
+  } catch {
+    // Storage blocked: the default will do.
+  }
+  return faces.initial;
+}
 
 function readTouchMove(): boolean {
   try {
@@ -67,10 +86,10 @@ function storeTouchMove(enabled: boolean): void {
 export function GameShell() {
   const t = useT();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<SceneEngine | null>(null);
+  const engineRef = useRef<SceneLike | null>(null);
   const attractTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const controller = useMemo(() => new GameController(), []);
+  const controller = useMemo(() => game.createController(), []);
   const snapshot = useGameSnapshot(controller);
   /** Ranked play: points and badges for games against the computer. */
   const ranked = useRanked(snapshot);
@@ -89,7 +108,8 @@ export function GameShell() {
     arena: review.arena ?? ERAS[review.era ?? DEFAULT_ERA].arena,
     fightStyle: review.fight ?? DEFAULT_FIGHT_STYLE,
     captureCinematics: true,
-    rotateBoard: true,
+    rotateBoard: game.settings.rotate,
+    pieceFace: readFace(),
     rankBadges: true,
     touchMove: readTouchMove(),
     muted: false,
@@ -176,9 +196,9 @@ export function GameShell() {
       return;
     }
 
-    let engine: SceneEngine;
+    let engine: SceneLike;
     try {
-      engine = new SceneEngine(
+      engine = game.createScene(
         canvas,
         controller,
         {
@@ -192,13 +212,12 @@ export function GameShell() {
           },
           onFps: (value) => setFps(value),
           onContextLost: () => setContextLost(true),
+          onContextRestored: () => setContextLost(false),
           onCameraFlipped: (flipped) => setCameraFlipped(flipped),
           onTacticalView: (active) => setTactical(active),
           onDuel: (next) => setDuel(next),
         },
-        detected,
-        eraAtBoot === DEFAULT_ERA ? DEFAULT_ARENA : ERAS[eraAtBoot].arena,
-        eraAtBoot,
+        { quality: detected, arena: eraAtBoot === DEFAULT_ERA ? DEFAULT_ARENA : ERAS[eraAtBoot].arena, era: eraAtBoot },
       );
     } catch (error) {
       console.error("[ui] could not start the renderer", error);
@@ -215,11 +234,11 @@ export function GameShell() {
       // every screenshot of a build lands on the identical frame.
       if (review.review || review.fen) {
         engine.setInteractive(true);
-        engine.setCameraPreset("white");
+        engine.setCameraPreset(cameraOf(SIDES[0]));
         controller.start({
           mode: "hotseat",
           difficulty: "medium",
-          playerColor: "w",
+          playerColor: SIDES[0],
           clockMinutes: null,
           // Deterministic combat review state. The sculpts are in the scene's
           // piece map by this point, so a staged move actually animates -
@@ -284,6 +303,14 @@ export function GameShell() {
     engine.setRotateBoard(settings.rotateBoard);
     engine.setRankBadges(settings.rankBadges);
     engine.setTouchMove(settings.touchMove);
+    if (settings.pieceFace) {
+      engine.setPieceFace?.(settings.pieceFace);
+      try {
+        globalThis.localStorage?.setItem(FACE_KEY, settings.pieceFace);
+      } catch {
+        // Not kept: the choice still holds for this session.
+      }
+    }
     storeTouchMove(settings.touchMove);
     audio.setMuted(settings.muted);
     audio.setMusicVolume(settings.musicVolume);
@@ -334,7 +361,7 @@ export function GameShell() {
       if (phase !== "menu" || showSettings) return;
       setAttract(true);
       engineRef.current?.setAttract(true);
-      controller.start({ mode: "attract", difficulty: "medium", playerColor: "w", clockMinutes: null });
+      controller.start({ mode: "attract", difficulty: "medium", playerColor: SIDES[0], clockMinutes: null });
     }, ATTRACT_DELAY_MS);
   }, [controller, phase, showSettings]);
 
@@ -364,7 +391,7 @@ export function GameShell() {
       engine?.setInteractive(true);
       engine?.setShowcase(showcase);
       engine?.setCameraPreset(
-        showcase ? "cinematic" : config.mode === "ai" && config.playerColor === "b" ? "black" : "white",
+        showcase ? "cinematic" : cameraOf(config.mode === "ai" ? config.playerColor : SIDES[0]),
       );
       // Only a game against the computer started from here is ranked.
       if (config.mode === "ai") ranked.begin();
@@ -375,6 +402,7 @@ export function GameShell() {
         playerColor: config.playerColor,
         clockMinutes: config.clockMinutes,
         demo: config.demo,
+        setup: config.setup,
       });
       setPhase("playing");
     },
@@ -445,11 +473,12 @@ export function GameShell() {
       closedGame.current = false;
       setTourneyOver(null);
       setLeaveAsk(false);
+      const side = toSide(current.colour);
       const engine = engineRef.current;
       engine?.setAttract(false);
       engine?.setInteractive(true);
       engine?.setShowcase(false);
-      engine?.setCameraPreset(current.colour === "b" ? "black" : "white");
+      engine?.setCameraPreset(cameraOf(side));
       setSeat({
         profileId: getActiveProfile().id,
         id: tournament.id,
@@ -461,7 +490,8 @@ export function GameShell() {
         mode: "ai",
         difficulty: grade.base,
         level: grade.level,
-        playerColor: current.colour,
+        playerColor: side,
+        setup: game.tournamentSetup(tier.id),
         clockMinutes: tier.minutes,
         incrementSeconds: tier.increment,
         rules: "tournament",
@@ -601,7 +631,7 @@ export function GameShell() {
       engine?.setAttract(false);
       engine?.setInteractive(true);
       engine?.setShowcase(false);
-      engine?.setCameraPreset(session.color === "b" ? "black" : "white");
+      engine?.setCameraPreset(cameraOf(session.color));
 
       const bridge = new OnlineBridge(session.client, controller, {
         onResync: () => engineRef.current?.resync(),
@@ -699,6 +729,15 @@ export function GameShell() {
     controller.resign();
   }, [controller]);
 
+  /** Something a game's own controls do that is not moving a piece (passing in Go). */
+  const handleAction = useCallback(
+    (action: string) => {
+      if (bridgeRef.current) bridgeRef.current.submitMove(action, action);
+      else void controller.tryMove(action, action);
+    },
+    [controller],
+  );
+
   const handleRematch = useCallback(() => {
     if (bridgeRef.current) {
       bridgeRef.current.requestRematch();
@@ -712,6 +751,7 @@ export function GameShell() {
       difficulty: current.difficulty,
       playerColor: current.playerColor,
       clockMinutes: current.clock.enabled ? current.clock.initialMs / 60_000 : null,
+      setup: current.setup,
     });
   }, [controller, startMatch]);
 
@@ -867,7 +907,8 @@ export function GameShell() {
         ) : null}
 
         {phase === "playing" && online ? (
-          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2">
+          // Under the top bar: the clocks sit in the middle of it once the game runs.
+          <div className="pointer-events-none absolute left-1/2 top-[5.25rem] z-20 -translate-x-1/2">
             <span className="mc-net" data-state={netStatus}>
               <span className="mc-net-dot" />
               {netStatus === "connected"
@@ -917,6 +958,7 @@ export function GameShell() {
             onToggleCinema={() => setCinema(true)}
             onExitDemo={returnToMenu}
           />
+          {game.HudExtras ? <game.HudExtras snapshot={snapshot} online={online !== null} onAction={handleAction} /> : null}
           </div>
         ) : null}
 
@@ -1058,7 +1100,7 @@ function DuelLetterbox({ duel, last }: { duel: DuelBanner | null; last: DuelBann
           >
             <span className="mc-duel-side" data-side={shown.attacker.color} data-role="attacker">
               <span className="mc-duel-glyph" aria-hidden="true">
-                {pieceGlyph(shown.attacker.kind)}
+                {pieceGlyph(shown.attacker.kind, shown.attacker.color)}
               </span>
               {pieceOfSide(shown.attacker.kind, shown.attacker.color)}
             </span>
@@ -1066,7 +1108,7 @@ function DuelLetterbox({ duel, last }: { duel: DuelBanner | null; last: DuelBann
             <span className="mc-duel-side" data-side={shown.defender.color} data-role="defender">
               {pieceOfSide(shown.defender.kind, shown.defender.color)}
               <span className="mc-duel-glyph" aria-hidden="true">
-                {pieceGlyph(shown.defender.kind)}
+                {pieceGlyph(shown.defender.kind, shown.defender.color)}
               </span>
             </span>
           </p>

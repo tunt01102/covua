@@ -1,0 +1,6 @@
+go.onnx is the KataGo network g170-b6c96-s175395328-d26788732, converted to ONNX
+by web/tools/go-net/convert.mjs. Nothing in it was retrained or changed.
+
+Source:  https://katagoarchive.org/g170/neuralnets/index.html
+Licence: dedicated to the public domain (CC0 1.0) by Jane Street and David J. Wu,
+         https://katagoarchive.org/g170/LICENSE.txt

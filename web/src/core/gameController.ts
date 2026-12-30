@@ -37,14 +37,16 @@ export interface StartOptions {
    * falls back to the standard opening rather than throwing.
    */
   fen?: string | null;
+  /** Which of the game's starting setups to use, where it has several. */
+  setup?: string;
   /** Exact engine settings for the opponent; overrides `difficulty` (tournament opponents). */
-  level?: Level;
+  level?: Level | unknown;
   /** Seconds added to the mover's clock after every move. */
   incrementSeconds?: number;
   /** "tournament": no take-backs, touch-move, illegal-move penalties, FIDE flag-fall. */
   rules?: RuleSet;
   /** Picks up an adjourned game: the moves so far, the clocks and the breaches. */
-  resume?: { sans: string[]; whiteMs: number; blackMs: number; violations: ViolationCount };
+  resume?: { sans: string[]; /** Who made each move, where turns do not simply alternate. */ by?: Faction[]; whiteMs: number; blackMs: number; violations: ViolationCount };
 }
 
 /** A rule breach by the human player, as it happens. */
@@ -206,7 +208,7 @@ export class GameController extends Emitter<ControllerEvents> {
    * check on purpose - the mover is the opponent, so `isHumanTurn()` is false
    * by definition.
    */
-  async applyRemoteMove(from: SquareId, to: SquareId, promotion?: PieceKind): Promise<boolean> {
+  async applyRemoteMove(from: SquareId, to: SquareId, promotion?: PieceKind, _color?: Faction): Promise<boolean> {
     if (this.status !== "playing") return false;
     // The opponent may answer while our own move is still being performed (a
     // capture duel runs for several seconds, and their seat may have cutscenes
@@ -602,7 +604,7 @@ export class GameController extends Emitter<ControllerEvents> {
     const difficulty: Difficulty =
       mode === "attract" ? "medium" : demo ? (turn === "w" ? demo.white : demo.black) : this.options.difficulty;
     const started = performance.now();
-    const best = await this.ai.bestMove(this.chess.fen(), (mode === "ai" && this.options.level) || difficulty);
+    const best = await this.ai.bestMove(this.chess.fen(), (mode === "ai" && (this.options.level as Level)) || difficulty);
     if (generation !== this.generation || this.status !== "playing") {
       this.thinking = false;
       return;

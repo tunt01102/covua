@@ -1,6 +1,7 @@
 import { memo } from "react";
 
-import type { Faction, PieceKind } from "../core/types";
+import { CREST } from "@game/pieces";
+import type { Faction } from "../core/types";
 
 interface CrestProps {
   faction: Faction;
@@ -10,8 +11,7 @@ interface CrestProps {
 
 /** Faction crest: a shield with a lion rampant silhouette. */
 export const Crest = memo(function Crest({ faction, size = 34, active = false }: CrestProps) {
-  const field = faction === "w" ? "#e9dfc8" : "#1d1e24";
-  const charge = faction === "w" ? "#3c5fa8" : "#a8342a";
+  const { field, charge } = CREST[faction];
   const trim = active ? "#f6dfa5" : "#8a6522";
 
   return (
@@ -61,15 +61,4 @@ export const Hourglass = memo(function Hourglass({ ratio, urgent }: HourglassPro
   );
 });
 
-const GLYPHS: Record<PieceKind, string> = {
-  k: "♚",
-  q: "♛",
-  r: "♜",
-  b: "♝",
-  n: "♞",
-  p: "♟",
-};
-
-export function pieceGlyph(kind: PieceKind): string {
-  return GLYPHS[kind];
-}
+export { pieceGlyph } from "@game/pieces";

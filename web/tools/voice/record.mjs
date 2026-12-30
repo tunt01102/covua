@@ -4,6 +4,9 @@
 //   node tools/voice/record.mjs --lang vi    (Vietnamese, voice "Nữ · Bắc · Tin tức")
 //   node tools/voice/record.mjs --lang en    (English, Kokoro voice "af_heart")
 //
+// --game xiangqi, go or cube records that game's school instead: its clips go
+// to games/<game>/public/voice/ and its manifest to src/<game>/.
+//
 // Only lines whose text changed since the last recording (or whose file is
 // missing) are recorded again; --force redoes all, --only <id> picks one.
 //
@@ -25,14 +28,17 @@ const flag = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : nul
 const lang = flag("--lang");
 const only = flag("--only");
 const force = args.includes("--force");
+const game = flag("--game");
+if (game && !["xiangqi", "go", "cube"].includes(game)) throw new Error("--game is xiangqi, go or cube; leave it out for chess");
 if (lang !== "vi" && lang !== "en") throw new Error("pass --lang vi or --lang en");
 
-const { voices, lines } = JSON.parse(readFileSync(join(web, "reports/voice/lines.json"), "utf8"));
-const manifestPath = join(web, "src/assets/voiceManifest.json");
+const reports = join(web, "reports/voice", game ?? "");
+const { voices, lines } = JSON.parse(readFileSync(join(reports, "lines.json"), "utf8"));
+const manifestPath = join(web, game ? `src/${game}` : "src/assets", "voiceManifest.json");
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : { voices: {}, clips: { vi: {}, en: {} } };
 manifest.voices = voices;
-const outDir = join(web, "public/voice", lang);
-const tmpDir = join(web, "reports/voice/tmp");
+const outDir = join(web, game ? `games/${game}/public` : "public", "voice", lang);
+const tmpDir = join(reports, "tmp");
 mkdirSync(outDir, { recursive: true });
 mkdirSync(tmpDir, { recursive: true });
 const saveManifest = () => {
@@ -63,7 +69,7 @@ function level(wav, mp3) {
 
 // ------------------------------------------------------------- Vietnamese
 const MEDIAFORGE = process.env.MEDIAFORGE_URL ?? "http://127.0.0.1:8765";
-const qaPath = join(web, "reports/voice/vi-qa.json");
+const qaPath = join(reports, "vi-qa.json");
 const qa = existsSync(qaPath) ? JSON.parse(readFileSync(qaPath, "utf8")) : {};
 
 async function recordVi(line) {

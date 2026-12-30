@@ -21,7 +21,8 @@
  * positions with no way back.
  */
 
-import type { GameController } from "../core/gameController";
+import { t } from "../i18n";
+import type { ControllerLike } from "../kit/contract";
 import type { Faction, GameResult, PieceKind, SquareId } from "../core/types";
 import type { OnlineClient } from "./onlineClient";
 import type { WireEndReason, WireGameState, WireResult } from "./protocol";
@@ -34,7 +35,7 @@ function toLocalResult(result: WireResult): GameResult {
     // as far as the result screen is concerned.
     return { winner: result.winner, reason: "resignation" };
   }
-  return { winner: result.winner, reason };
+  return result.score ? { winner: result.winner, reason, score: result.score } : { winner: result.winner, reason };
 }
 
 export interface BridgeHandlers {
@@ -56,10 +57,17 @@ export class OnlineBridge {
 
   constructor(
     private readonly client: OnlineClient,
-    private readonly controller: GameController,
+    private readonly controller: ControllerLike,
     private readonly handlers: BridgeHandlers,
   ) {
     this.wire();
+    // The seat was confirmed before this bridge existed: that news will not come again.
+    const seat = client.getSeat();
+    const game = client.getGame();
+    if (seat && game) {
+      this.color = seat.color;
+      this.beginMatch(game);
+    }
   }
 
   getColor(): Faction {
@@ -91,6 +99,7 @@ export class OnlineBridge {
             move.from as SquareId,
             move.to as SquareId,
             (move.promotion as PieceKind | null) ?? undefined,
+            move.color,
           );
           if (!played) {
             // Our local position could not accept a move the server accepted -
@@ -112,7 +121,7 @@ export class OnlineBridge {
       this.client.on("over", ({ result, state }) => {
         this.enqueue(async () => {
           // Land on the authoritative final position before showing the result.
-          if (this.controller.syncToFen(state.fen)) this.handlers.onResync();
+          this.correct(state);
           this.controller.applyRemoteResult(toLocalResult(result));
         });
       }),
@@ -131,10 +140,10 @@ export class OnlineBridge {
 
     this.unsubscribes.push(
       this.client.on("peer", ({ event, name }) => {
-        if (event === "joined") this.handlers.onNotice(`${name} has taken the field.`);
-        if (event === "dropped") this.handlers.onNotice(`${name} lost connection - holding their seat.`);
-        if (event === "resumed") this.handlers.onNotice(`${name} is back at the board.`);
-        if (event === "left") this.handlers.onNotice(`${name} has left the hall.`);
+        if (event === "joined") this.handlers.onNotice(t("notice.peerJoined", { name }));
+        if (event === "dropped") this.handlers.onNotice(t("notice.peerDropped", { name }));
+        if (event === "resumed") this.handlers.onNotice(t("notice.peerResumed", { name }));
+        if (event === "left") this.handlers.onNotice(t("notice.peerLeft", { name }));
       }),
     );
 
@@ -161,7 +170,17 @@ export class OnlineBridge {
       clockMinutes: state.clock.enabled ? state.clock.initialMs / 60_000 : null,
       // Rejoining mid-game lands directly on the live position rather than
       // replaying every animation from the opening.
-      fen: state.moves.length > 0 ? state.fen : null,
+      fen: state.start ?? (state.moves.length > 0 ? state.fen : null),
+      resume:
+        state.start && state.moves.length > 0
+          ? {
+              sans: state.moves.map((move) => move.from),
+              by: state.moves.map((move) => move.color),
+              whiteMs: state.clock.whiteMs,
+              blackMs: state.clock.blackMs,
+              violations: { illegal: 0, touch: 0 },
+            }
+          : undefined,
     });
     this.started = true;
     this.controller.setNetworkReady(state.players.length === 2);
@@ -174,12 +193,21 @@ export class OnlineBridge {
     this.handlers.onResync();
   }
 
+  /** Takes the relay's game over ours wherever the two differ. */
+  private correct(state: WireGameState): void {
+    const corrected =
+      state.start && this.controller.syncToRecord
+        ? this.controller.syncToRecord(state.start, state.moves.map((move) => move.from), state.moves.map((move) => move.color))
+        : this.controller.syncToFen(state.fen);
+    if (corrected) this.handlers.onResync();
+  }
+
   /** Applies a full authoritative snapshot without animating. */
   private reconcile(state: WireGameState): void {
     if (!this.started) return;
     this.controller.setNetworkReady(state.players.length === 2);
     this.appliedPlies = Math.max(this.appliedPlies, state.moves.length);
-    if (this.controller.syncToFen(state.fen)) this.handlers.onResync();
+    this.correct(state);
     this.controller.applyRemoteClock({
       enabled: state.clock.enabled,
       initialMs: state.clock.initialMs,

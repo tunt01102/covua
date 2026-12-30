@@ -7,10 +7,11 @@
  * failed write is reported to the caller: "saved" must not be claimed when it
  * was not.
  */
+import { STORAGE_PREFIX } from "@game/messages";
 import { useSyncExternalStore } from "react";
 import { reviveTournament, type Tournament } from "./tournament";
 
-export const TOURNAMENTS_KEY = "covua.tournaments.v1";
+export const TOURNAMENTS_KEY = `${STORAGE_PREFIX}.tournaments.v1`;
 /** Finished events kept per player. Older ones drop off the end. */
 export const HISTORY_KEPT = 12;
 

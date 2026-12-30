@@ -1,0 +1,972 @@
+{
+  "voices": {
+    "vi": "stock-nu-bac-tin-tuc",
+    "en": "af_heart"
+  },
+  "clips": {
+    "vi": {
+      "lesson.atari.intro": {
+        "hash": "7f94a410",
+        "seconds": 8.54
+      },
+      "lesson.atari.s1": {
+        "hash": "139befba",
+        "seconds": 4.58
+      },
+      "lesson.atari.s2": {
+        "hash": "66f6bbb9",
+        "seconds": 5.28
+      },
+      "lesson.broken-ladder.intro": {
+        "hash": "a5cdeca6",
+        "seconds": 7.91
+      },
+      "lesson.broken-ladder.s1": {
+        "hash": "efe77996",
+        "seconds": 4.98
+      },
+      "lesson.capture-group.intro": {
+        "hash": "af3d8742",
+        "seconds": 7.32
+      },
+      "lesson.capture-group.s1": {
+        "hash": "63528457",
+        "seconds": 3.45
+      },
+      "lesson.capture-group.s2": {
+        "hash": "4620f04f",
+        "seconds": 3.93
+      },
+      "lesson.capture-group.s3": {
+        "hash": "7b0d2447",
+        "seconds": 4.56
+      },
+      "lesson.connect-and-die.intro": {
+        "hash": "cd358f8b",
+        "seconds": 6.39
+      },
+      "lesson.connect-and-die.s1": {
+        "hash": "0942ca13",
+        "seconds": 2.08
+      },
+      "lesson.connect-and-die.s2": {
+        "hash": "e7346143",
+        "seconds": 3.99
+      },
+      "lesson.connect.intro": {
+        "hash": "1779c1f4",
+        "seconds": 6.27
+      },
+      "lesson.connect.s1": {
+        "hash": "d9573b13",
+        "seconds": 3.76
+      },
+      "lesson.connect.s2": {
+        "hash": "16736a43",
+        "seconds": 4.98
+      },
+      "lesson.corner-enclosure.intro": {
+        "hash": "1c95bb3b",
+        "seconds": 9.19
+      },
+      "lesson.corner-enclosure.s1": {
+        "hash": "999bd131",
+        "seconds": 6.18
+      },
+      "lesson.corner-invasion.intro": {
+        "hash": "400e0a25",
+        "seconds": 8.12
+      },
+      "lesson.corner-invasion.s1": {
+        "hash": "e1b8893b",
+        "seconds": 2.48
+      },
+      "lesson.corner-invasion.s2": {
+        "hash": "16674e00",
+        "seconds": 3.89
+      },
+      "lesson.corner-invasion.s3": {
+        "hash": "8750eb43",
+        "seconds": 3.13
+      },
+      "lesson.corner-life.intro": {
+        "hash": "59ffad75",
+        "seconds": 7.26
+      },
+      "lesson.corner-life.s1": {
+        "hash": "e23f663e",
+        "seconds": 5
+      },
+      "lesson.corner-life.s2": {
+        "hash": "f506d0a0",
+        "seconds": 3
+      },
+      "lesson.cut.intro": {
+        "hash": "041d7065",
+        "seconds": 7.85
+      },
+      "lesson.cut.s1": {
+        "hash": "6eb2134f",
+        "seconds": 4.25
+      },
+      "lesson.double-atari.intro": {
+        "hash": "6ffb03c2",
+        "seconds": 6.12
+      },
+      "lesson.double-atari.s1": {
+        "hash": "7edb0c93",
+        "seconds": 2.79
+      },
+      "lesson.double-atari.s2": {
+        "hash": "d4f922c2",
+        "seconds": 3.03
+      },
+      "lesson.drive-to-edge.intro": {
+        "hash": "25e8fdc0",
+        "seconds": 8.1
+      },
+      "lesson.drive-to-edge.s1": {
+        "hash": "f9413349",
+        "seconds": 3.05
+      },
+      "lesson.drive-to-edge.s2": {
+        "hash": "6dbbaed2",
+        "seconds": 3.61
+      },
+      "lesson.escape.intro": {
+        "hash": "8d9ebcb5",
+        "seconds": 7.55
+      },
+      "lesson.escape.s1": {
+        "hash": "e2db7b43",
+        "seconds": 3.7
+      },
+      "lesson.escape.s2": {
+        "hash": "8d5c8df8",
+        "seconds": 5.3
+      },
+      "lesson.false-eye.intro": {
+        "hash": "68c20f6f",
+        "seconds": 8.54
+      },
+      "lesson.false-eye.s1": {
+        "hash": "85516228",
+        "seconds": 4.63
+      },
+      "lesson.false-eye.s2": {
+        "hash": "c32c5fff",
+        "seconds": 4.12
+      },
+      "lesson.first-moves.intro": {
+        "hash": "b31648a7",
+        "seconds": 9.38
+      },
+      "lesson.first-moves.s1": {
+        "hash": "0287d840",
+        "seconds": 4.58
+      },
+      "lesson.first-moves.s2": {
+        "hash": "6a61416e",
+        "seconds": 5.8
+      },
+      "lesson.five-points.intro": {
+        "hash": "00a39992",
+        "seconds": 7.26
+      },
+      "lesson.five-points.s1": {
+        "hash": "36ef99fa",
+        "seconds": 3.63
+      },
+      "lesson.five-points.s2": {
+        "hash": "86bed788",
+        "seconds": 3.78
+      },
+      "lesson.four-points.intro": {
+        "hash": "84ebec8f",
+        "seconds": 8.39
+      },
+      "lesson.four-points.s1": {
+        "hash": "ed0365e6",
+        "seconds": 2.46
+      },
+      "lesson.four-points.s2": {
+        "hash": "049909e9",
+        "seconds": 3.32
+      },
+      "lesson.ko-threat.intro": {
+        "hash": "86eda67a",
+        "seconds": 6.56
+      },
+      "lesson.ko-threat.s1": {
+        "hash": "5b959ae5",
+        "seconds": 6.04
+      },
+      "lesson.ko-threat.s2": {
+        "hash": "4e3edac6",
+        "seconds": 2.98
+      },
+      "lesson.ko-threat.s3": {
+        "hash": "a9e81b38",
+        "seconds": 3.61
+      },
+      "lesson.ko.intro": {
+        "hash": "f4b0f2cc",
+        "seconds": 8.48
+      },
+      "lesson.ko.s1": {
+        "hash": "8f48bf2a",
+        "seconds": 2.33
+      },
+      "lesson.ko.s2": {
+        "hash": "bca1e32d",
+        "seconds": 4.41
+      },
+      "lesson.ladder.intro": {
+        "hash": "d7442780",
+        "seconds": 7.59
+      },
+      "lesson.ladder.s1": {
+        "hash": "d08079ee",
+        "seconds": 3.38
+      },
+      "lesson.ladder.s2": {
+        "hash": "fa6b30ce",
+        "seconds": 2.92
+      },
+      "lesson.ladder.s3": {
+        "hash": "f34351cb",
+        "seconds": 3.53
+      },
+      "lesson.last-points.intro": {
+        "hash": "868334ed",
+        "seconds": 8.29
+      },
+      "lesson.last-points.s1": {
+        "hash": "90ce64e7",
+        "seconds": 9.03
+      },
+      "lesson.liberties.intro": {
+        "hash": "47f8e764",
+        "seconds": 8.67
+      },
+      "lesson.liberties.s1": {
+        "hash": "16743cfe",
+        "seconds": 6.37
+      },
+      "lesson.liberties.s2": {
+        "hash": "ac18d4ac",
+        "seconds": 5
+      },
+      "lesson.liberties.s3": {
+        "hash": "9d3a7209",
+        "seconds": 5.17
+      },
+      "lesson.link-under.intro": {
+        "hash": "24912de2",
+        "seconds": 8.14
+      },
+      "lesson.link-under.s1": {
+        "hash": "733de22d",
+        "seconds": 4.44
+      },
+      "lesson.link-under.s2": {
+        "hash": "5b0d147c",
+        "seconds": 3.8
+      },
+      "lesson.monkey-jump.intro": {
+        "hash": "abd41b31",
+        "seconds": 9.03
+      },
+      "lesson.monkey-jump.s1": {
+        "hash": "dea84215",
+        "seconds": 3.15
+      },
+      "lesson.net.intro": {
+        "hash": "e2b05624",
+        "seconds": 7.62
+      },
+      "lesson.net.s1": {
+        "hash": "ab80a037",
+        "seconds": 2.65
+      },
+      "lesson.net.s2": {
+        "hash": "7be98e0b",
+        "seconds": 2.43
+      },
+      "lesson.no-suicide.intro": {
+        "hash": "b9668cac",
+        "seconds": 6.9
+      },
+      "lesson.no-suicide.s1": {
+        "hash": "5c2e54b7",
+        "seconds": 6.25
+      },
+      "lesson.no-suicide.s2": {
+        "hash": "6b63b41c",
+        "seconds": 7.26
+      },
+      "lesson.one-eye.intro": {
+        "hash": "f82c8a7a",
+        "seconds": 7.26
+      },
+      "lesson.one-eye.s1": {
+        "hash": "b2665b5c",
+        "seconds": 2.9
+      },
+      "lesson.one-eye.s2": {
+        "hash": "643a92d2",
+        "seconds": 3.97
+      },
+      "lesson.race.intro": {
+        "hash": "e6b97527",
+        "seconds": 8.81
+      },
+      "lesson.race.s1": {
+        "hash": "3b567e01",
+        "seconds": 4.94
+      },
+      "lesson.race.s2": {
+        "hash": "e77849af",
+        "seconds": 3
+      },
+      "lesson.second-line.intro": {
+        "hash": "4d76ea74",
+        "seconds": 7.24
+      },
+      "lesson.second-line.s1": {
+        "hash": "52aecf90",
+        "seconds": 4.96
+      },
+      "lesson.second-line.s2": {
+        "hash": "45999bce",
+        "seconds": 4.98
+      },
+      "lesson.six-points.intro": {
+        "hash": "be8e688c",
+        "seconds": 6.86
+      },
+      "lesson.six-points.s1": {
+        "hash": "65401bd9",
+        "seconds": 1.11
+      },
+      "lesson.slide.intro": {
+        "hash": "6ba3bc92",
+        "seconds": 7.09
+      },
+      "lesson.slide.s1": {
+        "hash": "381c062d",
+        "seconds": 3.85
+      },
+      "lesson.small-board.intro": {
+        "hash": "18fb537a",
+        "seconds": 8.52
+      },
+      "lesson.small-board.s1": {
+        "hash": "2ff741b0",
+        "seconds": 1.62
+      },
+      "lesson.small-board.s2": {
+        "hash": "92498881",
+        "seconds": 5.24
+      },
+      "lesson.snapback.intro": {
+        "hash": "2c7fb76a",
+        "seconds": 6.9
+      },
+      "lesson.snapback.s1": {
+        "hash": "16968205",
+        "seconds": 2.14
+      },
+      "lesson.snapback.s2": {
+        "hash": "88caa391",
+        "seconds": 5.03
+      },
+      "lesson.squeeze-eyes.intro": {
+        "hash": "28fa700e",
+        "seconds": 8.06
+      },
+      "lesson.squeeze-eyes.s1": {
+        "hash": "a820626f",
+        "seconds": 3.28
+      },
+      "lesson.squeeze-eyes.s2": {
+        "hash": "c9bb3188",
+        "seconds": 4.77
+      },
+      "lesson.stone-inside.intro": {
+        "hash": "9bbce343",
+        "seconds": 9.59
+      },
+      "lesson.stone-inside.s1": {
+        "hash": "8f960245",
+        "seconds": 4.67
+      },
+      "lesson.stone-inside.s2": {
+        "hash": "30e352ee",
+        "seconds": 4.35
+      },
+      "lesson.territory.intro": {
+        "hash": "c721b3bc",
+        "seconds": 8.2
+      },
+      "lesson.territory.s1": {
+        "hash": "1af32bf4",
+        "seconds": 2.65
+      },
+      "lesson.territory.s2": {
+        "hash": "1627f674",
+        "seconds": 7.11
+      },
+      "lesson.two-eyes.intro": {
+        "hash": "be2ad8ed",
+        "seconds": 7.03
+      },
+      "lesson.two-eyes.s1": {
+        "hash": "178f92a6",
+        "seconds": 5.02
+      },
+      "lesson.two-eyes.s2": {
+        "hash": "5713e061",
+        "seconds": 3.66
+      },
+      "say.bye": {
+        "hash": "c2c7cd6c",
+        "seconds": 2.37
+      },
+      "say.byeLast": {
+        "hash": "114d2f64",
+        "seconds": 3.93
+      },
+      "say.done": {
+        "hash": "f9119924",
+        "seconds": 1.76
+      },
+      "say.hall": {
+        "hash": "eaa21048",
+        "seconds": 3.45
+      },
+      "say.hello": {
+        "hash": "9612f78b",
+        "seconds": 0.65
+      },
+      "say.hint": {
+        "hash": "7488fed8",
+        "seconds": 1.51
+      },
+      "say.praise1": {
+        "hash": "0eb2e4a1",
+        "seconds": 0.73
+      },
+      "say.praise2": {
+        "hash": "95766305",
+        "seconds": 0.92
+      },
+      "say.praise3": {
+        "hash": "38bb696f",
+        "seconds": 1.85
+      },
+      "say.praise4": {
+        "hash": "e462f819",
+        "seconds": 0.75
+      },
+      "say.retry1": {
+        "hash": "be87fd05",
+        "seconds": 3.15
+      },
+      "say.retry2": {
+        "hash": "7980e2c5",
+        "seconds": 2.46
+      },
+      "say.stars3": {
+        "hash": "b8e96f04",
+        "seconds": 3.17
+      },
+      "say.starsLess": {
+        "hash": "883096cd",
+        "seconds": 4.44
+      }
+    },
+    "en": {
+      "lesson.atari.intro": {
+        "hash": "7c6c8eae",
+        "seconds": 9.27
+      },
+      "lesson.atari.s1": {
+        "hash": "82435aeb",
+        "seconds": 6.3
+      },
+      "lesson.atari.s2": {
+        "hash": "4044f723",
+        "seconds": 7.3
+      },
+      "lesson.broken-ladder.intro": {
+        "hash": "18b8f866",
+        "seconds": 10.65
+      },
+      "lesson.broken-ladder.s1": {
+        "hash": "9d43034a",
+        "seconds": 6.45
+      },
+      "lesson.capture-group.intro": {
+        "hash": "1bc9eb24",
+        "seconds": 10.72
+      },
+      "lesson.capture-group.s1": {
+        "hash": "b6895039",
+        "seconds": 5.1
+      },
+      "lesson.capture-group.s2": {
+        "hash": "6e296333",
+        "seconds": 4.97
+      },
+      "lesson.capture-group.s3": {
+        "hash": "1171c167",
+        "seconds": 6.62
+      },
+      "lesson.connect-and-die.intro": {
+        "hash": "b97c492b",
+        "seconds": 7.77
+      },
+      "lesson.connect-and-die.s1": {
+        "hash": "4ed08d22",
+        "seconds": 3.2
+      },
+      "lesson.connect-and-die.s2": {
+        "hash": "3d53f3b2",
+        "seconds": 5.82
+      },
+      "lesson.connect.intro": {
+        "hash": "d5b34911",
+        "seconds": 10.15
+      },
+      "lesson.connect.s1": {
+        "hash": "2834369e",
+        "seconds": 4.97
+      },
+      "lesson.connect.s2": {
+        "hash": "6974a585",
+        "seconds": 7.37
+      },
+      "lesson.corner-enclosure.intro": {
+        "hash": "5fdc047d",
+        "seconds": 12.4
+      },
+      "lesson.corner-enclosure.s1": {
+        "hash": "8c57d53b",
+        "seconds": 7.87
+      },
+      "lesson.corner-invasion.intro": {
+        "hash": "2bbfdf74",
+        "seconds": 9.45
+      },
+      "lesson.corner-invasion.s1": {
+        "hash": "e70bb8c3",
+        "seconds": 5
+      },
+      "lesson.corner-invasion.s2": {
+        "hash": "552ccb43",
+        "seconds": 4.2
+      },
+      "lesson.corner-invasion.s3": {
+        "hash": "7f507fc5",
+        "seconds": 4.5
+      },
+      "lesson.corner-life.intro": {
+        "hash": "6008127f",
+        "seconds": 9.22
+      },
+      "lesson.corner-life.s1": {
+        "hash": "a1c40d64",
+        "seconds": 6.22
+      },
+      "lesson.corner-life.s2": {
+        "hash": "3e7998a4",
+        "seconds": 5.2
+      },
+      "lesson.cut.intro": {
+        "hash": "59e95f93",
+        "seconds": 10.3
+      },
+      "lesson.cut.s1": {
+        "hash": "61eee5e0",
+        "seconds": 5.85
+      },
+      "lesson.double-atari.intro": {
+        "hash": "5d7fd837",
+        "seconds": 8.02
+      },
+      "lesson.double-atari.s1": {
+        "hash": "c41f1220",
+        "seconds": 4.35
+      },
+      "lesson.double-atari.s2": {
+        "hash": "5097620d",
+        "seconds": 4.5
+      },
+      "lesson.drive-to-edge.intro": {
+        "hash": "62c97236",
+        "seconds": 10.45
+      },
+      "lesson.drive-to-edge.s1": {
+        "hash": "8a630c8c",
+        "seconds": 5.05
+      },
+      "lesson.drive-to-edge.s2": {
+        "hash": "843c47b9",
+        "seconds": 4.64
+      },
+      "lesson.escape.intro": {
+        "hash": "cac4004e",
+        "seconds": 9.77
+      },
+      "lesson.escape.s1": {
+        "hash": "6a443470",
+        "seconds": 5.55
+      },
+      "lesson.escape.s2": {
+        "hash": "823c2e6e",
+        "seconds": 7.52
+      },
+      "lesson.false-eye.intro": {
+        "hash": "be7127d5",
+        "seconds": 10.5
+      },
+      "lesson.false-eye.s1": {
+        "hash": "43e170c1",
+        "seconds": 5.5
+      },
+      "lesson.false-eye.s2": {
+        "hash": "e90b3930",
+        "seconds": 5.62
+      },
+      "lesson.first-moves.intro": {
+        "hash": "705c38ed",
+        "seconds": 12.55
+      },
+      "lesson.first-moves.s1": {
+        "hash": "38e5995d",
+        "seconds": 6.3
+      },
+      "lesson.first-moves.s2": {
+        "hash": "fa164112",
+        "seconds": 7.32
+      },
+      "lesson.five-points.intro": {
+        "hash": "0afa8a6d",
+        "seconds": 9.85
+      },
+      "lesson.five-points.s1": {
+        "hash": "34d5578f",
+        "seconds": 5.1
+      },
+      "lesson.five-points.s2": {
+        "hash": "e4bb21f5",
+        "seconds": 4.7
+      },
+      "lesson.four-points.intro": {
+        "hash": "9ec92e59",
+        "seconds": 11.07
+      },
+      "lesson.four-points.s1": {
+        "hash": "57012302",
+        "seconds": 3.42
+      },
+      "lesson.four-points.s2": {
+        "hash": "32da4260",
+        "seconds": 4.42
+      },
+      "lesson.ko-threat.intro": {
+        "hash": "f3cf69c0",
+        "seconds": 8.9
+      },
+      "lesson.ko-threat.s1": {
+        "hash": "bdd5637a",
+        "seconds": 8.47
+      },
+      "lesson.ko-threat.s2": {
+        "hash": "62766d7f",
+        "seconds": 3.67
+      },
+      "lesson.ko-threat.s3": {
+        "hash": "e0acc576",
+        "seconds": 4.02
+      },
+      "lesson.ko.intro": {
+        "hash": "505bc914",
+        "seconds": 10.47
+      },
+      "lesson.ko.s1": {
+        "hash": "b3e5f60d",
+        "seconds": 3.3
+      },
+      "lesson.ko.s2": {
+        "hash": "a374b97a",
+        "seconds": 6.02
+      },
+      "lesson.ladder.intro": {
+        "hash": "fddead62",
+        "seconds": 11.72
+      },
+      "lesson.ladder.s1": {
+        "hash": "910cc339",
+        "seconds": 4.97
+      },
+      "lesson.ladder.s2": {
+        "hash": "ff69242a",
+        "seconds": 4.1
+      },
+      "lesson.ladder.s3": {
+        "hash": "4c79d187",
+        "seconds": 5.17
+      },
+      "lesson.last-points.intro": {
+        "hash": "a3167822",
+        "seconds": 10.82
+      },
+      "lesson.last-points.s1": {
+        "hash": "fc08dc0b",
+        "seconds": 10.6
+      },
+      "lesson.liberties.intro": {
+        "hash": "05d4093a",
+        "seconds": 11.22
+      },
+      "lesson.liberties.s1": {
+        "hash": "cc942f42",
+        "seconds": 7.75
+      },
+      "lesson.liberties.s2": {
+        "hash": "77fda478",
+        "seconds": 6.7
+      },
+      "lesson.liberties.s3": {
+        "hash": "5e8fd04e",
+        "seconds": 7.5
+      },
+      "lesson.link-under.intro": {
+        "hash": "9515d112",
+        "seconds": 10.9
+      },
+      "lesson.link-under.s1": {
+        "hash": "52fd9da0",
+        "seconds": 5.67
+      },
+      "lesson.link-under.s2": {
+        "hash": "ab8e429c",
+        "seconds": 5.42
+      },
+      "lesson.monkey-jump.intro": {
+        "hash": "767265ac",
+        "seconds": 11.92
+      },
+      "lesson.monkey-jump.s1": {
+        "hash": "ac02c7e5",
+        "seconds": 5.37
+      },
+      "lesson.net.intro": {
+        "hash": "9dbc61d2",
+        "seconds": 10.87
+      },
+      "lesson.net.s1": {
+        "hash": "baa89c1f",
+        "seconds": 4.39
+      },
+      "lesson.net.s2": {
+        "hash": "5a9f75d8",
+        "seconds": 3.5
+      },
+      "lesson.no-suicide.intro": {
+        "hash": "24accdce",
+        "seconds": 8.47
+      },
+      "lesson.no-suicide.s1": {
+        "hash": "0b25e4dd",
+        "seconds": 7.9
+      },
+      "lesson.no-suicide.s2": {
+        "hash": "8e67c366",
+        "seconds": 8.99
+      },
+      "lesson.one-eye.intro": {
+        "hash": "afa6eaef",
+        "seconds": 9.7
+      },
+      "lesson.one-eye.s1": {
+        "hash": "6e94dc7f",
+        "seconds": 4.39
+      },
+      "lesson.one-eye.s2": {
+        "hash": "e6fb025c",
+        "seconds": 4.45
+      },
+      "lesson.race.intro": {
+        "hash": "e2151bc4",
+        "seconds": 11.4
+      },
+      "lesson.race.s1": {
+        "hash": "cfab38fd",
+        "seconds": 7.27
+      },
+      "lesson.race.s2": {
+        "hash": "e13a16a7",
+        "seconds": 4.1
+      },
+      "lesson.second-line.intro": {
+        "hash": "5362a098",
+        "seconds": 9.75
+      },
+      "lesson.second-line.s1": {
+        "hash": "d4cd71e3",
+        "seconds": 5.85
+      },
+      "lesson.second-line.s2": {
+        "hash": "ff906fe8",
+        "seconds": 7.47
+      },
+      "lesson.six-points.intro": {
+        "hash": "e58a8fe6",
+        "seconds": 9.42
+      },
+      "lesson.six-points.s1": {
+        "hash": "57caf35a",
+        "seconds": 2.3
+      },
+      "lesson.slide.intro": {
+        "hash": "88da6345",
+        "seconds": 10.57
+      },
+      "lesson.slide.s1": {
+        "hash": "240cde78",
+        "seconds": 4.55
+      },
+      "lesson.small-board.intro": {
+        "hash": "952b96ca",
+        "seconds": 12.12
+      },
+      "lesson.small-board.s1": {
+        "hash": "388b0c86",
+        "seconds": 2.4
+      },
+      "lesson.small-board.s2": {
+        "hash": "2185069c",
+        "seconds": 6.32
+      },
+      "lesson.snapback.intro": {
+        "hash": "cc545024",
+        "seconds": 9.75
+      },
+      "lesson.snapback.s1": {
+        "hash": "0b40c47e",
+        "seconds": 2.67
+      },
+      "lesson.snapback.s2": {
+        "hash": "1b7d98e4",
+        "seconds": 7.25
+      },
+      "lesson.squeeze-eyes.intro": {
+        "hash": "2ef7ffc1",
+        "seconds": 10.47
+      },
+      "lesson.squeeze-eyes.s1": {
+        "hash": "8c39fc61",
+        "seconds": 4.62
+      },
+      "lesson.squeeze-eyes.s2": {
+        "hash": "bc371a3f",
+        "seconds": 6.97
+      },
+      "lesson.stone-inside.intro": {
+        "hash": "74c6a637",
+        "seconds": 12.12
+      },
+      "lesson.stone-inside.s1": {
+        "hash": "8a8b3a21",
+        "seconds": 6.77
+      },
+      "lesson.stone-inside.s2": {
+        "hash": "da927372",
+        "seconds": 6.05
+      },
+      "lesson.territory.intro": {
+        "hash": "973b40fd",
+        "seconds": 11
+      },
+      "lesson.territory.s1": {
+        "hash": "90b94e2d",
+        "seconds": 3.1
+      },
+      "lesson.territory.s2": {
+        "hash": "cb8c3de0",
+        "seconds": 8.47
+      },
+      "lesson.two-eyes.intro": {
+        "hash": "202d9786",
+        "seconds": 9.65
+      },
+      "lesson.two-eyes.s1": {
+        "hash": "a5113362",
+        "seconds": 7.62
+      },
+      "lesson.two-eyes.s2": {
+        "hash": "79168239",
+        "seconds": 5.75
+      },
+      "say.bye": {
+        "hash": "91383e8a",
+        "seconds": 2.7
+      },
+      "say.byeLast": {
+        "hash": "7a88d970",
+        "seconds": 4.37
+      },
+      "say.done": {
+        "hash": "9038846b",
+        "seconds": 3.22
+      },
+      "say.hall": {
+        "hash": "73c84b38",
+        "seconds": 3.67
+      },
+      "say.hello": {
+        "hash": "aa21c9de",
+        "seconds": 1.6
+      },
+      "say.hint": {
+        "hash": "f13fc239",
+        "seconds": 2.12
+      },
+      "say.praise1": {
+        "hash": "6b3efd82",
+        "seconds": 1.67
+      },
+      "say.praise2": {
+        "hash": "97c462c4",
+        "seconds": 1.8
+      },
+      "say.praise3": {
+        "hash": "07fcfd8c",
+        "seconds": 2.82
+      },
+      "say.praise4": {
+        "hash": "0687e4b4",
+        "seconds": 1.75
+      },
+      "say.retry1": {
+        "hash": "746f41a4",
+        "seconds": 3.8
+      },
+      "say.retry2": {
+        "hash": "4eec5435",
+        "seconds": 2.5
+      },
+      "say.stars3": {
+        "hash": "69ec17b1",
+        "seconds": 3.85
+      },
+      "say.starsLess": {
+        "hash": "740f4bf0",
+        "seconds": 5.42
+      }
+    }
+  }
+}

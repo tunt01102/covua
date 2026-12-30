@@ -4,6 +4,7 @@ import { Check, Copy, Home, Swords } from "lucide-react";
 import type { Reward } from "../core/progress";
 import type { Faction, GameResult } from "../core/types";
 import { sideName, tOr, useT } from "../i18n";
+import { SIDES, resultToken } from "@game/pieces";
 import { Crest } from "./Heraldry";
 import { RewardCard } from "./RewardCard";
 
@@ -51,8 +52,8 @@ export function GameOverModal({ result, pgn, playerColor, versusComputer, reward
               <Crest faction={result.winner} size={44} active />
             ) : (
               <>
-                <Crest faction="w" size={34} />
-                <Crest faction="b" size={34} />
+                <Crest faction={SIDES[0]} size={34} />
+                <Crest faction={SIDES[1]} size={34} />
               </>
             )}
           </div>
@@ -62,6 +63,11 @@ export function GameOverModal({ result, pgn, playerColor, versusComputer, reward
           </h2>
           <div className="mc-rule mx-auto mt-2 w-40 opacity-70" />
           <p className="mt-2 text-sm italic text-[#6a5334]">{tOr(`reason.${result.reason}`, result.reason)}</p>
+          {result.score ? (
+            <p className="mc-display mt-1 text-base text-[#43301a]" data-testid="final-score">
+              {SIDES.map((side) => `${sideName(side)} ${result.score?.[side]}`).join(" · ")} ({resultToken(result)})
+            </p>
+          ) : null}
 
           {reward ? (
             <div className="mt-4">

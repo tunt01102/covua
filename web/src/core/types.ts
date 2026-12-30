@@ -40,7 +40,15 @@ export type EndReason =
   /** Tournament play: a second illegal move loses the game (FIDE 7.5.5). */
   | "illegal"
   /** Tournament play: the game was never played or was walked away from. */
-  | "forfeit";
+  | "forfeit"
+  /** Xiangqi: neither side has a piece left that can cross the river. */
+  | "material"
+  /** Xiangqi: checking without end loses. */
+  | "perpetual"
+  | "repetition"
+  | "quiet"
+  /** Go: both sides agreed on the count. */
+  | "score";
 
 /** The six competitions, lowest first. See core/tournament.ts. */
 export type TierId = "class" | "school" | "city" | "national" | "asia" | "world";
@@ -60,6 +68,8 @@ export interface GameResult {
   /** Winner, or null for a draw. */
   winner: Faction | null;
   reason: EndReason;
+  /** Go: points of each side, komi included. */
+  score?: { b: number; w: number };
 }
 
 export interface ClockState {
@@ -99,6 +109,10 @@ export interface LedgerMove {
   promotion: PieceKind | null;
   check: boolean;
   mate: boolean;
+  /** Notation in each language, where `san` alone would not do. */
+  text?: { vi: string; en: string };
+  /** How many pieces the move took, where that can be more than one. */
+  taken?: number;
 }
 
 export interface GameSnapshot {
@@ -136,6 +150,10 @@ export interface GameSnapshot {
   rules: RuleSet;
   /** Breaches by the human player so far (tournament rules only). */
   violations: ViolationCount;
+  /** The starting setup chosen in the menu, for games that offer several (Go board sizes). */
+  setup?: string;
+  /** "scoring" = play has stopped and the sides are agreeing on the count (Go). */
+  phase?: "play" | "scoring";
 }
 
 /** Everything the renderer needs to animate one played move. */

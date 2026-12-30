@@ -7,6 +7,17 @@
  */
 export const vi = {
   // ------------------------------------------------------------------ app
+  "menu.school": "Học cờ",
+  "school.blurb": "Tự học cờ vua từng bước, từ cách đi của mỗi quân tới khai cuộc, tấn công, phòng thủ và tàn cuộc. {name} đã học xong {done}/{total} bài.",
+  "school.yourMove": "Đến lượt bạn: bấm vào quân cờ, rồi bấm vào ô muốn đi.",
+  "menu.setup": "Cỡ bàn",
+  "reason.material": "Hai bên không còn quân sang sông — hoà cờ",
+  "reason.perpetual": "Chiếu mãi không dừng — bên chiếu bị xử thua",
+  "reason.repetition": "Lặp lại thế cờ ba lần — hoà cờ",
+  "reason.quiet": "Quá lâu không ăn quân — hoà cờ",
+  "reason.score": "Tính điểm khi hết ván",
+  "review.engine.builtin": "Phân tích bằng bộ máy nhỏ của trò chơi (không khởi động được Stockfish) nên nhận định chỉ ở mức sơ bộ.",
+  "review.engine.strong": "Phân tích bằng Stockfish với thời gian nghĩ ngắn cho mỗi nước: để tham khảo, chưa phải kết luận cuối cùng.",
   "app.title": "Cờ Vua Chiến Binh",
   "app.docTitle": "Cờ Vua Chiến Binh — Cờ vua 3D",
   "lang.label": "Ngôn ngữ",
@@ -83,6 +94,10 @@ export const vi = {
   "net.connecting": "ĐANG KẾT NỐI",
   "net.offline": "MẤT KẾT NỐI",
   "net.waiting": "Đang chờ đối thủ…",
+  "notice.peerJoined": "{name} đã vào ván đấu.",
+  "notice.peerDropped": "{name} mất kết nối. Phòng vẫn giữ chỗ.",
+  "notice.peerResumed": "{name} đã trở lại bàn cờ.",
+  "notice.peerLeft": "{name} đã rời ván đấu.",
   "notice.qualityLowered": "Đồ hoạ đã tự hạ xuống mức {preset} để giữ khung hình mượt.",
   "notice.qualityLocked": "Đã khoá đồ hoạ ở mức {preset} — trò chơi sẽ không tự hạ nữa.",
   "notice.qualityAuto": "Đồ hoạ trở về chế độ tự động — sẽ tự hạ khi khung hình giảm.",

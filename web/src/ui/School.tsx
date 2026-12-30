@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Chess } from "chess.js";
 import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, Volume2, VolumeX, X } from "lucide-react";
 import { audio } from "../audio/audioManager";
 import { narrator, useNarrator, warmNameVoice } from "../audio/narrator";
-import type { GameController } from "../core/gameController";
-import { CHAPTERS, LESSONS, LESSON_IDS, LEVELS, lessonsIn, meetsGoal, stepPositions, type Lesson } from "../core/lessons";
+import { CHAPTERS, LEARNER, LESSONS, LESSON_IDS, LEVELS, judge, lessonsIn, playReply, playedFrom, stepPositions, type Lesson } from "@game/lessons";
+import type { ControllerLike, SceneLike } from "../kit/contract";
 import { PRAISES, RETRIES, introId, reactionText, rotate, speakableName, stepId, type ReactionId } from "../core/narration";
 import { getActiveProfile, renameProfile, saveProfile, useActiveProfile } from "../core/profileStore";
 import { recordLesson, starsFor, type Reward } from "../core/progress";
-import type { GameSnapshot, PieceKind, SquareId } from "../core/types";
+import type { GameSnapshot, SquareId } from "../core/types";
 import { getLang, pick, useLang, useT } from "../i18n";
-import type { SceneEngine } from "../scene/sceneEngine";
 import { RewardCard } from "./RewardCard";
 
 const L = (en: string, vi: string): string => (getLang() === "vi" ? vi : en);
@@ -79,7 +77,7 @@ function NamePrompt({ profileId }: { profileId: string }) {
 
 /** The school hall: every chapter and lesson, with the stars earned so far. */
 export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => void; onClose: () => void }) {
-  useT();
+  const t = useT();
   const [lang] = useLang();
   const profile = useActiveProfile();
   // Welcome the learner by name, and get the lines with their name in them
@@ -116,10 +114,7 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
           </span>
         </div>
         <p className="mb-4 shrink-0 text-sm italic text-[#b7a88a]">
-          {L(
-            `Learn chess step by step, from how each piece moves to openings, attack, defence and endgames. ${profile.name} has finished ${done} of ${LESSON_IDS.length} lessons.`,
-            `Tự học cờ vua từng bước, từ cách đi của mỗi quân tới khai cuộc, tấn công, phòng thủ và tàn cuộc. ${profile.name} đã học xong ${done}/${LESSON_IDS.length} bài.`,
-          )}
+          {t("school.blurb", { name: profile.name, done, total: LESSON_IDS.length })}
         </p>
         {speakableName(profile.name) ? null : <NamePrompt profileId={profile.id} />}
         <div className="mc-scroll -mr-2 min-h-0 flex-auto space-y-5 overflow-y-auto pr-2">
@@ -179,21 +174,10 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
 
 type Stage = "playing" | "correct" | "wrong" | "done";
 
-/** True when replaying `moves` from `fen` is legal and lands exactly on `endFen`. */
-export function playedFrom(fen: string, moves: readonly { from: string; to: string; promotion: string | null }[], endFen: string): boolean {
-  try {
-    const chess = new Chess(fen);
-    for (const move of moves) chess.move({ from: move.from, to: move.to, promotion: move.promotion ?? undefined });
-    return chess.fen() === endFen;
-  } catch {
-    return false;
-  }
-}
-
 interface LessonRunnerProps {
   lesson: Lesson;
-  controller: GameController;
-  engine: SceneEngine | null;
+  controller: ControllerLike;
+  engine: SceneLike | null;
   snapshot: GameSnapshot;
   /** A capture cutscene is on stage: hold the panel still until it ends. */
   duelOn: boolean;
@@ -203,11 +187,11 @@ interface LessonRunnerProps {
 
 /**
  * Runs one lesson on the real 3D board. Each step sets a position; the learner
- * (always White) moves; the move is checked against the step's goal. A wrong
+ * (always LEARNER's side) moves; the move is checked against the step's goal. A wrong
  * move just resets the step - nothing is lost but a star.
  */
 export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onExit, onPick }: LessonRunnerProps) {
-  useT();
+  const t = useT();
   const [lang] = useLang();
   const profile = useActiveProfile();
   const voice = useNarrator();
@@ -249,7 +233,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
         baseline.current = live.moves.length;
       } else {
         baseline.current = 0;
-        controller.start({ mode: "hotseat", difficulty: "medium", playerColor: "w", clockMinutes: null, fen });
+        controller.start({ mode: "hotseat", difficulty: "medium", playerColor: LEARNER, clockMinutes: null, fen });
       }
       engine?.setInteractive(true);
       engine?.showHint([]);
@@ -258,13 +242,25 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     [controller, engine, lesson],
   );
 
+  // The panel must not lie over the part of the board the lesson is about.
+  const panel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const clear = () => engine?.keepClear?.(panel.current ? panel.current.getBoundingClientRect().right : 0);
+    clear();
+    window.addEventListener("resize", clear);
+    return () => {
+      window.removeEventListener("resize", clear);
+      engine?.keepClear?.(0);
+    };
+  }, [engine]);
+
   // Start (or restart) the lesson whenever a different one is picked.
   useEffect(() => {
     slips.current = { mistakes: 0, hints: 0, hintedStep: -1 };
     setIndex(0);
     setReward(null);
     engine?.setRotateBoard(false);
-    engine?.setCameraPreset("white");
+    engine?.setCameraPreset(LEARNER === "w" ? "white" : "black");
     setUp(0, true);
     warmNameVoice();
     const pending = timers.current;
@@ -321,13 +317,13 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     }
     if (!armed.current) return;
     const last = snapshot.moves[snapshot.moves.length - 1];
-    if (last.color !== "w") return;
+    if (last.color !== LEARNER) return;
     // Only judge moves that really were played from this step's position. The
     // snapshot can still be the previous lesson's for a render after a new
     // step is set up, and judging that would charge a mistake nobody made.
     if (!playedFrom(stepFen.current, snapshot.moves.slice(baseline.current), snapshot.fen)) return;
     baseline.current = snapshot.moves.length;
-    const right = meetsGoal(stepFen.current, step.goal, last.from, last.to, last.promotion);
+    const right = judge(stepFen.current, step.goal, last);
     engine?.showHint([]);
     if (!right) {
       slips.current.mistakes += 1;
@@ -346,9 +342,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
     void narrator.say([{ reaction: praise }]);
     const reply = step.reply;
     if (reply) {
-      later(() => {
-        void controller.applyRemoteMove(reply.slice(0, 2) as SquareId, reply.slice(2, 4) as SquareId, (reply[4] as PieceKind) ?? undefined);
-      }, 700);
+      later(() => playReply(controller, reply), 700);
     }
   }, [snapshot.moves, snapshot.busy, duelOn, stage, step, index, engine, controller, later, setUp]);
 
@@ -385,7 +379,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-start p-3 sm:p-4" data-testid="lesson-panel" data-stage={stage} data-speaking={voice.speaking ?? ""}>
-      <div className="mc-slate mc-goldleaf mc-rise pointer-events-auto w-full max-w-sm p-4">
+      <div ref={panel} className="mc-slate mc-goldleaf mc-rise pointer-events-auto w-full max-w-sm p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="mc-display text-[0.6rem] tracking-[0.28em] text-[#a89268]">{chapter ? pick(chapter.title).toUpperCase() : ""}</p>
@@ -470,7 +464,7 @@ export function LessonRunner({ lesson, controller, engine, snapshot, duelOn, onE
               ) : stage === "wrong" ? (
                 reactionText(remark, lang, profile.name)
               ) : (
-                L("Your move: click a piece, then the square to move it to.", "Đến lượt bạn: bấm vào quân cờ, rồi bấm vào ô muốn đi.")
+                t("school.yourMove")
               )}
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { SIDES, spoils as spoilsOf } from "@game/pieces";
 import {
   Box,
   Clapperboard,
@@ -24,7 +25,7 @@ import type { GameSnapshot, LedgerMove, PieceKind } from "../core/types";
 import { difficultyName, sideName, tOr, useT, type MessageKey } from "../i18n";
 import { ARENA_LOOKS, ARENA_ORDER, type ArenaTheme } from "../scene/arena";
 import type { CameraPreset } from "../scene/sceneEngine";
-import { Crest, Hourglass, pieceGlyph } from "./Heraldry";
+import { Crest, Hourglass } from "./Heraldry";
 import { MoveLedger } from "./MoveLedger";
 
 interface HudProps {
@@ -62,8 +63,9 @@ const DEMO_SPEEDS: { label: string; value: number }[] = [
 ];
 
 const CAMERA_BUTTONS: { key: CameraPreset; label: MessageKey }[] = [
-  { key: "white", label: "hud.camera.white" },
-  { key: "black", label: "hud.camera.black" },
+  ...SIDES.map((side): { key: CameraPreset; label: MessageKey } =>
+    side === "w" ? { key: "white", label: "hud.camera.white" } : { key: "black", label: "hud.camera.black" },
+  ),
   { key: "top", label: "hud.camera.top" },
   { key: "cinematic", label: "hud.camera.cinematic" },
 ];
@@ -104,7 +106,7 @@ export function Hud({
   const [chronicleOpen, setChronicleOpen] = useState(false);
   const [cameraMenuOpen, setCameraMenuOpen] = useState(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>(() =>
-    snapshot.mode === "ai" && snapshot.playerColor === "b" ? "black" : "white",
+    (snapshot.mode === "ai" ? snapshot.playerColor : SIDES[0]) === "b" ? "black" : "white",
   );
   const cameraMenuRef = useRef<HTMLDivElement | null>(null);
   const chronicleRef = useRef<HTMLDivElement | null>(null);
@@ -197,8 +199,9 @@ export function Hud({
         </span>
       </div>
       <div className="mt-2 space-y-1.5">
-        <CapturedRow label="w" pieces={whiteTaken.map((piece) => piece.kind)} />
-        <CapturedRow label="b" pieces={blackTaken.map((piece) => piece.kind)} />
+        {SIDES.map((side) => (
+          <CapturedRow key={side} label={side} pieces={(side === "w" ? whiteTaken : blackTaken).map((piece) => piece.kind)} />
+        ))}
       </div>
     </div>
   );
@@ -240,19 +243,17 @@ export function Hud({
         <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
           {snapshot.clock.enabled ? (
             <div className="mc-slate flex items-center gap-3 px-3 py-1.5">
-              <ClockFace
-                ms={snapshot.clock.whiteMs}
-                initial={snapshot.clock.initialMs}
-                active={snapshot.turn === "w" && snapshot.status === "playing"}
-                faction="w"
-              />
-              <div className="h-6 w-px bg-[#8a652244]" />
-              <ClockFace
-                ms={snapshot.clock.blackMs}
-                initial={snapshot.clock.initialMs}
-                active={snapshot.turn === "b" && snapshot.status === "playing"}
-                faction="b"
-              />
+              {SIDES.map((side, index) => (
+                <Fragment key={side}>
+                  {index > 0 ? <div className="h-6 w-px bg-[#8a652244]" /> : null}
+                  <ClockFace
+                    ms={side === "w" ? snapshot.clock.whiteMs : snapshot.clock.blackMs}
+                    initial={snapshot.clock.initialMs}
+                    active={snapshot.turn === side && snapshot.status === "playing" && snapshot.phase !== "scoring"}
+                    faction={side}
+                  />
+                </Fragment>
+              ))}
             </div>
           ) : null}
 
@@ -494,8 +495,8 @@ function CapturedRow({ label, pieces }: { label: "w" | "b"; pieces: PieceKind[] 
       <Crest faction={label} size={14} />
       <div className="flex flex-wrap gap-0.5 text-lg leading-none" style={{ color: label === "w" ? "#f0e3c6" : "#b9838a" }}>
         {pieces.length === 0 ? <span className="text-xs italic text-[#7d6f57]">—</span> : null}
-        {pieces.map((kind, index) => (
-          <span key={`${kind}-${index}`}>{pieceGlyph(kind)}</span>
+        {spoilsOf(pieces, label === "w" ? "b" : "w").map((mark, index) => (
+          <span key={index}>{mark}</span>
         ))}
       </div>
     </div>

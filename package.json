@@ -6,7 +6,7 @@
     "web:build": "cd web && bun install && bun run build",
     "web:test": "cd web && bunx vitest run",
     "server:start": "cd server && npm install && node index.js",
-    "server:test": "cd server && npm install && node e2e-multiplayer.mjs && node e2e-lan.mjs",
+    "server:test": "cd server && npm install && node e2e-multiplayer.mjs && node e2e-games.mjs && node e2e-lan.mjs",
     "desktop:start": "cd desktop && npm install && npm start",
     "desktop:dist": "cd desktop && npm install && npm run dist",
     "desktop:test": "cd desktop && node test/lan-service.mjs && node test/voice-service.mjs && node test/packaged-app.mjs"

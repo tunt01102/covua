@@ -1,0 +1,39 @@
+/** The cube school: from the first turn to the two-look last layer. */
+import type { Words } from "../core/progress";
+import type { Chapter, Lesson, Level } from "./lessonKit";
+import { ADVANCED } from "./lessons/advanced";
+import { FOUR } from "./lessons/four";
+import { MEET } from "./lessons/meet";
+import { THREE } from "./lessons/three";
+import { TWO } from "./lessons/two";
+
+export type { Lesson } from "./lessonKit";
+
+export const LEVELS: readonly { id: Level; title: Words; about: Words }[] = [
+  { id: "meet", title: { vi: "Làm quen", en: "First Steps" }, about: { vi: "Các mảnh, các chữ cái và bộ tứ thần kỳ", en: "The pieces, the letters and the magic four" } },
+  { id: "two", title: { vi: "Khối 2x2", en: "The 2x2" }, about: { vi: "Tầng trắng, rồi các góc vàng", en: "The white layer, then the yellow corners" } },
+  { id: "three", title: { vi: "Khối 3x3", en: "The 3x3" }, about: { vi: "Bảy chặng của cách giải theo tầng", en: "The seven stages of solving by layers" } },
+  { id: "four", title: { vi: "Khối 4x4", en: "The 4x4" }, about: { vi: "Ghép tâm, ghép cạnh và hai lỗi riêng", en: "Centres, edges and its two own cases" } },
+  { id: "advanced", title: { vi: "Nâng cao", en: "Advanced" }, about: { vi: "Ghép cặp và mặt cuối trong hai lần nhìn", en: "Pairs, and the last layer in two looks" } },
+];
+
+export const CHAPTERS: readonly Chapter[] = [
+  { id: "first", level: "meet", title: { vi: "Lượt xoay đầu tiên", en: "First Turns" } },
+  { id: "magic", level: "meet", title: { vi: "Bộ tứ thần kỳ", en: "The Magic Four" } },
+  { id: "two-layer", level: "two", title: { vi: "Tầng trắng", en: "The White Layer" } },
+  { id: "two-top", level: "two", title: { vi: "Tầng vàng", en: "The Yellow Layer" } },
+  { id: "three-white", level: "three", title: { vi: "Tầng một", en: "The First Layer" } },
+  { id: "three-middle", level: "three", title: { vi: "Tầng hai", en: "The Second Layer" } },
+  { id: "three-yellow", level: "three", title: { vi: "Mặt vàng", en: "The Yellow Side" } },
+  { id: "four-build", level: "four", title: { vi: "Ghép tâm và cạnh", en: "Centres and Edges" } },
+  { id: "four-finish", level: "four", title: { vi: "Hoàn thành", en: "The Finish" } },
+  { id: "adv-f2l", level: "advanced", title: { vi: "Hai tầng đầu theo cặp", en: "The First Two Layers in Pairs" } },
+  { id: "adv-oll", level: "advanced", title: { vi: "Mặt vàng trong hai lần nhìn", en: "The Yellow Side in Two Looks" } },
+  { id: "adv-pll", level: "advanced", title: { vi: "Đổi chỗ tầng cuối", en: "Moving the Last Layer" } },
+];
+
+export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED];
+export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
+export const lessonsIn = (chapter: string): Lesson[] => LESSONS.filter((lesson) => lesson.chapter === chapter);
+export const levelOf = (lesson: Lesson): Level => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)!.level;
+export const lessonsOf = (level: Level): Lesson[] => LESSONS.filter((lesson) => levelOf(lesson) === level);

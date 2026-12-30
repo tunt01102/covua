@@ -1,0 +1,113 @@
+name: The app on Windows and macOS
+
+# Builds the installer on the system it is for, installs it the way a player
+# would, and drives the installed app: the switch between its games
+# (desktop/test/suite.mjs), each board game in full (desktop/test/packaged-games.mjs)
+# and the cube school (desktop/test/cube.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, co-tuong-co-vay]
+    paths: ["web/**", "server/**", "desktop/**", ".github/workflows/desktop.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        check: [suite, xiangqi, go, cube]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 110
+    env:
+      CHECK: ${{ matrix.check }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install packages
+        run: |
+          (cd web && bun install --frozen-lockfile)
+          (cd server && npm ci)
+          (cd desktop && npm ci)
+      - name: Rules, engines and lessons
+        run: |
+          cd web
+          if [ "$CHECK" = suite ]; then
+            bunx vitest run
+          elif [ "$CHECK" = cube ]; then
+            bunx vitest run --config vitest.cube.config.ts
+          else
+            BOARD_GAME=$CHECK bunx vitest run --config vitest.games.config.ts
+          fi
+      - name: Fetch the voice that says a learner's name in English (too large for git)
+        run: cd web && node tools/voice/fetch-model.mjs
+      - name: Build the web part of every game
+        run: cd web && bun run build:all
+
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
+        run: cd desktop && npm run exe
+      - name: Install it silently, as a player's double click would
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "desktop/dist/*-win-x64.exe" | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $name = $setup.BaseName -replace "-\d.*$", ""
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter "$name.exe" | Select-Object -First 1
+          if (-not $exe) { throw "$name was not installed" }
+          if (-not (Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs" -Recurse -Filter "*.lnk" | Where-Object { $_.Name -match "Chi" })) { throw "no Start menu entry" }
+          "APP=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build the macOS disk image
+        if: runner.os == 'macOS'
+        run: cd desktop && npm run dmg
+      - name: Install it from the disk image
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach "$(ls desktop/dist/*.dmg | head -1)" -nobrowse -mountpoint /tmp/game
+          cp -R /tmp/game/*.app /Applications/
+          echo "APP=$(ls -d /Applications/Co*Chien\ Binh.app | head -1)" >> "$GITHUB_ENV"
+          hdiutil detach /tmp/game
+
+      - name: Play the installed app
+        run: |
+          if [ "$CHECK" = suite ]; then
+            node desktop/test/suite.mjs --app "$APP" --software-gl
+          elif [ "$CHECK" = cube ]; then
+            node desktop/test/cube.mjs --app "$APP" --software-gl
+          else
+            node desktop/test/packaged-games.mjs --game $CHECK --app "$APP" --software-gl --minutes 60
+          fi
+
+      - name: Uninstall it
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = Split-Path $env:APP
+          Start-Process -FilePath (Get-ChildItem "$folder/Uninstall*.exe").FullName -ArgumentList "/S" -Wait
+          Start-Sleep 10
+          if (Test-Path $env:APP) { throw "still there after uninstalling" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.check }}-${{ runner.os }}
+          path: desktop/evidence
+      - uses: actions/upload-artifact@v4
+        if: matrix.check == 'suite'
+        with:
+          name: installer-${{ runner.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg

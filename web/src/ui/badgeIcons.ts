@@ -4,6 +4,7 @@ import {
   ShieldCheck, Sparkles, Sprout, Star, Stars, Sword, Swords, Timer, TrendingUp, Trophy, Wand, Wind, Zap,
   type LucideIcon,
 } from "lucide-react";
+import { SCHOOL_TITLE_EN } from "@game/messages";
 import type { BadgeGroup } from "../core/progress";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -35,6 +36,6 @@ export const GROUP_TITLE: Record<BadgeGroup, { vi: string; en: string }> = {
   style: { vi: "Cách thắng", en: "Style" },
   streak: { vi: "Chuỗi thắng", en: "Winning Runs" },
   spirit: { vi: "Tinh thần", en: "Spirit" },
-  school: { vi: "Trường cờ", en: "Chess School" },
+  school: { vi: "Trường cờ", en: SCHOOL_TITLE_EN },
   tournament: { vi: "Thi đấu", en: "Tournaments" },
 };

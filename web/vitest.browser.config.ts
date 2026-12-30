@@ -17,6 +17,6 @@ export default defineConfig({
     },
   },
   resolve: {
-    alias: { "@": path.resolve(__dirname, "./src") },
+    alias: { "@game": path.resolve(__dirname, "./src/chess"), "@": path.resolve(__dirname, "./src") },
   },
 });

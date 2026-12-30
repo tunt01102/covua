@@ -1,5 +1,8 @@
-# Cờ Vua Chiến Binh - macOS packaging (universal DMG, ad-hoc signed).
-# Build:  npm run dist     (see README.md)
+# Cờ Vua Chiến Binh - one app that carries chess (the game it opens with),
+# Cờ Tướng, Cờ Vây and the cube school.
+#   macOS:   universal DMG, ad-hoc signed       npm run dist:mac
+#   Windows: NSIS installer, x64, unsigned      npm run dist:win
+# (see README.md)
 
 appId: com.covua.chienbinh
 # ASCII on purpose: this names the .app bundle, the executable and the DMG.
@@ -22,16 +25,42 @@ files:
     filter:
       - relay.js
       - room.js
+      - boardRoom.js
       - protocolConstants.js
       - lanAddresses.js
+      - rules/*.js
 
 # The built game (~200 MB of GLB models) stays OUTSIDE the asar so the custom
 # protocol can stream files straight from disk: Contents/Resources/web.
+# Each game has its own folder (src/products.js). The music and the speaking
+# voice are the same in all of them: only chess carries them, and the shell
+# lends them to the others (src/staticProtocol.js).
 extraResources:
   - from: ../web/dist
     to: web
     filter:
       - "**/*"
+      - "!**/.DS_Store"
+  - from: ../web/dist-xiangqi
+    to: web-xiangqi
+    filter:
+      - "**/*"
+      - "!audio/**"
+      - "!voice-model/**"
+      - "!**/.DS_Store"
+  - from: ../web/dist-go
+    to: web-go
+    filter:
+      - "**/*"
+      - "!audio/**"
+      - "!voice-model/**"
+      - "!**/.DS_Store"
+  - from: ../web/dist-cube
+    to: web-cube
+    filter:
+      - "**/*"
+      - "!audio/**"
+      - "!voice-model/**"
       - "!**/.DS_Store"
 
 asar: true
@@ -65,11 +94,38 @@ mac:
     NSLocalNetworkUsageDescription: "Cờ Vua Chiến Binh tìm và kết nối với người chơi khác trong cùng mạng Wi-Fi để chơi hai người. / Finds and connects to other players on the same Wi-Fi for two-player games."
     NSBonjourServices:
       - _covua-chess._tcp
+      - _cotuong-lan._tcp
+      - _covay-lan._tcp
     LSApplicationCategoryType: public.app-category.board-games
 
 dmg:
   title: "Co Vua Chien Binh"
   sign: false
   writeUpdateInfo: false
+
+win:
+  target:
+    - target: nsis
+      arch: x64
+  icon: ../web/public/icon.png
+  artifactName: "Co Vua Chien Binh-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Cờ Vua Chiến Binh
+  uninstallDisplayName: Cờ Vua Chiến Binh
+  guid: 6a0d2c52-0a0e-4b0f-9c0c-3a5a0f6b7c10
+  # The installer talks to the player in Vietnamese or English.
+  installerLanguages:
+    - vi_VN
+    - en_US
+  language: "1066"
+  unicode: true
+  deleteAppDataOnUninstall: false
+  differentialPackage: false
 
 publish: null

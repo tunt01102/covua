@@ -15,9 +15,25 @@ ipcRenderer.on("lan:hosts", (_event, hosts) => {
   }
 });
 
+/** The games this app carries, and which of them this page is (by its address). */
+const games = (() => {
+  try {
+    return ipcRenderer.sendSync("games:list") ?? [];
+  } catch {
+    return [];
+  }
+})();
+
 contextBridge.exposeInMainWorld("desktop", {
   isDesktop: true,
   platform: process.platform,
+  games: {
+    current: games.find((game) => game.host === location.host)?.id ?? null,
+    /** [{ id, name }] - every game in the app, chess first. */
+    list: games.map(({ id, name }) => ({ id, name })),
+    /** Shows another game in this window; `player` carries the player's name over. */
+    open: (id, player) => ipcRenderer.invoke("games:open", { id: String(id ?? ""), player: String(player ?? "") }),
+  },
   voice: {
     /** Speak a short Vietnamese line in the school's voice. -> MP3 bytes (Uint8Array) or null. */
     synth: (text, lang) => ipcRenderer.invoke("voice:synth", { text: String(text ?? ""), lang: String(lang ?? "") }),

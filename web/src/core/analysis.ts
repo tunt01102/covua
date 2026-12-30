@@ -181,7 +181,8 @@ export function sideReport(notes: readonly MoveNote[], side: Faction): SideRepor
   let total = 0;
   let moves = 0;
   notes.forEach((note, index) => {
-    if ((index % 2 === 0 ? "w" : "b") !== side) return;
+    const by = note.by === undefined ? (index % 2 === 0 ? "w" : "b") : note.by;
+    if (by !== side) return;
     counts[note.label] += 1;
     total += moveAccuracy(note.loss);
     moves += 1;

@@ -40,6 +40,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
     alias: {
+      // Shared screens import their game's own parts from here (src/kit/contract.ts).
+      "@game": path.resolve(__dirname, "./src/chess"),
       "@": path.resolve(__dirname, "./src"),
     },
   },

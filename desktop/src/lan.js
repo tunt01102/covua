@@ -21,9 +21,9 @@ const BROWSE_REFRESH_MS = 4000;
 /** Log line the app gate greps for - keep in sync with test/packaged-app.mjs. */
 export const BLOCKED_LOG = "[lan] local network access is BLOCKED for this app";
 
-/** A minimal, well-formed mDNS question: PTR _covua-chess._tcp.local. */
-function mdnsQuery() {
-  const labels = [`_${SERVICE_TYPE}`, "_tcp", "local"];
+/** A minimal, well-formed mDNS question: PTR _<service>._tcp.local. */
+function mdnsQuery(serviceType) {
+  const labels = [`_${serviceType}`, "_tcp", "local"];
   const name = Buffer.concat([...labels.map((label) => Buffer.concat([Buffer.from([label.length]), Buffer.from(label)])), Buffer.from([0])]);
   const header = Buffer.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]); // 1 question
   return Buffer.concat([header, name, Buffer.from([0, 12, 0, 1])]); // PTR, IN
@@ -39,7 +39,7 @@ function mdnsQuery() {
  *
  * @returns {Promise<"ok" | "blocked" | "unknown">}
  */
-export function probeMulticast(interfaceAddress, timeoutMs = 1500) {
+export function probeMulticast(interfaceAddress, serviceType = SERVICE_TYPE, timeoutMs = 1500) {
   return new Promise((resolve) => {
     let settled = false;
     const socket = dgram.createSocket({ type: "udp4", reuseAddr: true });
@@ -64,7 +64,7 @@ export function probeMulticast(interfaceAddress, timeoutMs = 1500) {
       try {
         socket.setMulticastInterface(interfaceAddress);
         socket.setMulticastTTL(255);
-        socket.send(mdnsQuery(), 5353, "224.0.0.251", (error) => finish(verdict(error)));
+        socket.send(mdnsQuery(serviceType), 5353, "224.0.0.251", (error) => finish(verdict(error)));
       } catch (error) {
         finish(verdict(error));
       }
@@ -78,7 +78,7 @@ function cleanName(value, fallback) {
 }
 
 function computerName() {
-  return os.hostname().replace(/\.local\.?$/i, "") || "Mac";
+  return os.hostname().replace(/\.local\.?$/i, "") || (process.platform === "win32" ? "PC" : "Mac");
 }
 
 /**
@@ -117,8 +117,12 @@ export class LanService {
    * @param {number} deps.protocolVersion
    * @param {(address: string) => Promise<"ok"|"blocked"|"unknown">} [deps.probeMulticast]  test seam
    * @param {(line: string) => void} [deps.log]
+   * @param {string} [deps.serviceType]  mDNS type; each game has its own, so they never list each other's rooms
+   * @param {number} [deps.defaultPort]
    */
-  constructor({ startRelay, lanAddresses, createBonjour, protocolVersion, log, probeMulticast: probe }) {
+  constructor({ startRelay, lanAddresses, createBonjour, protocolVersion, log, probeMulticast: probe, serviceType = SERVICE_TYPE, defaultPort = DEFAULT_PORT }) {
+    this.serviceType = serviceType;
+    this.defaultPort = defaultPort;
     this.probeMulticast = probe ?? probeMulticast;
     /** "ok" | "blocked" | "offline" | "unknown" - see checkLocalNetwork(). */
     this.localNetwork = "unknown";
@@ -158,7 +162,7 @@ export class LanService {
   checkLocalNetwork() {
     return this.enqueue(async () => {
       const lan = this.lanAddresses().find((entry) => !entry.tunnel);
-      const next = lan ? await this.probeMulticast(lan.address) : "offline";
+      const next = lan ? await this.probeMulticast(lan.address, this.serviceType) : "offline";
       const previous = this.localNetwork;
       this.localNetwork = next;
       if (next !== previous) {
@@ -239,7 +243,7 @@ export class LanService {
       if (!this.relay) {
         this.relay = await this.startRelay({
           host: "0.0.0.0",
-          port: DEFAULT_PORT,
+          port: this.defaultPort,
           fallbackToFreePort: true,
           lanInfo: true,
           log: this.log,
@@ -271,7 +275,7 @@ export class LanService {
       // Instance names must be unique on the network; two hosts both called
       // "Tu" would clash without the computer name.
       name: `${name} @ ${computerName()}`.slice(0, 63),
-      type: SERVICE_TYPE,
+      type: this.serviceType,
       protocol: "tcp",
       port: this.relay.port,
       disableIPv6: true,
@@ -279,7 +283,7 @@ export class LanService {
     });
     service.on?.("error", (error) => this.log(`[lan] mDNS publish error: ${error?.message ?? error}`));
     this.published = service;
-    this.log(`[lan] advertising _${SERVICE_TYPE}._tcp "${service.name}" port ${this.relay.port} code ${code}`);
+    this.log(`[lan] advertising _${this.serviceType}._tcp "${service.name}" port ${this.relay.port} code ${code}`);
   }
 
   /** Withdraws the advertisement (sends an mDNS goodbye). Relay keeps running. */
@@ -382,7 +386,7 @@ export class LanService {
 
   startBrowser() {
     const bonjour = this.ensureBonjour();
-    const browser = bonjour.find({ type: SERVICE_TYPE, protocol: "tcp" });
+    const browser = bonjour.find({ type: this.serviceType, protocol: "tcp" });
     const changed = () => this.pushHosts();
     browser.on("up", changed);
     browser.on("down", changed);
@@ -432,7 +436,7 @@ export class LanService {
    *                  | { ok: false, reason: "bad-address"|"unreachable"|"not-a-host"|"bad-version"|"no-room", host?: string, port?: number }>}
    */
   async probe(address) {
-    const target = typeof address === "string" ? parseHostAddress(address) : null;
+    const target = typeof address === "string" ? parseHostAddress(address, this.defaultPort) : null;
     if (!target) return { ok: false, reason: "bad-address" };
     const { host, port } = target;
     let body;

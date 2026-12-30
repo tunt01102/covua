@@ -1,0 +1,151 @@
+/**
+ * The examinations: one for each level of the school, each ending in a
+ * certificate in bronze, silver or gold.
+ *
+ * Nothing is asked that the lessons did not teach, and nothing is marked by an
+ * answer sheet: every task is judged on the cube itself, as in the lessons.
+ * There are no hints in an examination.
+ */
+import type { Words } from "../core/progress";
+import { ADVANCED_ALGS, ALGS, namedAlg } from "./algs";
+import type { Goal, Level, Size } from "./lessonKit";
+import { invert, scramble, times, tokens } from "./model";
+import type { Grade } from "./store";
+
+export type Task =
+  /** Make these turns from their written form alone: nothing lights up. */
+  | { kind: "perform"; say: Words; alg: string; setup: string }
+  /** Bring the cube to a goal in at most `within` turns of a side (turning the whole cube is free). */
+  | { kind: "case"; say: Words; setup: string; goal: Goal; within: number; /** One way of doing it, for the tests. */ alg: string }
+  /** Solve a cube mixed afresh for this sitting. The clock of the examination runs here. */
+  | { kind: "solve"; say: Words; goal: Goal };
+
+export interface Exam {
+  id: string;
+  level: Level;
+  size: Size;
+  title: Words;
+  about: Words;
+  /** Tasks before the solve, in order. Some examinations draw `draw` of them at random. */
+  tasks: Task[];
+  draw?: number;
+  solve: Task & { kind: "solve" };
+  /** The solve must take no longer than this many seconds for each grade; bronze is the pass mark. */
+  seconds: Record<Grade, number>;
+  /** Wrong attempts at the tasks allowed in all before the examination is failed. */
+  slips: number;
+}
+
+const T = ALGS.twist;
+const caseOf = (say: Words, alg: string, goal: Goal, spare = 2): Task => ({ kind: "case", say, setup: `x2 ${invert(alg)}`, goal, within: tokens(alg).filter((move) => !"xyz".includes(move[0])).length + spare, alg });
+
+const OLL = ADVANCED_ALGS.filter((entry) => entry.group === "oll" && entry.id !== "oll-dot");
+const PLL = ADVANCED_ALGS.filter((entry) => entry.group === "pll");
+
+export const EXAMS: readonly Exam[] = [
+  {
+    id: "novice",
+    level: "meet",
+    size: 3,
+    title: { vi: "Chứng chỉ Tập sự", en: "Novice Certificate" },
+    about: { vi: "Đọc được ký hiệu và gỡ được lượt đã xoay", en: "Reading the letters and undoing turns" },
+    tasks: [
+      { kind: "perform", say: { vi: "Hãy xoay đúng theo dòng ký hiệu. Lần này không có lượt nào sáng lên.", en: "Make the turns as they are written. Nothing lights up this time." }, alg: "R U F'", setup: "" },
+      { kind: "perform", say: { vi: "Tiếp theo, một dòng có cả số 2 và mặt trái.", en: "Next, a line with a 2 and the left side in it." }, alg: "L U2 R' D", setup: "" },
+      { kind: "perform", say: { vi: "Bộ tứ thần kỳ, hai lần liền.", en: "The magic four, twice in a row." }, alg: times(ALGS.sexy, 2), setup: "" },
+      { kind: "case", say: { vi: "Khối này vừa bị xoay ba lượt: phải lên, mặt trước theo chiều kim đồng hồ, trên sang trái. Hãy gỡ lại.", en: "This cube has just had three turns: right up, front clockwise, top left. Undo them." }, setup: "R F U", goal: "solved", within: 3, alg: "U' F' R'" },
+    ],
+    solve: { kind: "solve", say: { vi: "Bài cuối: khối này đã bị xoay bộ tứ thần kỳ vài lần. Hãy đưa nó về như cũ.", en: "The last task: this cube has had the magic four done to it a few times. Bring it back." }, goal: "solved" },
+    seconds: { bronze: 300, silver: 90, gold: 40 },
+    slips: 3,
+  },
+  {
+    id: "two",
+    level: "two",
+    size: 2,
+    title: { vi: "Chứng chỉ Khối 2x2", en: "2x2 Certificate" },
+    about: { vi: "Tự giải khối 2x2 không cần gợi ý", en: "Solving the 2x2 with no hints" },
+    tasks: [
+      caseOf({ vi: "Hoàn thành tầng trắng: còn một góc đúng chỗ nhưng sai chiều.", en: "Finish the white layer: one corner is in its place but twisted." }, times(ALGS.sexy, 4), "layer1"),
+      caseOf({ vi: "Đặt bốn góc vàng vào đúng chỗ.", en: "Put the four yellow corners in their places." }, `U ${ALGS.niklas}`, "placed"),
+      caseOf({ vi: "Xoay các góc vàng để hoàn thành khối.", en: "Turn the yellow corners to finish the cube." }, `${T} U ${T} ${T} U'`, "solved"),
+    ],
+    solve: { kind: "solve", say: { vi: "Bây giờ hãy giải một khối 2x2 đã xáo trộn. Đồng hồ bắt đầu chạy khi bạn xoay lượt đầu tiên.", en: "Now solve a mixed 2x2. The clock starts with your first turn." }, goal: "solved" },
+    seconds: { bronze: 600, silver: 240, gold: 120 },
+    slips: 3,
+  },
+  {
+    id: "three",
+    level: "three",
+    size: 3,
+    title: { vi: "Chứng chỉ Khối 3x3", en: "3x3 Certificate" },
+    about: { vi: "Tự giải khối 3x3 theo từng tầng", en: "Solving the 3x3 layer by layer" },
+    tasks: [
+      caseOf({ vi: "Đưa cạnh ở mặt trước xuống tầng giữa, sang bên phải.", en: "Send the edge at the front down into the middle layer, to the right." }, ALGS.edgeRight, "layer2"),
+      caseOf({ vi: "Dựng chữ thập vàng từ chữ L.", en: "Make the yellow cross from the L." }, "F R U R' U' R U R' U' F'", "topCross"),
+      caseOf({ vi: "Đặt bốn góc vàng vào đúng chỗ.", en: "Put the four yellow corners in their places." }, `y ${ALGS.niklas}`, "placed"),
+      caseOf({ vi: "Xoay các góc vàng để hoàn thành khối.", en: "Turn the yellow corners to finish the cube." }, `${T} U ${T} ${T} U'`, "solved"),
+    ],
+    solve: { kind: "solve", say: { vi: "Bây giờ hãy giải một khối 3x3 đã xáo trộn. Đồng hồ bắt đầu chạy khi bạn xoay lượt đầu tiên.", en: "Now solve a mixed 3x3. The clock starts with your first turn." }, goal: "solved" },
+    seconds: { bronze: 1200, silver: 600, gold: 300 },
+    slips: 3,
+  },
+  {
+    id: "four",
+    level: "four",
+    size: 4,
+    title: { vi: "Chứng chỉ Khối 4x4", en: "4x4 Certificate" },
+    about: { vi: "Ghép tâm, ghép cạnh, sửa hai lỗi riêng và giải trọn khối", en: "Centres, edges, the two cases of its own, and a whole solve" },
+    tasks: [
+      { kind: "case", say: { vi: "Ghép lại hai tâm: một thanh trắng và một thanh xanh lá đã đổi chỗ.", en: "Mend two centres: a white bar and a green bar have changed places." }, setup: "Rw U2 Rw'", goal: "centres", within: 4, alg: "Rw U2 Rw'" },
+      { kind: "case", say: { vi: "Ghép cặp cạnh đang chờ ở phía trước.", en: "Pair the edge that is waiting at the front." }, setup: invert(ALGS.pair), goal: "paired", within: 7, alg: ALGS.pair },
+      { kind: "perform", say: { vi: "Lỗi lật cạnh: hãy làm công thức theo dòng ký hiệu.", en: "The flipped edge: do the algorithm as it is written." }, alg: ALGS.flipParity, setup: `x2 ${ALGS.flipParity}` },
+      { kind: "perform", say: { vi: "Lỗi đổi chỗ hai cạnh: hãy làm công thức theo dòng ký hiệu.", en: "The two swapped edges: do the algorithm as it is written." }, alg: ALGS.swapParity, setup: `x2 ${invert(ALGS.swapParity)}` },
+    ],
+    solve: { kind: "solve", say: { vi: "Bây giờ hãy giải một khối 4x4 đã xáo trộn. Hãy bình tĩnh: bài này dài, và đồng hồ chỉ chạy từ lượt xoay đầu tiên.", en: "Now solve a mixed 4x4. Stay calm: this is a long one, and the clock only starts with your first turn." }, goal: "solved" },
+    seconds: { bronze: 3600, silver: 1800, gold: 900 },
+    slips: 4,
+  },
+  {
+    id: "master",
+    level: "advanced",
+    size: 3,
+    title: { vi: "Chứng chỉ Cao thủ", en: "Master Certificate" },
+    about: { vi: "Nhận ra trường hợp và giải bằng đúng công thức", en: "Knowing each case and its algorithm" },
+    tasks: [
+      ...OLL.map((entry) => caseOf({ vi: `Làm kín mặt vàng. Trường hợp: ${entry.name.vi}.`, en: `Complete the yellow side. The case: ${entry.name.en}.` }, entry.alg, entry.id === "oll-l" || entry.id === "oll-line" ? "topCross" : "topFace", 1)),
+      ...PLL.map((entry) => caseOf({ vi: `Hoàn thành khối. Trường hợp: ${entry.name.vi}.`, en: `Finish the cube. The case: ${entry.name.en}.` }, entry.alg, "solved", 1)),
+      caseOf({ vi: "Đưa cặp góc và cạnh vào khe bên phải.", en: "Insert the corner and edge pair on the right." }, namedAlg("f2l-right").alg, "layer2", 1),
+    ],
+    draw: 6,
+    solve: { kind: "solve", say: { vi: "Bài cuối: giải một khối 3x3 đã xáo trộn, càng nhanh càng tốt.", en: "The last task: solve a mixed 3x3, as fast as you can." }, goal: "solved" },
+    seconds: { bronze: 480, silver: 240, gold: 120 },
+    slips: 3,
+  },
+];
+
+export const examOf = (id: string): Exam => {
+  const found = EXAMS.find((exam) => exam.id === id);
+  if (!found) throw new Error(`no examination "${id}"`);
+  return found;
+};
+
+/** The grade a solve of this many milliseconds earns, or null when it took too long to pass. */
+export function gradeFor(exam: Exam, ms: number): Grade | null {
+  const seconds = ms / 1000;
+  if (seconds <= exam.seconds.gold) return "gold";
+  if (seconds <= exam.seconds.silver) return "silver";
+  return seconds <= exam.seconds.bronze ? "bronze" : null;
+}
+
+/** The tasks of one sitting, and the turns that mix its cube. The novice's cube is a few magic fours away. */
+export function sitting(exam: Exam, random: () => number = Math.random): { tasks: Task[]; mix: string } {
+  let tasks = exam.tasks;
+  if (exam.draw && exam.draw < tasks.length) {
+    const pool = [...tasks];
+    tasks = [];
+    while (tasks.length < exam.draw) tasks.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+  }
+  const mix = exam.id === "novice" ? times(ALGS.sexy, 2 + Math.floor(random() * 3)) : scramble(exam.size, random);
+  return { tasks, mix };
+}

@@ -528,7 +528,7 @@ describe("chess school: strategy and endgames", () => {
 
 describe("lesson runner: stale board guard", () => {
   it("accepts moves played from the step's position and nothing else", async () => {
-    const { playedFrom } = await import("../ui/School");
+    const { playedFrom } = await import("../chess/lessons");
     const fork = lesson("fork").steps[0].fen as string;
     const after = new Chess(fork);
     play(after, "d5c7");

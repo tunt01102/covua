@@ -1,0 +1,7 @@
+/* Black and White stones in the shared interface. */
+html:root {
+  --side-white: #f6f1e4;
+  --side-white-glow: 240, 226, 190;
+  --side-black: #a9b6d8;
+  --side-black-glow: 80, 100, 170;
+}

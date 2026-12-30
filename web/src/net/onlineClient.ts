@@ -12,6 +12,7 @@
  * to the same seat with the full move list replayed - it does not forfeit.
  */
 
+import { SETTINGS_PREFIX } from "@game/messages";
 import { Emitter } from "../core/emitter";
 import {
   HEARTBEAT_MS,
@@ -48,7 +49,7 @@ interface OnlineEvents {
   latency: { ms: number };
 }
 
-const STORAGE_KEY = "kg.online.seat";
+const STORAGE_KEY = `${SETTINGS_PREFIX}.online.seat`;
 
 /** Backoff schedule in ms. Caps out rather than growing without bound. */
 const BACKOFF_MS = [500, 1000, 2000, 4000, 8000, 12_000];
@@ -120,6 +121,7 @@ export class OnlineClient extends Emitter<OnlineEvents> {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private seat: StoredSeat | null = null;
+  private game: WireGameState | null = null;
   /** Queued intent for the moment the socket opens. */
   private pendingIntent: ClientMessage | null = null;
   private disposed = false;
@@ -186,9 +188,14 @@ export class OnlineClient extends Emitter<OnlineEvents> {
     return this.seat !== null;
   }
 
-  host(name: string, seat: SeatPreference, clockMinutes: number | null): void {
+  /** The relay's latest full account of the game. Whoever starts listening after the seat was taken begins from this. */
+  getGame(): WireGameState | null {
+    return this.game;
+  }
+
+  host(name: string, seat: SeatPreference, clockMinutes: number | null, setup?: string): void {
     if (!this.guardRelay()) return;
-    this.pendingIntent = { t: "create", v: PROTOCOL_VERSION, name, seat, clockMinutes };
+    this.pendingIntent = { t: "create", v: PROTOCOL_VERSION, name, seat, clockMinutes, ...(setup ? { setup } : {}) };
     this.open();
   }
 
@@ -336,11 +343,13 @@ export class OnlineClient extends Emitter<OnlineEvents> {
       case "seated": {
         this.seat = { code: msg.code, token: msg.token, color: msg.color };
         writeStoredSeat(this.seat);
+        this.game = msg.state;
         this.emit("seated", { code: msg.code, color: msg.color, state: msg.state });
         return;
       }
 
       case "state":
+        this.game = msg.state;
         this.emit("state", msg.state);
         return;
 
