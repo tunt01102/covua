@@ -10,6 +10,7 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 
 import type { ArenaLook } from "./arena";
 import { ARENA_LOOKS, DEFAULT_ARENA } from "./arena";
+import { LENS_APERTURE, lensFor, type LensView } from "./lens";
 import { QUALITY_SETTINGS, type QualityPreset } from "./quality";
 
 /**
@@ -87,6 +88,10 @@ export class PostFX {
   private grade: ArenaLook["grade"] = ARENA_LOOKS[DEFAULT_ARENA].grade;
   private bloom: ArenaLook["bloom"] = ARENA_LOOKS[DEFAULT_ARENA].bloom;
   private cinematic = false;
+  private follow = false;
+  private focus = 11;
+  /** Where the camera stood on the last frame; the lens is set from it. */
+  private view: LensView = { distance: 11, elevation: 0, flat: false };
   private elapsed = 0;
   /** Set when a pass misbehaves on this GPU — from then on we render straight. */
   private direct = false;
@@ -146,10 +151,10 @@ export class PostFX {
     }
 
     if (settings.dof) {
-      const bokeh = new BokehPass(this.scene, this.camera, { focus: 11, aperture: 0.0016, maxblur: 0.008 });
-      bokeh.enabled = false;
+      const bokeh = new BokehPass(this.scene, this.camera, { focus: 11, aperture: LENS_APERTURE, maxblur: 0.008 });
       composer.addPass(bokeh);
       this.bokehPass = bokeh;
+      this.pushLens();
     }
 
     composer.addPass(new OutputPass());
@@ -199,13 +204,32 @@ export class PostFX {
     uniforms.uStrength.value = this.grade.strength;
   }
 
-  /** Enables depth of field for the intro, promotion picker and checkmate dolly. */
-  setCinematic(active: boolean, focus = 11): void {
+  /**
+   * Enables depth of field for the intro, promotion picker and checkmate dolly,
+   * which are framed in advance and name their own focus distance. `follow` is
+   * for a lens that stays on while the viewer moves the camera (the showcase,
+   * the menu): its focus follows the camera instead. See lens.ts.
+   */
+  setCinematic(active: boolean, focus = 11, follow = false): void {
     this.cinematic = active;
+    this.focus = focus;
+    this.follow = active && follow;
+    this.pushLens();
+  }
+
+  /** Told every frame where the camera stands, so the lens can follow it. */
+  aim(view: LensView): void {
+    this.view = view;
+    this.pushLens();
+  }
+
+  private pushLens(): void {
     if (!this.bokehPass) return;
-    this.bokehPass.enabled = active;
+    const lens = lensFor({ cinematic: this.cinematic, follow: this.follow, focus: this.focus }, this.view);
+    this.bokehPass.enabled = lens.enabled;
     const uniforms = this.bokehPass.uniforms as unknown as Record<string, { value: number }>;
-    if (uniforms.focus) uniforms.focus.value = focus;
+    if (uniforms.focus) uniforms.focus.value = lens.focus;
+    if (uniforms.aperture) uniforms.aperture.value = lens.aperture;
   }
 
   get isCinematic(): boolean {

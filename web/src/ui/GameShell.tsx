@@ -1054,7 +1054,11 @@ export function GameShell() {
         ) : null}
 
         {notice ? (
-          <div className="mc-fade mc-slate pointer-events-none absolute bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 text-xs text-[#e4d3ac]">
+          // On the menu it goes to the top: at the foot it lay across the row of the other games.
+          <div
+            className={`mc-fade mc-slate pointer-events-none absolute left-1/2 z-40 -translate-x-1/2 px-4 py-2 text-sm text-[#e4d3ac] ${phase === "menu" ? "top-3" : "bottom-20"}`}
+            data-testid="notice"
+          >
             {notice}
           </div>
         ) : null}

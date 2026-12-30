@@ -546,17 +546,55 @@
   pointer-events: none;
 }
 
-/* The hero title yields space first on short viewports. */
-@media (max-height: 780px) {
+/* The title stands over the board itself, which may be pale wood (go, xiangqi):
+   a dark halo keeps it readable on any of them. */
+.mc-menu-hero h1 {
+  text-shadow:
+    0 0 24px rgba(216, 177, 99, 0.55),
+    0 2px 0 rgba(0, 0, 0, 0.6),
+    0 0 5px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(0, 0, 0, 0.85);
+}
+
+.mc-menu-hero p {
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.95),
+    0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* The hero title yields space first on short viewports, and the hint under
+   the menu gives its line to the row of the other games. */
+@media (max-height: 880px) {
   .mc-menu-hero {
     margin-bottom: 1rem;
+  }
+
+  .mc-menu-hint {
+    display: none;
+  }
+}
+
+@media (max-height: 920px) {
+  .mc-menu.mc-menu {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+@media (max-height: 820px) {
+  .mc-menu-hero {
+    margin-bottom: 0.75rem;
   }
 
   .mc-menu-hero h1 {
     font-size: 2.5rem;
   }
+}
 
-  .mc-menu-hint {
+/* A 1280x800 window: the tagline goes, the choices stay. */
+@media (max-height: 810px) {
+  .mc-menu-hero p:last-child,
+  .mc-menu-hero .mc-rule {
     display: none;
   }
 }
@@ -587,6 +625,29 @@
   .mc-menu-blurb {
     display: none;
   }
+
+  /* The row of the other games came under the menu later: these pay for it. */
+  .mc-menu-hero p:first-child {
+    display: none;
+  }
+
+  .mc-menu-hero h1 {
+    margin-top: 0;
+  }
+
+  .mc-menu > .mc-slate {
+    padding: 0.9rem 1rem;
+  }
+
+  .mc-panel-foot .mc-btn {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .mc-game-art {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
 }
 
 @media (max-height: 620px) {
@@ -601,6 +662,153 @@
 
   .mc-menu-hero {
     margin-bottom: 0.6rem;
+  }
+}
+
+/* ---------------------------------------------------------- other games */
+
+/* The row of the other games under a menu. Each game has a colour of its own
+   (chess blue, xiangqi red, go green, the cube amber), so a child who cannot
+   read yet still finds the same game in the same place and colour. */
+.mc-games {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.mc-games-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f1dca6;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(10, 11, 15, 0.72);
+}
+
+.mc-game-tile {
+  --game: 216, 177, 99;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 10.5rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.45rem;
+  border-radius: 0.8rem;
+  border: 2px solid rgb(var(--game));
+  background:
+    linear-gradient(155deg, rgba(var(--game), 0.5), rgba(var(--game), 0.2)),
+    #14120f;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(var(--game), 0.45);
+  transition:
+    transform 160ms cubic-bezier(0.2, 1.4, 0.4, 1),
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.mc-game-tile[data-game="chess"] {
+  --game: 74, 140, 255;
+}
+
+.mc-game-tile[data-game="xiangqi"] {
+  --game: 240, 78, 62;
+}
+
+.mc-game-tile[data-game="go"] {
+  --game: 52, 190, 110;
+}
+
+.mc-game-tile[data-game="cube"] {
+  --game: 255, 170, 30;
+}
+
+.mc-game-tile:hover,
+.mc-game-tile:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  filter: brightness(1.15);
+  outline: none;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 10px 22px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(var(--game), 0.8);
+}
+
+.mc-game-tile:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.mc-game-art {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.mc-game-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-game-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.mc-game-name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.mc-game-note {
+  font-size: 0.74rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* A short window: the tiles keep their picture, name and colour and give up the second line. */
+@media (max-height: 860px) {
+  .mc-games {
+    margin-top: 0.6rem;
+  }
+
+  .mc-game-tile {
+    min-width: 0;
+    padding: 0.25rem 0.85rem 0.25rem 0.35rem;
+  }
+
+  .mc-game-art {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .mc-game-note {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .mc-game-tile {
+    min-width: 0;
+  }
+
+  .mc-game-note {
+    display: none;
   }
 }
 

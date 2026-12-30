@@ -261,18 +261,15 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
             )}
           </button>
 
-          <button
-            type="button"
-            className="mc-btn mt-2 flex w-full items-center justify-center gap-2"
-            data-testid="menu-settings"
-            onClick={onOpenSettings}
-          >
-            <SettingsIcon size={15} /> {t("menu.settings")}
-          </button>
-
-          <button type="button" className="mc-btn mt-2 flex w-full items-center justify-center gap-2" data-testid="menu-tournament" onClick={onOpenTournament}>
-            <Medal size={15} /> {pick({ vi: "Thi đấu giải", en: "Tournaments" })}
-          </button>
+          {/* Two to a row: the foot stays short enough that the choices above it need no scrolling. */}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" className="mc-btn flex items-center justify-center gap-2" data-testid="menu-settings" onClick={onOpenSettings}>
+              <SettingsIcon size={15} /> {t("menu.settings")}
+            </button>
+            <button type="button" className="mc-btn flex items-center justify-center gap-2" data-testid="menu-tournament" onClick={onOpenTournament}>
+              <Medal size={15} /> {pick({ vi: "Thi đấu giải", en: "Tournaments" })}
+            </button>
+          </div>
 
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button type="button" className="mc-btn flex items-center justify-center gap-2" data-testid="menu-school" onClick={onOpenSchool}>
