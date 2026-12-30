@@ -13,6 +13,7 @@ import { BOARD_TOP, BoardView, type HighlightKind, TILE, squareToWorld, worldToS
 import { CastleHall, buildEnvironmentMap, disposeEnvironment } from "./environment";
 import { EffectsSystem, ShakeSystem } from "./effects";
 import { FACTION_ACCENT, PieceFactory, PieceView, type ClipName, type TemplateKey } from "./pieces";
+import { OVERHEAD_READING, lensViewOf } from "./lens";
 import { PostFX } from "./postfx";
 import { AUTO_QUALITY_FLOOR, QUALITY_SETTINGS, averageFps, type QualityPreset } from "./quality";
 import { disposeSurfaces } from "./detail";
@@ -1307,9 +1308,12 @@ export class SceneEngine {
     // Auto orbit for the attract loop and the showcase, but never fight the
     // hand on the mouse: a drag suspends it for a few seconds.
     const orbitIdle = this.elapsed - this.lastManualCameraAt > 3.2;
-    this.controls.autoRotate = !this.tactical && (this.attract || (this.showcase && orbitIdle));
+    // Seen from above the board is being read: the showcase stops turning it.
+    const reading = lensViewOf(this.camera.position, this.controls.target, this.tactical).elevation > OVERHEAD_READING;
+    this.controls.autoRotate = !this.tactical && (this.attract || (this.showcase && orbitIdle && !reading));
     this.controls.autoRotateSpeed = this.attract ? 0.45 : this.showcaseOrbitSpeed;
     this.controls.update();
+    this.postfx.aim(lensViewOf(this.camera.position, this.controls.target, this.tactical));
 
     this.camera.position.add(this.shake.offset);
     this.postfx.render(delta);
@@ -3120,7 +3124,7 @@ export class SceneEngine {
       this.controls.target.copy(stage.target);
       for (const ghost of stage.ghosts) ghost.setOpacity(1);
       this.controls.minDistance = stage.minDistance;
-      this.postfx.setCinematic(false);
+      this.restoreLens();
       this.interactive = stage.interactive;
       this.controls.enabled = stage.interactive;
     }
@@ -4166,9 +4170,7 @@ export class SceneEngine {
     if (this.endCinematic) {
       this.endCinematic = false;
       // Back to the grading the mode in force asks for (the showcase and the menu keep theirs).
-      if (this.showcase) this.postfx.setCinematic(true, 9);
-      else if (this.attract) this.postfx.setCinematic(true, 10);
-      else this.postfx.setCinematic(false);
+      this.restoreLens();
     }
     const back = this.endReturn;
     if (!back) return;
@@ -4244,7 +4246,7 @@ export class SceneEngine {
     }
     for (const view of this.promotionViews) view.dispose();
     this.promotionViews = [];
-    this.postfx.setCinematic(false);
+    this.restoreLens();
     this.callbacks.onPromotionOpen(false);
   }
 
@@ -4743,6 +4745,13 @@ export class SceneEngine {
     for (const piece of this.captured) piece.setBadgeEnabled(enabled);
   }
 
+  /** After a close-up: back to the lens the mode in force keeps on (the showcase and the menu have one). */
+  private restoreLens(): void {
+    if (this.showcase) this.postfx.setCinematic(true, 9, true);
+    else if (this.attract) this.postfx.setCinematic(true, 10, true);
+    else this.postfx.setCinematic(false);
+  }
+
   /**
    * Showcase presentation for computer-vs-computer demos: cinematic grading and
    * a slow orbit, while the viewer keeps full control of the camera.
@@ -4751,13 +4760,13 @@ export class SceneEngine {
     if (this.showcase === active && this.showcaseOrbitSpeed === orbitSpeed) return;
     this.showcase = active;
     this.showcaseOrbitSpeed = orbitSpeed;
-    this.postfx.setCinematic(active, 9);
+    this.postfx.setCinematic(active, 9, true);
     if (!active) this.controls.autoRotate = false;
   }
 
   setAttract(active: boolean): void {
     this.attract = active;
-    this.postfx.setCinematic(active, 10);
+    this.postfx.setCinematic(active, 10, true);
     if (active) {
       this.controls.enabled = false;
       void this.moveCameraTo(CAMERA_SHOTS.cinematic, 2);

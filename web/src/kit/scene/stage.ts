@@ -15,6 +15,7 @@ import { Battlefield } from "../../scene/battlefield";
 import { EffectsSystem, ShakeSystem } from "../../scene/effects";
 import { CastleHall, buildEnvironmentMap, disposeEnvironment } from "../../scene/environment";
 import { JungleOverlay } from "../../scene/jungle";
+import { OVERHEAD_READING, lensViewOf } from "../../scene/lens";
 import { PostFX } from "../../scene/postfx";
 import { AUTO_QUALITY_FLOOR, QUALITY_ORDER, QUALITY_SETTINGS, averageFps, type QualityPreset } from "../../scene/quality";
 import { readReviewState } from "../../scene/reviewState";
@@ -269,9 +270,12 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
     this.tick(delta);
 
     const idle = this.elapsed - this.lastManualCameraAt > 3.2;
-    this.controls.autoRotate = !this.tactical && !this.duel && (this.attract || (this.showcase && idle));
+    // Seen from above the board is being read: the showcase stops turning it.
+    const reading = lensViewOf(this.camera.position, this.controls.target, this.tactical).elevation > OVERHEAD_READING;
+    this.controls.autoRotate = !this.tactical && !this.duel && (this.attract || (this.showcase && idle && !reading));
     this.controls.autoRotateSpeed = this.attract ? 0.45 : this.showcaseOrbitSpeed;
     this.controls.update();
+    this.postfx.aim(lensViewOf(this.camera.position, this.controls.target, this.tactical));
     this.camera.position.add(this.shake.offset);
     this.postfx.render(delta);
     this.camera.position.sub(this.shake.offset);
@@ -528,7 +532,7 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
   private leaveEndCinematic(): void {
     if (this.endCinematic) {
       this.endCinematic = false;
-      this.postfx.setCinematic(this.showcase || this.attract, 9);
+      this.postfx.setCinematic(this.showcase || this.attract, 9, true);
     }
     const back = this.endReturn;
     this.endReturn = null;
@@ -577,7 +581,7 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
     this.controls.target.copy(stage.shot.target);
     this.controls.minDistance = stage.minDistance;
     this.controls.enabled = this.interactive && !this.attract;
-    this.postfx.setCinematic(this.showcase || this.attract, 9);
+    this.postfx.setCinematic(this.showcase || this.attract, 9, true);
   }
 
   // --------------------------------------------------------------- flat map
@@ -729,12 +733,12 @@ export abstract class Stage<G extends BoardGame> implements SceneLike {
     if (this.showcase === active && this.showcaseOrbitSpeed === orbitSpeed) return;
     this.showcase = active;
     this.showcaseOrbitSpeed = orbitSpeed;
-    this.postfx.setCinematic(active, 9);
+    this.postfx.setCinematic(active, 9, true);
   }
 
   setAttract(active: boolean): void {
     this.attract = active;
-    this.postfx.setCinematic(active, 10);
+    this.postfx.setCinematic(active, 10, true);
     if (active) void this.fly(this.shots.cinematic, 2);
     else this.controls.enabled = this.interactive;
   }
