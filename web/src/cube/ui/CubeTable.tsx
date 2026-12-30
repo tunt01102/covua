@@ -95,7 +95,8 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady,
       (window as unknown as { __cube: unknown }).__cube = {
         board: made,
         input: (move: string) => input.current(move),
-        state: () => describe(made.cube),
+        // A cube as letters; a puzzle that is not a cube as the numbers it keeps.
+        state: () => (exoticOf(made.cube.n) ? Array.from(made.cube.s).join(".") : describe(made.cube)),
         solved: () => isSolved(made.cube),
         size: () => made.cube.n,
         // The coach's own way from here, for a machine that plays as a learner who needs no hints.
@@ -245,13 +246,14 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady,
 }
 
 /** An algorithm written out, with the turns already made dimmed and the next one marked. */
-export function AlgLine({ moves, at, hidden = false }: { moves: readonly string[]; at: number; hidden?: boolean }) {
+export function AlgLine({ moves, at, hidden = false, n }: { moves: readonly string[]; at: number; hidden?: boolean; /** The puzzle the moves are of: one that is not a cube may write them its own way. */ n?: number }) {
   if (moves.length === 0) return null;
+  const other = n === undefined ? undefined : exoticOf(n);
   return (
     <div className="cw-alg" data-testid="cube-alg">
       {moves.map((move, index) => (
         <span key={`${index}-${move}`} data-done={index < at || undefined} data-next={index === at || undefined}>
-          {hidden && index >= at ? "?" : move}
+          {hidden && index >= at ? "?" : other ? other.written(move) : move}
         </span>
       ))}
     </div>

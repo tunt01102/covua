@@ -429,6 +429,202 @@
         "hash": "1106102e",
         "seconds": 7.95
       },
+      "lesson.minx-around.intro": {
+        "hash": "e06d3468",
+        "seconds": 15.64
+      },
+      "lesson.minx-around.s1": {
+        "hash": "ee726bc0",
+        "seconds": 1.87
+      },
+      "lesson.minx-around.s2": {
+        "hash": "2d9bc4fd",
+        "seconds": 1.72
+      },
+      "lesson.minx-around.s3": {
+        "hash": "8490822a",
+        "seconds": 2.77
+      },
+      "lesson.minx-around.s4": {
+        "hash": "2c5d479f",
+        "seconds": 1.68
+      },
+      "lesson.minx-around.s5": {
+        "hash": "2db56a85",
+        "seconds": 2.63
+      },
+      "lesson.minx-around.s6": {
+        "hash": "68e995f6",
+        "seconds": 2.35
+      },
+      "lesson.minx-around.s7": {
+        "hash": "2085b0e4",
+        "seconds": 3.78
+      },
+      "lesson.minx-around.s8": {
+        "hash": "c3ec7297",
+        "seconds": 2.96
+      },
+      "lesson.minx-corners.intro": {
+        "hash": "88493f38",
+        "seconds": 18.14
+      },
+      "lesson.minx-corners.s1": {
+        "hash": "7ba67175",
+        "seconds": 3.19
+      },
+      "lesson.minx-corners.s2": {
+        "hash": "d01b00a1",
+        "seconds": 3.61
+      },
+      "lesson.minx-corners.s3": {
+        "hash": "d0600baf",
+        "seconds": 3.64
+      },
+      "lesson.minx-corners.s4": {
+        "hash": "d4e5eb0c",
+        "seconds": 3.49
+      },
+      "lesson.minx-edges.intro": {
+        "hash": "dc1bbb23",
+        "seconds": 13.09
+      },
+      "lesson.minx-edges.s1": {
+        "hash": "e127f536",
+        "seconds": 2.58
+      },
+      "lesson.minx-edges.s2": {
+        "hash": "bdf67af3",
+        "seconds": 3.3
+      },
+      "lesson.minx-edges.s3": {
+        "hash": "3b0bf9b3",
+        "seconds": 3.66
+      },
+      "lesson.minx-magic.intro": {
+        "hash": "923c3c90",
+        "seconds": 16.98
+      },
+      "lesson.minx-magic.s1": {
+        "hash": "9b2b3977",
+        "seconds": 3.72
+      },
+      "lesson.minx-magic.s2": {
+        "hash": "bb37ea1f",
+        "seconds": 2.79
+      },
+      "lesson.minx-magic.s3": {
+        "hash": "45f2930d",
+        "seconds": 4.73
+      },
+      "lesson.minx-magic.s4": {
+        "hash": "e6479699",
+        "seconds": 4.86
+      },
+      "lesson.minx-magic.s5": {
+        "hash": "2b00d2d0",
+        "seconds": 4.39
+      },
+      "lesson.minx-meet.intro": {
+        "hash": "dc7a11e4",
+        "seconds": 15.26
+      },
+      "lesson.minx-meet.s1": {
+        "hash": "eed88d5f",
+        "seconds": 2.58
+      },
+      "lesson.minx-meet.s2": {
+        "hash": "2d5b9726",
+        "seconds": 2.14
+      },
+      "lesson.minx-meet.s3": {
+        "hash": "ae6d0fe0",
+        "seconds": 2.27
+      },
+      "lesson.minx-meet.s4": {
+        "hash": "15c6c874",
+        "seconds": 2.35
+      },
+      "lesson.minx-meet.s5": {
+        "hash": "c8cf6bcc",
+        "seconds": 2.2
+      },
+      "lesson.minx-meet.s6": {
+        "hash": "5baa2409",
+        "seconds": 2.1
+      },
+      "lesson.minx-meet.s7": {
+        "hash": "63a079b2",
+        "seconds": 2.27
+      },
+      "lesson.minx-meet.s8": {
+        "hash": "ab6407ab",
+        "seconds": 2.1
+      },
+      "lesson.minx-star.intro": {
+        "hash": "836b344d",
+        "seconds": 13.91
+      },
+      "lesson.minx-star.s1": {
+        "hash": "fcedfc37",
+        "seconds": 6.79
+      },
+      "lesson.minx-star.s2": {
+        "hash": "5e7ab46a",
+        "seconds": 2.35
+      },
+      "lesson.mirror-layers.intro": {
+        "hash": "3c63a452",
+        "seconds": 16.23
+      },
+      "lesson.mirror-layers.s1": {
+        "hash": "803fc3fb",
+        "seconds": 6.08
+      },
+      "lesson.mirror-layers.s2": {
+        "hash": "b62a64ba",
+        "seconds": 5.59
+      },
+      "lesson.mirror-meet.intro": {
+        "hash": "f91fac3f",
+        "seconds": 15.93
+      },
+      "lesson.mirror-meet.s1": {
+        "hash": "6d12c63a",
+        "seconds": 3.11
+      },
+      "lesson.mirror-meet.s2": {
+        "hash": "44a76df2",
+        "seconds": 1.47
+      },
+      "lesson.mirror-meet.s3": {
+        "hash": "85c24a96",
+        "seconds": 1.15
+      },
+      "lesson.mirror-meet.s4": {
+        "hash": "c1fbd5e5",
+        "seconds": 3.17
+      },
+      "lesson.mirror-meet.s5": {
+        "hash": "32f1ed66",
+        "seconds": 6.94
+      },
+      "lesson.mirror-top.intro": {
+        "hash": "aaa39d23",
+        "seconds": 13.28
+      },
+      "lesson.mirror-top.s1": {
+        "hash": "84c4cdff",
+        "seconds": 5.93
+      },
+      "lesson.mirror-top.s2": {
+        "hash": "73db7263",
+        "seconds": 3.43
+      },
+      "lesson.mirror-top.s3": {
+        "hash": "329d8d89",
+        "seconds": 7.11
+      },
       "lesson.more-letters.intro": {
         "hash": "261610df",
         "seconds": 8.81
@@ -840,6 +1036,98 @@
       "lesson.spin.s4": {
         "hash": "f2dbb0bc",
         "seconds": 2.39
+      },
+      "lesson.sq1-meet.intro": {
+        "hash": "5859022c",
+        "seconds": 18.06
+      },
+      "lesson.sq1-meet.s1": {
+        "hash": "80cf37e6",
+        "seconds": 2.52
+      },
+      "lesson.sq1-meet.s2": {
+        "hash": "8a0e878d",
+        "seconds": 1.78
+      },
+      "lesson.sq1-meet.s3": {
+        "hash": "20e3780a",
+        "seconds": 1.36
+      },
+      "lesson.sq1-meet.s4": {
+        "hash": "1064c26c",
+        "seconds": 1.87
+      },
+      "lesson.sq1-meet.s5": {
+        "hash": "62b393c9",
+        "seconds": 4.25
+      },
+      "lesson.sq1-meet.s6": {
+        "hash": "4ff6670f",
+        "seconds": 1.49
+      },
+      "lesson.sq1-meet.s7": {
+        "hash": "59830db8",
+        "seconds": 3.11
+      },
+      "lesson.sq1-meet.s8": {
+        "hash": "233e4f1d",
+        "seconds": 3.55
+      },
+      "lesson.sq1-meet.s9": {
+        "hash": "d1f8ab24",
+        "seconds": 3.76
+      },
+      "lesson.sq1-parity.intro": {
+        "hash": "77351951",
+        "seconds": 18.04
+      },
+      "lesson.sq1-parity.s1": {
+        "hash": "4cff8fff",
+        "seconds": 5.26
+      },
+      "lesson.sq1-parity.s2": {
+        "hash": "8263ebd6",
+        "seconds": 3.93
+      },
+      "lesson.sq1-parity.s3": {
+        "hash": "9ff84f5a",
+        "seconds": 4.08
+      },
+      "lesson.sq1-shape.intro": {
+        "hash": "c5468982",
+        "seconds": 16.79
+      },
+      "lesson.sq1-shape.s1": {
+        "hash": "0bc52e4b",
+        "seconds": 3.28
+      },
+      "lesson.sq1-shape.s2": {
+        "hash": "9a98b703",
+        "seconds": 6.52
+      },
+      "lesson.sq1-shape.s3": {
+        "hash": "8be33f72",
+        "seconds": 3.19
+      },
+      "lesson.sq1-shape.s4": {
+        "hash": "bfb9b8d3",
+        "seconds": 2.92
+      },
+      "lesson.sq1-swaps.intro": {
+        "hash": "a4d76eb4",
+        "seconds": 14.9
+      },
+      "lesson.sq1-swaps.s1": {
+        "hash": "f4b34939",
+        "seconds": 4.14
+      },
+      "lesson.sq1-swaps.s2": {
+        "hash": "2711bc5f",
+        "seconds": 4.71
+      },
+      "lesson.sq1-swaps.s3": {
+        "hash": "ecc12a5a",
+        "seconds": 8.58
       },
       "lesson.three-solve.intro": {
         "hash": "4501f2a4",
@@ -1507,6 +1795,202 @@
         "hash": "f5078e01",
         "seconds": 10.55
       },
+      "lesson.minx-around.intro": {
+        "hash": "2b3e27dc",
+        "seconds": 21.07
+      },
+      "lesson.minx-around.s1": {
+        "hash": "8f1aaafc",
+        "seconds": 3.2
+      },
+      "lesson.minx-around.s2": {
+        "hash": "b436d92c",
+        "seconds": 2.72
+      },
+      "lesson.minx-around.s3": {
+        "hash": "5c63e306",
+        "seconds": 3.82
+      },
+      "lesson.minx-around.s4": {
+        "hash": "ad3151f2",
+        "seconds": 2.75
+      },
+      "lesson.minx-around.s5": {
+        "hash": "cd9270e8",
+        "seconds": 4.62
+      },
+      "lesson.minx-around.s6": {
+        "hash": "3234beed",
+        "seconds": 3.55
+      },
+      "lesson.minx-around.s7": {
+        "hash": "f72fbbed",
+        "seconds": 5.35
+      },
+      "lesson.minx-around.s8": {
+        "hash": "60003e4b",
+        "seconds": 4.1
+      },
+      "lesson.minx-corners.intro": {
+        "hash": "7d80fde5",
+        "seconds": 21.65
+      },
+      "lesson.minx-corners.s1": {
+        "hash": "d3cab50b",
+        "seconds": 4.45
+      },
+      "lesson.minx-corners.s2": {
+        "hash": "c658e2af",
+        "seconds": 5.6
+      },
+      "lesson.minx-corners.s3": {
+        "hash": "db073b2b",
+        "seconds": 4.8
+      },
+      "lesson.minx-corners.s4": {
+        "hash": "c3fa6098",
+        "seconds": 4.17
+      },
+      "lesson.minx-edges.intro": {
+        "hash": "cad41f27",
+        "seconds": 16.87
+      },
+      "lesson.minx-edges.s1": {
+        "hash": "c2f5a802",
+        "seconds": 3.42
+      },
+      "lesson.minx-edges.s2": {
+        "hash": "ba49eaf3",
+        "seconds": 3.45
+      },
+      "lesson.minx-edges.s3": {
+        "hash": "fe17b012",
+        "seconds": 5.85
+      },
+      "lesson.minx-magic.intro": {
+        "hash": "119cf658",
+        "seconds": 21.65
+      },
+      "lesson.minx-magic.s1": {
+        "hash": "26eadb87",
+        "seconds": 4.3
+      },
+      "lesson.minx-magic.s2": {
+        "hash": "76b9378f",
+        "seconds": 3.27
+      },
+      "lesson.minx-magic.s3": {
+        "hash": "5a5ff677",
+        "seconds": 6.22
+      },
+      "lesson.minx-magic.s4": {
+        "hash": "b675d924",
+        "seconds": 6.45
+      },
+      "lesson.minx-magic.s5": {
+        "hash": "15ac7389",
+        "seconds": 4.7
+      },
+      "lesson.minx-meet.intro": {
+        "hash": "0fcdf103",
+        "seconds": 18.75
+      },
+      "lesson.minx-meet.s1": {
+        "hash": "ce65edb6",
+        "seconds": 4.05
+      },
+      "lesson.minx-meet.s2": {
+        "hash": "7fd7b2bd",
+        "seconds": 3.02
+      },
+      "lesson.minx-meet.s3": {
+        "hash": "03d8fc2f",
+        "seconds": 2.75
+      },
+      "lesson.minx-meet.s4": {
+        "hash": "b529e727",
+        "seconds": 3.47
+      },
+      "lesson.minx-meet.s5": {
+        "hash": "a4c4675b",
+        "seconds": 3.62
+      },
+      "lesson.minx-meet.s6": {
+        "hash": "e89b5330",
+        "seconds": 3.35
+      },
+      "lesson.minx-meet.s7": {
+        "hash": "049e7321",
+        "seconds": 3.7
+      },
+      "lesson.minx-meet.s8": {
+        "hash": "a8e3afb7",
+        "seconds": 3.32
+      },
+      "lesson.minx-star.intro": {
+        "hash": "5dabd4db",
+        "seconds": 18.12
+      },
+      "lesson.minx-star.s1": {
+        "hash": "1f34e1f1",
+        "seconds": 8.12
+      },
+      "lesson.minx-star.s2": {
+        "hash": "16c73a80",
+        "seconds": 3.65
+      },
+      "lesson.mirror-layers.intro": {
+        "hash": "531574a9",
+        "seconds": 20.45
+      },
+      "lesson.mirror-layers.s1": {
+        "hash": "cffd0bd9",
+        "seconds": 6.85
+      },
+      "lesson.mirror-layers.s2": {
+        "hash": "6793ae08",
+        "seconds": 8.27
+      },
+      "lesson.mirror-meet.intro": {
+        "hash": "bc136082",
+        "seconds": 20.6
+      },
+      "lesson.mirror-meet.s1": {
+        "hash": "5795a34d",
+        "seconds": 4.35
+      },
+      "lesson.mirror-meet.s2": {
+        "hash": "28b8acb9",
+        "seconds": 2.17
+      },
+      "lesson.mirror-meet.s3": {
+        "hash": "c6523c67",
+        "seconds": 2.25
+      },
+      "lesson.mirror-meet.s4": {
+        "hash": "ccb588f5",
+        "seconds": 3.67
+      },
+      "lesson.mirror-meet.s5": {
+        "hash": "23735cf8",
+        "seconds": 6.87
+      },
+      "lesson.mirror-top.intro": {
+        "hash": "cef2e2e2",
+        "seconds": 19.1
+      },
+      "lesson.mirror-top.s1": {
+        "hash": "41935fc5",
+        "seconds": 7.52
+      },
+      "lesson.mirror-top.s2": {
+        "hash": "7406f23e",
+        "seconds": 5.17
+      },
+      "lesson.mirror-top.s3": {
+        "hash": "f36f1a2d",
+        "seconds": 8.82
+      },
       "lesson.more-letters.intro": {
         "hash": "2589069e",
         "seconds": 10.02
@@ -1918,6 +2402,98 @@
       "lesson.spin.s4": {
         "hash": "b47be077",
         "seconds": 3.8
+      },
+      "lesson.sq1-meet.intro": {
+        "hash": "2507ac42",
+        "seconds": 22.07
+      },
+      "lesson.sq1-meet.s1": {
+        "hash": "ae663681",
+        "seconds": 3.02
+      },
+      "lesson.sq1-meet.s2": {
+        "hash": "9a7f1204",
+        "seconds": 2.6
+      },
+      "lesson.sq1-meet.s3": {
+        "hash": "614dc201",
+        "seconds": 2.52
+      },
+      "lesson.sq1-meet.s4": {
+        "hash": "cae58e12",
+        "seconds": 2.77
+      },
+      "lesson.sq1-meet.s5": {
+        "hash": "92549e9b",
+        "seconds": 5.75
+      },
+      "lesson.sq1-meet.s6": {
+        "hash": "7e277de0",
+        "seconds": 2.67
+      },
+      "lesson.sq1-meet.s7": {
+        "hash": "0c5248bc",
+        "seconds": 3.75
+      },
+      "lesson.sq1-meet.s8": {
+        "hash": "2d49f883",
+        "seconds": 4.27
+      },
+      "lesson.sq1-meet.s9": {
+        "hash": "268a6d39",
+        "seconds": 4.05
+      },
+      "lesson.sq1-parity.intro": {
+        "hash": "b196a4f4",
+        "seconds": 23.47
+      },
+      "lesson.sq1-parity.s1": {
+        "hash": "a9dcb0bb",
+        "seconds": 7.02
+      },
+      "lesson.sq1-parity.s2": {
+        "hash": "56e176a1",
+        "seconds": 5.42
+      },
+      "lesson.sq1-parity.s3": {
+        "hash": "ae4115f6",
+        "seconds": 4.77
+      },
+      "lesson.sq1-shape.intro": {
+        "hash": "2213246e",
+        "seconds": 22.85
+      },
+      "lesson.sq1-shape.s1": {
+        "hash": "77a398f6",
+        "seconds": 3.67
+      },
+      "lesson.sq1-shape.s2": {
+        "hash": "d74d82c4",
+        "seconds": 7.8
+      },
+      "lesson.sq1-shape.s3": {
+        "hash": "a1d927d2",
+        "seconds": 3.92
+      },
+      "lesson.sq1-shape.s4": {
+        "hash": "076eb758",
+        "seconds": 4.64
+      },
+      "lesson.sq1-swaps.intro": {
+        "hash": "10ccb496",
+        "seconds": 19.82
+      },
+      "lesson.sq1-swaps.s1": {
+        "hash": "1d51f851",
+        "seconds": 5.5
+      },
+      "lesson.sq1-swaps.s2": {
+        "hash": "44c206f0",
+        "seconds": 6.85
+      },
+      "lesson.sq1-swaps.s3": {
+        "hash": "10503096",
+        "seconds": 11.2
       },
       "lesson.three-solve.intro": {
         "hash": "51fabec3",

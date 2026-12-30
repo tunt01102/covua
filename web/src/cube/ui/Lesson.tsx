@@ -268,11 +268,13 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
               {line ? (
                 <div className="mt-4">
                   <p className="mc-display mb-1.5 text-[0.6rem] uppercase tracking-[0.24em] text-[#a89268]">{following ? pick({ vi: "Các lượt xoay", en: "The turns" }) : pick({ vi: "Gợi ý", en: "Hint" })}</p>
-                  <AlgLine moves={line} at={at} />
+                  <AlgLine moves={line} at={at} n={lesson.size} />
                 </div>
               ) : null}
               <p className="mt-4 text-[0.82rem] italic leading-snug text-[#9c8b6c]">
-                {following
+                {following && (lesson.size > 7 || lesson.size < 2)
+                  ? pick({ vi: "Làm theo lượt đang sáng: bấm nút đang sáng ở dưới. Kéo trên khối để xoay góc nhìn.", en: "Follow the turn that is lit: press the lit button below. Drag on the puzzle to look around." })
+                  : following
                   ? pick({ vi: "Làm theo lượt đang sáng: kéo ngay trên khối, bấm nút, hoặc gõ chữ cái (giữ Shift để xoay ngược).", en: "Follow the turn that is lit: drag on the cube, press its button, or type its letter (hold Shift for the other way)." })
                   : pick({ vi: "Hãy tự tìm cách. Kéo ở khoảng trống để xoay góc nhìn.", en: "Find your own way. Drag on the empty space to look around." })}
               </p>

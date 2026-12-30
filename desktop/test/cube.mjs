@@ -269,6 +269,39 @@ try {
   check("on a mixed 4x4 the coach names the stage and pretends nothing", (await get("practice-tip").getAttribute("data-stage")) === "build");
   await shot("08-practice-4x4");
 
+  // The big cubes and the puzzles that are not plain cubes: each can be put on the table, turned with its buttons, and mixed.
+  const offered = await page.locator("[data-testid=practice-sizes] [data-size]").evaluateAll((buttons) => buttons.map((button) => button.dataset.size));
+  check("the practice room offers every puzzle", offered.join() === "2,3,4,5,6,7,megaminx,square1,mirror", offered.join());
+  for (const [id, moves] of [["7", ["2-3R", "3Uw", "4R"]], ["megaminx", ["R", "U", "DR"]], ["square1", ["T1", "/", "B1"]], ["mirror", ["R", "U"]]]) {
+    await page.locator(`[data-size="${id}"]`).click();
+    await page.waitForFunction(() => window.__cube.solved());
+    const before = await state();
+    for (const move of moves) {
+      // The pad that has this button is chosen first, as a child would look for it.
+      for (const tab of await page.locator('[data-testid="cube-pad"] [data-depth]').all()) {
+        if (await page.locator(`[data-testid="cube-pad"] [data-move="${move}"]`).count()) break;
+        await tab.click();
+      }
+      await press(move);
+    }
+    await settled();
+    check(`${id}: its buttons turn it`, (await state()) !== before && !(await page.evaluate(() => window.__cube.solved())), (await state()).slice(0, 60));
+    await get("practice-mix").click();
+    await page.waitForFunction(() => !window.__cube.solved());
+    await delay(600);
+    // A picture of an empty canvas is a few hundred bytes; one with a puzzle on it is many thousands.
+    const picture = await get("cube-canvas").screenshot({ timeout: 120_000 }).catch(() => Buffer.alloc(0));
+    check(`${id}: it is drawn`, picture.length > 8000, `${picture.length} bytes`);
+    await shot(`08-practice-${id}`);
+  }
+  await page.locator('[data-size="square1"]').click();
+  await page.waitForFunction(() => window.__cube.solved());
+  await press("T-1");
+  const held = await state();
+  await press("/");
+  await settled();
+  check("a Square-1 slash that would cut a corner is refused", (await state()) === held);
+
   // ---------------------------------------------------------------- exams
   await page.evaluate(() => window.__cubeApp.room("exams"));
   await get("cube-exams").waitFor();

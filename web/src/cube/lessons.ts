@@ -6,6 +6,7 @@ import { EXPERT } from "./lessons/expert";
 import { FIVE } from "./lessons/five";
 import { FOUR } from "./lessons/four";
 import { MEGAMINX_LESSONS } from "./lessons/megaminx";
+import { SQUARE1_LESSONS } from "./lessons/square1";
 import { MEET } from "./lessons/meet";
 import { THREE } from "./lessons/three";
 import { TWO } from "./lessons/two";
@@ -42,10 +43,11 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "minx-last", level: "megaminx", title: { vi: "Mặt cuối cùng", en: "The Last Side" } },
   { id: "expert-six", level: "expert", title: { vi: "Khối 6x6", en: "The 6x6" } },
   { id: "expert-seven", level: "expert", title: { vi: "Khối 7x7", en: "The 7x7" } },
+  { id: "expert-square1", level: "expert", title: { vi: "Square-1: khối đổi hình", en: "The Square-1: A Shape-Shifter" } },
   { id: "expert-mirror", level: "expert", title: { vi: "Khối Gương: biến dạng khi xoay", en: "The Mirror Cube: It Changes Shape" } },
 ];
 
-export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...MEGAMINX_LESSONS, ...EXPERT];
+export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...MEGAMINX_LESSONS, ...EXPERT, ...SQUARE1_LESSONS];
 export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
 export const lessonsIn = (chapter: string): Lesson[] => LESSONS.filter((lesson) => lesson.chapter === chapter);
 export const levelOf = (lesson: Lesson): Level => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)!.level;

@@ -263,7 +263,7 @@ export function ExamRoom({ exam, onExit }: { exam: Exam; onExit: () => void }) {
               </p>
               {task.kind === "perform" ? (
                 <div className="mt-4">
-                  <AlgLine moves={tokens(task.alg)} at={at} />
+                  <AlgLine moves={tokens(task.alg)} at={at} n={exam.size} />
                 </div>
               ) : null}
               {task.kind === "case" ? (

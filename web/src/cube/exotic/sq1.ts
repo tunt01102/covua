@@ -356,6 +356,60 @@ function scramble(random: () => number, length = 14): string {
   return moves.join(" ");
 }
 
+// ----------------------------------------------------------------- algorithms
+
+/**
+ * Algorithms measured on this model from the solved cube (the tests hold every
+ * one to what is said here). Places are named as on a cube: UF is the top edge
+ * at the front, DBR the bottom corner at the back right. "A and B change
+ * places" is a swap; every slash of every one can be made, and all end in a
+ * cube shape lined up with the middle as stated. Those found by search are the
+ * shortest there are, counted in slashes, with any turns of the layers allowed
+ * before the first slash and after the last.
+ *
+ * The very shortest way to move pieces and be a cube shape again is one slash,
+ * "T1 / T-1" (or "B-1 / B1"): four corners and four edges change layers, and
+ * the middle is left flipped.
+ */
+export const SQ1_ALGS = {
+  /** Turns the middle layer's right half over and touches nothing else (3 slashes). Twice over is nothing. */
+  middle: "/ T6 / T6 / T6",
+  /** The well-known "(1,0) / (-1,-1) / (0,1)": UF changes places with DB, and UB with DF; corners and middle stay (2 slashes: the shortest that leaves the middle flat, and no shorter one moves so few pieces). Twice over is nothing. */
+  edgesAcross: "T1 / T-1 B-1 / B1",
+  /** Two edges change places in each layer, next to each other: UB with UL, DR with DB; corners and middle stay (4 slashes). Twice over is nothing. */
+  edgesBoth: "T1 / T3 / T-1 B-1 / T-2 B1 / T-1",
+  /** Two corners next to each other change places in each layer, and two edges with them: UBR with UBL, UR with UB, DBR with DBL, DR with DB; middle stays (4 slashes). Twice over is nothing. */
+  cornersBoth: "/ T3 / T-3 B-3 / B3 /",
+  /** Two corners next to each other change places in each layer and no edge moves: UBR with UFR, DBR with DFR; middle stays (4 slashes, found by search). Twice over is nothing. */
+  cornersOnly: "T-3 B2 / T3 / T-2 B-2 / T-1 B2 / T3 B-2",
+  /** In the top layer only: the corners UBR and UFR change places, and the edges UR and UF (6 slashes, found by search). Twice over is nothing. */
+  jTop: "/ T-3 / B3 / T-3 / T3 / T3 B-3 / T3",
+  /** In the top layer only: three edges go round (UR to UB to UL to UR) and three corners (UBR to UBL to UFL to UBR) (6 slashes). Three times over is nothing. */
+  cycleTop: "/ T3 B-3 / T3 / T-3 / B3 / T-3 /",
+  /** In the top layer only: opposite edges change places, UR with UL and UB with UF; corners stay (6 slashes, found by search). Twice over is nothing. */
+  hTop: "/ T3 B-3 / T-3 B3 / T1 / T3 B-3 / T-3 B3 / T-1",
+  /** In the top layer only: edges next to each other change places, UR with UF and UB with UL; corners stay (6 slashes, found by search). Twice over is nothing. */
+  zTop: "T1 / T-1 B-1 / T3 / T1 B1 / T-3 / T-1 B-1 / B1",
+  /** In the top layer only: three edges go round (UR to UB to UF to UR) and nothing else moves (8 slashes, found by search). Three times over is nothing. */
+  edges3Top: "T-2 / B-3 / T-1 / T3 / T1 / B3 / T-1 / T-3 / T3",
+  /** In the top layer only: three corners go round (UBR to UBL to UFR to UBR) and nothing else moves (8 slashes, found by search). Three times over is nothing. */
+  corners3Top: "/ B-3 / T-2 / T3 / T2 / B3 / T-2 / T-3 / T2",
+  /** Parity: the corners UBR and UFR change places and nothing else at all moves (10 slashes, found by search). It leaves the cube shape on the way. Twice over is nothing. */
+  cornerSwap: "/ T-3 B-3 / B3 / T-4 B2 / B-2 / T-4 B2 / T-2 B4 / T-4 / T1 B-2 / T-3 B-3 /",
+  /** Parity: the edges UB and UF change places and nothing else at all moves (10 slashes, found by search). It leaves the cube shape on the way. Twice over is nothing. */
+  edgeSwap: "/ T-3 B-3 / T-3 / T-1 B5 / T-2 B4 / T2 / T2 B-4 / T-2 B4 / T1 / T-3 B-3 / T-3",
+  /** Parity, the well-known long one, with the last turns set so that it ends lined up: the edges UB and UF change places and nothing else moves (14 slashes). Twice over is nothing. */
+  parity: "/ T3 B3 / T1 / T-2 B-2 / T2 / T2 B2 / T-1 / T-3 B-3 / T-2 / T3 B3 / T3 / T-1 B-1 / T-3 / T1 B1 / T-4 B-3",
+} as const;
+
+/**
+ * Short walks from the solved cube that lose the cube shape, for the lesson
+ * "back to a cube shape": the way back is `sq1Inverse` of each ("/" undoes
+ * itself, "/ T3 /" is undone by "/ T-3 /", "/ T6 /" by itself, "T1 / T2 /" by
+ * "/ T-2 / T-1", "/ T3 B3 /" by "/ B-3 T-3 /").
+ */
+export const SQ1_SHAPES: readonly string[] = ["/", "/ T3 /", "/ T6 /", "T1 / T2 /", "/ T3 B3 /"];
+
 // ----------------------------------------------------------------------- pads
 
 const PADS: readonly Pad[] = [
@@ -363,11 +417,11 @@ const PADS: readonly Pad[] = [
     id: "layers",
     name: { vi: "Xoay tầng", en: "Layers" },
     keys: [
-      { move: "T1", label: "T+", hint: { vi: "Tầng trên, theo chiều kim đồng hồ", en: "Top layer, clockwise" } },
-      { move: "T-1", label: "T−", hint: { vi: "Tầng trên, ngược chiều kim đồng hồ", en: "Top layer, counter-clockwise" } },
-      { move: "B1", label: "B+", hint: { vi: "Tầng dưới, theo chiều kim đồng hồ (nhìn từ dưới)", en: "Bottom layer, clockwise (seen from below)" } },
-      { move: "B-1", label: "B−", hint: { vi: "Tầng dưới, ngược chiều kim đồng hồ (nhìn từ dưới)", en: "Bottom layer, counter-clockwise (seen from below)" } },
-      { move: "/", label: "/", hint: { vi: "Lật nửa bên phải", en: "Flip the right half" } },
+      { move: "T1", label: "(+1, 0)", hint: { vi: "Trên, thuận chiều", en: "Top, clockwise" } },
+      { move: "T-1", label: "(−1, 0)", hint: { vi: "Trên, ngược chiều", en: "Top, the other way" } },
+      { move: "B1", label: "(0, +1)", hint: { vi: "Dưới, thuận chiều", en: "Bottom, clockwise" } },
+      { move: "B-1", label: "(0, −1)", hint: { vi: "Dưới, ngược chiều", en: "Bottom, the other way" } },
+      { move: "/", label: "/", hint: { vi: "Lật nửa phải", en: "Flip the right half" } },
     ],
   },
 ];
