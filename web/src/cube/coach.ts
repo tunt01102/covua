@@ -182,7 +182,15 @@ export function buildingLeft(cube: Cube): boolean {
  */
 export function plan(cube: Cube): CoachStep[] {
   if (isSolved(cube)) return [];
-  if (cube.n === 2 || cube.n === 3) return planThree(cube, progress(cube).frame);
+  if (cube.n === 3) return planThree(cube, progress(cube).frame);
+  if (cube.n === 2) {
+    // A 2x2 has no centres to say which colour belongs where, so any way of holding it is as good as another.
+    // The coach keeps to the way the cube is held (it turns along with the cube), and looks elsewhere only when
+    // the learner has already built further there. Choosing afresh at every hint would undo the hint before.
+    const fitting = progress(cube);
+    const held = STAGES.indexOf(stageIn(cube, cube.frame)) >= STAGES.indexOf(fitting.stage);
+    return planThree(cube, held ? cube.frame : fitting.frame);
+  }
   if (!reduced(cube)) return [{ stage: "build", moves: [] }];
 
   // A reduced 4x4 is solved as a 3x3, with two cases a 3x3 never shows.

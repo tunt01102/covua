@@ -41,6 +41,23 @@ describe("the coach", () => {
     }
   });
 
+  it("brings a 2x2 home by its hints alone, however it is mixed", () => {
+    // A learner who presses Hint again and again must get there: no hint may undo the one before it.
+    const random = seeded(13);
+    for (let i = 0; i < 400; i += 1) {
+      let cube = apply(solvedCube(2), scramble(2, random));
+      let turns = 0;
+      for (let guard = 0; guard < 40 && !isSolved(cube); guard += 1) {
+        const next = hint(cube)!;
+        expect(next.moves.length, `2x2 #${i}`).toBeGreaterThan(0);
+        cube = apply(cube, next.moves);
+        turns += next.moves.length;
+      }
+      expect(isSolved(cube), `2x2 #${i} after ${turns} turns`).toBe(true);
+      expect(turns).toBeLessThan(200);
+    }
+  });
+
   it("carries on from wherever a learner has got to", () => {
     const random = seeded(9);
     for (let i = 0; i < 20; i += 1) {
