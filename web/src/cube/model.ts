@@ -1,5 +1,5 @@
 /**
- * The twisty cube, any size (2, 3 and 4 are used): its stickers, its moves and
+ * The twisty cube, any size (2 to 7 are used): its stickers, its moves and
  * the notation the lessons are written in.
  *
  * A cube is the colours of its stickers. Each sticker has a place (the cubie it
@@ -11,6 +11,8 @@
  * Faces and colours share their numbers: U white, R red, F green, D yellow,
  * L orange, B blue.
  */
+
+import { exoticOf } from "./exotic/registry";
 
 export const U = 0, R = 1, F = 2, D = 3, L = 4, B = 5;
 export const FACES = "URFDLB";
@@ -63,6 +65,7 @@ const keyOf = (at: Vec, normal: Vec): string => `${at[0]},${at[1]},${at[2]}|${no
 export function geometry(n: number): Geometry {
   const known = GEOMETRY.get(n);
   if (known) return known;
+  if (exoticOf(n)) throw new Error(`${n} is the code of a puzzle that is not a cube: it has no cube geometry`);
   const stickers: Sticker[] = [];
   const index = new Map<string, number>();
   for (let face = 0; face < 6; face += 1) {
@@ -110,11 +113,18 @@ export interface Move {
 const AXIS_OF: Record<string, [axis: number, positive: boolean]> = { R: [0, true], L: [0, false], U: [1, true], D: [1, false], F: [2, true], B: [2, false] };
 const range = (from: number, to: number): number[] => Array.from({ length: to - from }, (_, i) => from + i);
 
-/** Reads one move ("R", "U'", "F2", "Rw", "r", "3Rw", "2R", "M", "x") for a cube of size n; null when it is not one. */
+/**
+ * Reads one move ("R", "U'", "F2", "Rw", "r", "3Rw", "2R", "2-3R", "M", "x") for a cube of size n; null when it is not one.
+ * "3Rw" is the three layers from the right, "3R" the third layer alone, and "2-3R" the second and third without the outer one.
+ */
 export function parseMove(n: number, text: string): Move | null {
-  const match = /^(\d)?([URFDLBurfdlbMESxyz])(w)?(2'|'|2)?$/.exec(text);
+  const other = exoticOf(n);
+  // A puzzle that is not a cube has no layers to name: only "is this one of its moves?" is answered.
+  if (other) return other.isMove(text) ? { axis: 0, layers: [], turns: 1, whole: other.isSpin(text) } : null;
+  const match = /^(?:(\d)-)?(\d)?([URFDLBurfdlbMESxyz])(w)?(2'|'|2)?$/.exec(text);
   if (!match) return null;
-  const [, depth, letter, wide, suffix] = match;
+  const [, first, depth, letter, wide, suffix] = match;
+  if (first && (!depth || wide || !/[URFDLB]/.test(letter) || Number(first) < 2 || Number(depth) <= Number(first))) return null;
   const quarter = suffix === "2" || suffix === "2'" ? 2 : suffix === "'" ? 3 : 1;
   if ("xyz".includes(letter)) {
     if (depth || wide) return null;
@@ -130,12 +140,15 @@ export function parseMove(n: number, text: string): Move | null {
   const [axis, positive] = AXIS_OF[letter.toUpperCase()];
   let count = 1;
   let from = 0;
-  if (wide || lower) {
+  if (first) {
+    from = Number(first) - 1; // "2-3R": those layers, and not the outer one
+    count = Number(depth) - from;
+  } else if (wide || lower) {
     count = depth ? Number(depth) : 2;
   } else if (depth) {
     from = Number(depth) - 1; // "2R": the second layer alone
   }
-  if (from + count > n || (n === 2 && count > 1)) return null;
+  if (count < 1 || from + count > n || (n === 2 && count > 1)) return null;
   const layers = range(from, from + count).map((layer) => (positive ? layer : n - 1 - layer));
   return { axis, layers, turns: positive ? quarter : 4 - quarter, whole: false };
 }
@@ -156,7 +169,7 @@ export function nameOfTurn(n: number, axis: number, layer: number, turns: number
   return layer < n / 2 ? `${layer + 1}${near}${mark(turns === 1)}` : `${n - layer}${far}${mark(turns === 3)}`;
 }
 
-/** True for a turn of the whole cube. */
+/** True for a turn of the whole cube (x, y, z; no other puzzle here writes a move with those letters first). */
 export const isSpin = (move: string): boolean => "xyz".includes(move[0]);
 
 /** Splits an algorithm into its moves; brackets and line breaks are only for the eye. */
@@ -164,14 +177,19 @@ export function tokens(alg: string): string[] {
   return alg.replace(/[()[\],]/g, " ").split(/\s+/).filter(Boolean);
 }
 
-export function invertMove(move: string): string {
+export function invertMove(move: string, n?: number): string {
+  const other = n === undefined ? undefined : exoticOf(n);
+  if (other) return other.invertMove(move);
   if (move.endsWith("2") || move.endsWith("2'")) return move.replace(/2'$/, "2");
   return move.endsWith("'") ? move.slice(0, -1) : `${move}'`;
 }
 
-/** The algorithm that undoes this one. */
-export function invert(alg: string): string {
-  return tokens(alg).reverse().map(invertMove).join(" ");
+/** The algorithm that undoes this one. `n` matters only for a puzzle that is not a cube, whose turns are undone differently. */
+export function invert(alg: string, n?: number): string {
+  return tokens(alg)
+    .reverse()
+    .map((move) => invertMove(move, n))
+    .join(" ");
 }
 
 /** An algorithm said several times over. */
@@ -237,6 +255,8 @@ export interface Cube {
 }
 
 export function solvedCube(n: number): Cube {
+  const other = exoticOf(n);
+  if (other) return other.solved();
   const s = new Uint8Array(6 * n * n);
   for (let i = 0; i < s.length; i += 1) s[i] = Math.floor(i / (n * n));
   return { n, s, frame: Uint8Array.from([0, 1, 2, 3, 4, 5]) };
@@ -255,8 +275,20 @@ function frameTurn(text: string): Uint8Array {
   return from;
 }
 
+/** True when this move can be made from here. On a cube every move always can; a Square-1's slash cannot cut through a piece. */
+export function canTurn(cube: Cube, move: string): boolean {
+  const other = exoticOf(cube.n);
+  return other ? other.isMove(move) && other.turn(cube, move) !== null : parseMove(cube.n, move) !== null;
+}
+
 /** The cube after one move. The cube given is left as it was. */
 export function turn(cube: Cube, move: string): Cube {
+  const other = exoticOf(cube.n);
+  if (other) {
+    const after = other.turn(cube, move);
+    if (!after) throw new Error(`"${move}" cannot be made from here`);
+    return after;
+  }
   const from = permOf(cube.n, move);
   const s = new Uint8Array(cube.s.length);
   for (let i = 0; i < s.length; i += 1) s[i] = cube.s[from[i]];
@@ -277,6 +309,8 @@ export function apply(cube: Cube, alg: string | readonly string[]): Cube {
 
 /** True when every side shows one colour, however the cube is held. */
 export function isSolved(cube: Cube): boolean {
+  const other = exoticOf(cube.n);
+  if (other) return other.isSolved(cube);
   const area = cube.n * cube.n;
   for (let face = 0; face < 6; face += 1) {
     for (let i = 1; i < area; i += 1) if (cube.s[face * area + i] !== cube.s[face * area]) return false;
@@ -316,21 +350,31 @@ export function seeded(seed: number): () => number {
   };
 }
 
-export const SCRAMBLE_LENGTH: Record<number, number> = { 2: 11, 3: 22, 4: 40 };
+/** The sizes of cube the school has. */
+export const SIZES: readonly number[] = [2, 3, 4, 5, 6, 7];
+
+export const SCRAMBLE_LENGTH: Record<number, number> = { 2: 11, 3: 22, 4: 40, 5: 60, 6: 80, 7: 100 };
 
 /** Random moves that mix the cube well; no move repeats the side of the one before it. */
 export function scramble(n: number, random: () => number = Math.random, length = SCRAMBLE_LENGTH[n] ?? 25): string {
+  const other = exoticOf(n);
+  if (other) return other.scramble(random, SCRAMBLE_LENGTH[n]);
   // A 2x2 needs only three sides: turning the opposite one is the same as turning the cube.
   const sides = n === 2 ? ["U", "R", "F"] : ["U", "D", "R", "L", "F", "B"];
-  if (n >= 4) sides.push("Uw", "Rw", "Fw");
+  // Every inner layer has to turn apart from its neighbours somewhere, or the pieces between them never mix:
+  // two layers together on a 4x4 and a 5x5, and three as well on a 6x6 and a 7x7.
+  for (let depth = 2; depth <= Math.floor(n / 2); depth += 1) {
+    const mark = depth === 2 ? "" : String(depth);
+    sides.push(`${mark}Uw`, `${mark}Rw`, `${mark}Fw`);
+  }
   const moves: string[] = [];
   let last = "";
   let before = "";
   while (moves.length < length) {
     const side = sides[Math.floor(random() * sides.length)];
-    const axis = AXIS_OF[side[0]][0];
+    const axis = AXIS_OF[side.replace(/^\d/, "")[0]][0];
     // Not the same side twice running, and not a third move on one axis (R L R is two moves, not three).
-    if (side === last || (last && before && AXIS_OF[last[0]][0] === axis && AXIS_OF[before[0]][0] === axis)) continue;
+    if (side === last || (last && before && AXIS_OF[last.replace(/^\d/, "")[0]][0] === axis && AXIS_OF[before.replace(/^\d/, "")[0]][0] === axis)) continue;
     moves.push(side + ["", "'", "2"][Math.floor(random() * 3)]);
     before = last;
     last = side;

@@ -30,7 +30,7 @@ Luật chơi, máy tự viết, tìm kiếm cây cho cờ vây, bàn cờ và qu
 
 ## Trường Rubik (Khối Vuông Chiến Binh)
 
-Mô hình khối, huấn luyện viên, khối 3D, 40 bài học, năm kỳ thi, huy hiệu và biểu tượng được viết mới trong dự án này
+Mô hình khối (kể cả Megaminx và Square-1), huấn luyện viên, khối 3D, 72 bài học, tám kỳ thi, huy hiệu và biểu tượng được viết mới trong dự án này
 (`web/src/cube/`), không dùng thư viện hay tài nguyên nào ngoài những thứ đã ghi ở trên (three.js, hai giọng giảng).
 Cách giải theo tầng, cách ghép tâm và cạnh của khối 4x4 và các công thức hai lần nhìn là kiến thức chung của cộng đồng
 người chơi; từng công thức được kiểm lại trên mô hình (`web/src/test/games/cube/`), không chép từ một nguồn riêng nào.

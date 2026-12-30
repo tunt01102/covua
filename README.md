@@ -5,7 +5,7 @@ hai quân hoá thành chiến binh và giao đấu, quân bị ăn là quân thu
 hai người một máy, hoặc hai máy cùng Wi-Fi.
 
 Cùng một ứng dụng còn có ba trò nữa để bé tự khám phá khi muốn: **[Cờ Tướng và Cờ Vây](#cờ-tướng-và-cờ-vây)**, dùng chung
-giao diện và tính năng với cờ vua, và **[Trường Rubik](#trường-rubik)** dạy xoay khối 2x2, 3x3, 4x4. Cờ vua là trò chính:
+giao diện và tính năng với cờ vua, và **[Trường Rubik](#trường-rubik)** dạy xoay khối từ 2x2 tới 7x7, Megaminx, Square-1 và khối Gương. Cờ vua là trò chính:
 ứng dụng luôn mở vào cờ vua, ba trò kia nằm ở hàng **Khám phá thêm** dưới menu.
 
 **Hướng dẫn sử dụng:** [Tiếng Việt](docs/HUONG-DAN-SU-DUNG.md) · [English](docs/USER-GUIDE.md)
@@ -215,12 +215,12 @@ chỉ dùng chung phần người chơi, danh hiệu, giọng cô giáo và hàn
 
 | Phòng | Nội dung |
 | --- | --- |
-| **Học** | 40 bài, năm phần: Làm quen (6), Khối 2x2 (6), Khối 3x3 (12), Khối 4x4 (8), Nâng cao (8). Giọng cô giáo Việt và Anh, mỗi bài tối đa 3 sao. |
-| **Luyện tập** | Xáo trộn khối 2x2, 3x3 hoặc 4x4, giải có tính giờ. Nút Gợi ý chỉ vài lượt tiếp theo theo đúng cách giải đã học. Ghi số lần giải, lần nhanh nhất, trung bình 5 lần. |
-| **Thi lấy chứng chỉ** | Năm kỳ thi: Tập sự, 2x2, 3x3, 4x4, Cao thủ. Vài bài nhỏ rồi một lần giải tính giờ, không gợi ý. Hạng Đồng, Bạc, Vàng theo thời gian; chứng chỉ lưu được thành ảnh. |
-| **Thành tích** | Danh hiệu, điểm, kỷ lục từng cỡ, chứng chỉ, 32 huy hiệu, tới 8 người chơi. |
+| **Học** | 72 bài, tám phần: Làm quen (6), Khối 2x2 (6), Khối 3x3 (12), Khối 4x4 (8), Nâng cao (8), Khối 5x5 (8), Megaminx (6), Chuyên gia (18: khối 6x6, 7x7, Square-1, khối Gương). Giọng cô giáo Việt và Anh, mỗi bài tối đa 3 sao. |
+| **Luyện tập** | Xáo trộn khối 2x2 tới 7x7, Megaminx, Square-1 hoặc khối Gương, giải có tính giờ. Nút Gợi ý chỉ vài lượt tiếp theo theo đúng cách giải đã học. Ghi số lần giải, lần nhanh nhất, trung bình 5 lần. |
+| **Thi lấy chứng chỉ** | Tám kỳ thi: Tập sự, 2x2, 3x3, 4x4, Cao thủ, 5x5, Megaminx, Chuyên gia (6x6). Vài bài nhỏ rồi một lần giải tính giờ, không gợi ý. Hạng Đồng, Bạc, Vàng theo thời gian; chứng chỉ lưu được thành ảnh. |
+| **Thành tích** | Danh hiệu, điểm, kỷ lục từng khối, chứng chỉ, 41 huy hiệu, tới 8 người chơi. |
 
-Xoay khối bằng ba cách: kéo ngay trên khối, bấm nút, hoặc gõ chữ cái của mặt (giữ Shift để xoay ngược).
+Xoay khối bằng ba cách: kéo ngay trên khối, bấm nút, hoặc gõ chữ cái của mặt (giữ Shift để xoay ngược). Megaminx và Square-1 chỉ xoay bằng nút.
 
 Cách giải được dạy:
 
@@ -229,15 +229,25 @@ Cách giải được dạy:
 - **4x4:** ghép tâm, ghép cạnh đôi, giải như 3x3, cộng hai công thức cho lỗi lật cạnh và lỗi đổi chỗ hai cạnh.
 - **Nâng cao:** ghép cặp cho hai tầng đầu (F2L cơ bản), mặt vàng trong hai lần nhìn (10 công thức), đổi chỗ tầng cuối
   trong hai lần nhìn (6 công thức).
+- **5x5, 6x6, 7x7:** rút gọn về 3x3 như khối 4x4. Khối lẻ (5x5, 7x7) chỉ có lỗi parity ở cạnh cuối cùng khi ghép cạnh,
+  mỗi đôi mảnh cánh một lỗi; khối chẵn (6x6) có thêm hai lỗi của khối 4x4, viết lại cho hai lớp trong (`2-3R`).
+- **Megaminx** (`exotic/minx.ts`): chữ cái của mười hai mặt, rồi bốn công thức cho mặt cuối. Phần dưới giải như hai tầng
+  đầu của khối 3x3 và không có bài riêng.
+- **Square-1** (`exotic/sq1.ts`): nhát lật và khi nào bị chặn, đưa khối về hình lập phương, đổi chỗ cạnh và góc, lỗi parity.
+- **Khối Gương:** chính là khối 3x3 vẽ một màu, mỗi mảnh một độ dày (`view3d.ts`, `skin: "mirror"`); mọi công thức 3x3 dùng được.
 
 Không công thức nào được tin theo trí nhớ. Khối được mô phỏng bằng hình học (`model.ts`), và test kiểm:
 
 - mỗi bước của mỗi bài: thế ban đầu chưa đạt yêu cầu, và các lượt cô làm mẫu đạt được yêu cầu (`lessons.test.ts`);
 - mỗi công thức làm đúng điều bài học nói, không phá phần đã xong;
 - "huấn luyện viên" (`coach.ts`) giải 300 khối 2x2, 150 khối 3x3 và 60 khối 4x4 đã ghép tâm, cạnh (có cả hai lỗi riêng)
-  chỉ bằng các công thức trong bài (`coach.test.ts`). Chính nó cho gợi ý trong phòng luyện tập.
+  chỉ bằng các công thức trong bài (`coach.test.ts`), và các khối 5x5, 6x6, 7x7 đã ghép tâm, cạnh (`big.test.ts`).
+  Chính nó cho gợi ý trong phòng luyện tập;
+- mọi lượt xoay mà bài học hay bài thi yêu cầu đều có nút bấm (`big.test.ts`);
+- các công thức của Megaminx và Square-1 được đo trên mô hình: di chuyển đúng những mảnh nào, lặp mấy lần thì về cũ
+  (`minx.test.ts`, `sq1.test.ts`). Mô hình Square-1 chưa được đối chiếu với một khối thật.
 
-Giới hạn: với khối 4x4 chưa ghép xong tâm và cạnh, huấn luyện viên chỉ nói đang ở chặng nào chứ không chỉ từng lượt.
+Giới hạn: với khối 4x4 trở lên chưa ghép xong tâm và cạnh, huấn luyện viên chỉ nói đang ở chặng nào chứ không chỉ từng lượt. Megaminx và Square-1 không có huấn luyện viên. Bài Megaminx không dạy phần dưới từng bước. "Khối biến thể hình học" hiện chỉ có khối Gương.
 
 "Rubik" là cách gọi quen thuộc của khối lập phương xoay; tên ứng dụng và mã nguồn dùng tên riêng (Khối Vuông Chiến Binh, `cube`).
 
@@ -257,11 +267,11 @@ Mỗi bộ kiểm dưới đây điều khiển **ứng dụng đã đóng gói*
 | `desktop/test/suite.mjs` | Mở vào cờ vua; cờ vua đi được và máy đáp; bấm sang từng trò rồi quay về trong cùng cửa sổ; tên người chơi đi theo; nhạc và giọng dùng chung tới được từng trò; mỗi trò có LAN riêng |
 | `desktop/test/packaged-app.mjs`, `duel-in-app.mjs` | Cờ vua: hiển thị, mô hình, âm thanh, Stockfish, hoạt cảnh giao đấu, tạo phòng, tìm phòng qua mDNS, vào phòng bằng địa chỉ (chỉ chạy trên macOS) |
 | `desktop/test/packaged-games.mjs` | Cờ tướng, cờ vây: máy mạnh nhất, hết ván, một bài học, một vòng giải và phân tích, giọng nói, ván LAN giữa hai bản ứng dụng |
-| `desktop/test/cube.mjs` | Trường Rubik: học bằng phím, nút và kéo khối; xoay sai bị trả lại; gợi ý; giải 2x2 có và không có gợi ý; thi đỗ và bỏ thi; chứng chỉ lưu được; **học hết cả 40 bài chỉ bằng nút bấm**; giọng hai ngôn ngữ; còn nguyên sau khi mở lại |
+| `desktop/test/cube.mjs` | Trường Rubik: học bằng phím, nút và kéo khối; xoay sai bị trả lại; gợi ý; giải 2x2 có và không có gợi ý; thi đỗ và bỏ thi; chứng chỉ lưu được; **học hết cả 72 bài chỉ bằng nút bấm**; đặt từng khối mới (7x7, Megaminx, Square-1, khối Gương) lên bàn, xoay và xáo; giọng hai ngôn ngữ; còn nguyên sau khi mở lại |
 
 Chưa kiểm: máy Windows có card đồ hoạ (máy kiểm trên GitHub vẽ bằng bộ xử lý, 1–2 hình mỗi giây); một máy Mac chơi LAN với
 một máy Windows; tự tìm phòng LAN qua mDNS ở cờ tướng và cờ vây; Mac chip Intel. Giọng tiếng Việt của bài học Rubik mới được máy
-nghe lại và đối chiếu chữ (345/359 câu khớp, 14 câu lệch do cách đọc chữ cái R, w và vài từ), chưa có người nghe duyệt.
+nghe lại và đối chiếu chữ (345/359 câu khớp, 14 câu lệch do cách đọc chữ cái R, w và vài từ), chưa có người nghe duyệt. Giọng của 156 câu thêm sau đó (khối 5x5 tới 7x7, Megaminx, Square-1, khối Gương) chưa được đối chiếu lại như vậy.
 
 ## Phát triển
 

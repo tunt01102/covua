@@ -79,7 +79,7 @@ Their menus are the same as in chess: five computer levels, two players, LAN, sh
 
 ## 5. The Cube School
 
-It teaches the 2x2, 3x3 and 4x4 cubes from the very first turn. The front page has four rooms.
+It teaches every cube from the 2x2 to the 7x7, the Megaminx, the Square-1 and the Mirror cube, from the very first turn. The front page has four rooms.
 
 ![The front page of the Cube School](media/cube-home.jpg)
 
@@ -94,11 +94,15 @@ The pictures in this guide show the app in Vietnamese, the language it starts in
 | Keyboard | Type the letter of a side; hold **Shift** for the other way. `x`, `y`, `z` turn the whole cube. On the 3x3, `M`, `E`, `S` turn the middle layer. |
 | The 3x3 | Three buttons above the row choose: one layer, two layers together (`Rw`), or the middle layer (`M`, `E`, `S`). Only the Advanced part needs the last two. |
 | The 4x4 | Three buttons above choose: one layer, two layers together (`Rw`), or the inner layer alone (`2R`). |
+| The 5x5, 6x6, 7x7 | More buttons: three layers together (`3Rw`), the third or fourth layer alone (`3R`, `4R`), and inner layers without the outer one (`2-3R`). |
+| The Megaminx | Each side has its letter written on it (`U`, `F`, `R`, `L`, `BR`, `BL` in the upper half; `D`, `DR`, `DL`... in the lower half). Press that side's button; one turn is a fifth of the way round. `y` turns the whole puzzle. It is turned with the buttons only. |
+| The Square-1 | Five buttons: the top layer and the bottom layer (one step at a time, either way) and `/`, which flips the right half. The line on top is green when the flip can be made and red when it would cut through a corner piece. |
+| The Mirror cube | Turned like a 3x3. It has no colours: each piece has its own thickness, and a turn changes the shape. |
 | Looking around | Drag on the empty space around the cube. The round-arrow button (or a double click) returns to the first view. |
 
 ### Learn
 
-40 lessons in five parts, each with a spoken teacher and up to 3 stars.
+72 lessons in eight parts, each with a spoken teacher and up to 3 stars.
 
 | Part | Lessons | What it covers |
 | --- | --- | --- |
@@ -107,8 +111,11 @@ The pictures in this guide show the app in Vietnamese, the language it starts in
 | The 3x3 | 12 | The seven stages of solving by layers: white cross, white corners, middle layer, yellow cross, matching the yellow edges, placing the corners, turning them. |
 | The 4x4 | 8 | Building centres, pairing edges, solving it like a 3x3, and the two cases only a 4x4 has. |
 | Advanced | 8 | Pairs for the first two layers, the yellow side in two looks, moving the last layer, finger tricks. |
+| The 5x5 | 8 | Centres of nine, edges of three, the parity case of the last edge, solving it like a 3x3. |
+| Megaminx | 6 | The twelve sides and their letters, the magic four on a Megaminx, four algorithms for the last side (the star, three edges, three corners, turning corners). |
+| Expert | 18 | The 6x6 (6 lessons: centres, edges of four, every parity case), the 7x7 (5), the Square-1 (4: the flip, back to a cube shape, swaps, parity), the Mirror cube (3). |
 
-![The school: five parts, their lessons and stars](media/cube-school.jpg)
+![The school: its parts, their lessons and stars](media/cube-school.jpg)
 
 ![A lesson: the turn to make glows on the cube and on its button](media/cube-lesson.gif)
 
@@ -123,25 +130,27 @@ teacher's voice on and off.
 
 ### Practise
 
-Choose a size and press **Mix**. The clock starts with your first turn and stops when the cube is solved.
+Choose a puzzle (2x2 to 7x7, Megaminx, Square-1 or Mirror cube) and press **Mix**. The clock starts with your first turn and stops when the cube is solved.
 
 ![A 2x2 solved by following the coach's hints](media/cube-practice.gif)
 
-- **Hint** shows the next few turns of the method taught in the lessons. On a 4x4 the coach shows single turns once
-  centres and edges are built; before that it only names the stage.
+- **Hint** shows the next few turns of the method taught in the lessons. On a 4x4 or larger the coach shows single turns
+  once centres and edges are built; before that it only names the stage. The Mirror cube has hints like a 3x3 ("white" is
+  its thinnest layer, "yellow" its thickest). The Megaminx and the Square-1 have no hints in the practice room: they are
+  taught by their lessons.
 - A solve with hints counts and earns points, but sets no time record.
 - The panel on the left keeps the number of solves, the best time and the average of the last five.
 
 ### Examinations
 
-Five of them: **Novice, 2x2, 3x3, 4x4, Master**. Each is a few short tasks and then one timed solve.
+Eight of them: **Novice, 2x2, 3x3, 4x4, Master, 5x5, Megaminx, Expert** (the 6x6). Each is a few short tasks and then one timed solve. In the Megaminx examination the solve starts with the eleven lower sides done: only the last side is to be finished.
 
 | The examination hall | A certificate |
 | --- | --- |
 | ![The examination hall](media/cube-exams.jpg) | ![A certificate](media/cube-certificate.jpg) |
 
 - No hints, and no turn lights up.
-- A few wrong attempts are allowed in the tasks (3 or 4); more than that fails.
+- A few wrong attempts are allowed in the tasks (3 to 5); more than that fails.
 - **Bronze, silver or gold** goes by the time of the solve. You may sit an examination as often as you like; the best grade is kept.
 - Before it starts, the app asks for **the name to write on the certificate**. On passing, the certificate is shown;
   **Save the certificate as a picture** writes an image file you can print.
@@ -153,15 +162,18 @@ Five of them: **Novice, 2x2, 3x3, 4x4, Master**. Each is a few short tasks and t
 | 3x3 | 5 min | 10 min | 20 min |
 | 4x4 | 15 min | 30 min | 60 min |
 | Master | 2 min | 4 min | 8 min |
+| 5x5 | 25 min | 60 min | 2 h |
+| Megaminx | 8 min | 20 min | 60 min |
+| Expert (6x6) | 50 min | 2 h | 4 h |
 
 ### Achievements
 
 ![The trophy room](media/cube-trophies.jpg)
 
-Title and points, the records for each size, the certificates held (click one to see and save it again), 32 badges
+Title and points, the records for each puzzle, the certificates held (click one to see and save it again), 41 badges
 (held ones are lit, the others say how to earn them), and the players: rename, or add up to 8.
 
-Points: 3 for each lesson star; 4, 8 or 16 for a solve without hints (2x2, 3x3, 4x4), half of that with hints, and
+Points: 3 for each lesson star; 4, 8, 16, 28, 44 or 64 for a solve without hints (2x2 to 7x7), 40 for a Megaminx, 30 for a Square-1, 12 for a Mirror cube; half of that with hints, and
 10 more for the first solve of each size; 20, 35 or 50 for a bronze, silver or gold certificate.
 
 ## 6. Language and sound

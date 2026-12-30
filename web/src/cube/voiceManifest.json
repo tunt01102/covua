@@ -225,6 +225,142 @@
         "hash": "5c075198",
         "seconds": 3.95
       },
+      "lesson.five-as-three.intro": {
+        "hash": "40f8b5b2",
+        "seconds": 16.54
+      },
+      "lesson.five-as-three.s1": {
+        "hash": "ab9b8e2b",
+        "seconds": 5.3
+      },
+      "lesson.five-as-three.s2": {
+        "hash": "f01f59f0",
+        "seconds": 5.07
+      },
+      "lesson.five-centres-middle.intro": {
+        "hash": "80a5849c",
+        "seconds": 16.56
+      },
+      "lesson.five-centres-middle.s1": {
+        "hash": "9fe528c2",
+        "seconds": 5.93
+      },
+      "lesson.five-centres-middle.s2": {
+        "hash": "99d76c9a",
+        "seconds": 4.16
+      },
+      "lesson.five-centres.intro": {
+        "hash": "ad0f7410",
+        "seconds": 12.58
+      },
+      "lesson.five-centres.s1": {
+        "hash": "217719cf",
+        "seconds": 3.97
+      },
+      "lesson.five-centres.s2": {
+        "hash": "ea6a34a5",
+        "seconds": 5.83
+      },
+      "lesson.five-centres.s3": {
+        "hash": "8c1ccc90",
+        "seconds": 5.7
+      },
+      "lesson.five-meet.intro": {
+        "hash": "420552f5",
+        "seconds": 16.16
+      },
+      "lesson.five-meet.s1": {
+        "hash": "ddf1be64",
+        "seconds": 2.52
+      },
+      "lesson.five-meet.s2": {
+        "hash": "779053e5",
+        "seconds": 3.24
+      },
+      "lesson.five-meet.s3": {
+        "hash": "67026418",
+        "seconds": 3.47
+      },
+      "lesson.five-meet.s4": {
+        "hash": "51159eff",
+        "seconds": 2.94
+      },
+      "lesson.five-meet.s5": {
+        "hash": "e04499ee",
+        "seconds": 4.67
+      },
+      "lesson.five-meet.s6": {
+        "hash": "aa11216a",
+        "seconds": 2.6
+      },
+      "lesson.five-meet.s7": {
+        "hash": "44d65809",
+        "seconds": 2.41
+      },
+      "lesson.five-meet.s8": {
+        "hash": "c508fffa",
+        "seconds": 2.84
+      },
+      "lesson.five-pair-last.intro": {
+        "hash": "34104f74",
+        "seconds": 10.01
+      },
+      "lesson.five-pair-last.s1": {
+        "hash": "3ebde17a",
+        "seconds": 10.33
+      },
+      "lesson.five-pair-last.s2": {
+        "hash": "34d089f1",
+        "seconds": 3.17
+      },
+      "lesson.five-pair.intro": {
+        "hash": "ce2070e3",
+        "seconds": 16.22
+      },
+      "lesson.five-pair.s1": {
+        "hash": "71e8d76c",
+        "seconds": 6.1
+      },
+      "lesson.five-pair.s2": {
+        "hash": "0f137832",
+        "seconds": 5.11
+      },
+      "lesson.five-parity.intro": {
+        "hash": "d4c9b2e4",
+        "seconds": 22.92
+      },
+      "lesson.five-parity.s1": {
+        "hash": "a20467c3",
+        "seconds": 5.43
+      },
+      "lesson.five-parity.s2": {
+        "hash": "9c9824e8",
+        "seconds": 2.73
+      },
+      "lesson.five-parity.s3": {
+        "hash": "b4af1c89",
+        "seconds": 5.34
+      },
+      "lesson.five-parity.s4": {
+        "hash": "c54aa197",
+        "seconds": 5.34
+      },
+      "lesson.five-solve.intro": {
+        "hash": "dd092641",
+        "seconds": 9.7
+      },
+      "lesson.five-solve.s1": {
+        "hash": "ca9e7b40",
+        "seconds": 5.47
+      },
+      "lesson.five-solve.s2": {
+        "hash": "c531c367",
+        "seconds": 3.42
+      },
+      "lesson.five-solve.s3": {
+        "hash": "9d85a2e8",
+        "seconds": 4.92
+      },
       "lesson.four-meet.intro": {
         "hash": "031a5468",
         "seconds": 13.24
@@ -292,6 +428,202 @@
       "lesson.magic.s2": {
         "hash": "1106102e",
         "seconds": 7.95
+      },
+      "lesson.minx-around.intro": {
+        "hash": "e06d3468",
+        "seconds": 15.64
+      },
+      "lesson.minx-around.s1": {
+        "hash": "ee726bc0",
+        "seconds": 1.87
+      },
+      "lesson.minx-around.s2": {
+        "hash": "2d9bc4fd",
+        "seconds": 1.72
+      },
+      "lesson.minx-around.s3": {
+        "hash": "8490822a",
+        "seconds": 2.77
+      },
+      "lesson.minx-around.s4": {
+        "hash": "2c5d479f",
+        "seconds": 1.68
+      },
+      "lesson.minx-around.s5": {
+        "hash": "2db56a85",
+        "seconds": 2.63
+      },
+      "lesson.minx-around.s6": {
+        "hash": "68e995f6",
+        "seconds": 2.35
+      },
+      "lesson.minx-around.s7": {
+        "hash": "2085b0e4",
+        "seconds": 3.78
+      },
+      "lesson.minx-around.s8": {
+        "hash": "c3ec7297",
+        "seconds": 2.96
+      },
+      "lesson.minx-corners.intro": {
+        "hash": "88493f38",
+        "seconds": 18.14
+      },
+      "lesson.minx-corners.s1": {
+        "hash": "7ba67175",
+        "seconds": 3.19
+      },
+      "lesson.minx-corners.s2": {
+        "hash": "d01b00a1",
+        "seconds": 3.61
+      },
+      "lesson.minx-corners.s3": {
+        "hash": "d0600baf",
+        "seconds": 3.64
+      },
+      "lesson.minx-corners.s4": {
+        "hash": "d4e5eb0c",
+        "seconds": 3.49
+      },
+      "lesson.minx-edges.intro": {
+        "hash": "dc1bbb23",
+        "seconds": 13.09
+      },
+      "lesson.minx-edges.s1": {
+        "hash": "e127f536",
+        "seconds": 2.58
+      },
+      "lesson.minx-edges.s2": {
+        "hash": "bdf67af3",
+        "seconds": 3.3
+      },
+      "lesson.minx-edges.s3": {
+        "hash": "3b0bf9b3",
+        "seconds": 3.66
+      },
+      "lesson.minx-magic.intro": {
+        "hash": "923c3c90",
+        "seconds": 16.98
+      },
+      "lesson.minx-magic.s1": {
+        "hash": "9b2b3977",
+        "seconds": 3.72
+      },
+      "lesson.minx-magic.s2": {
+        "hash": "bb37ea1f",
+        "seconds": 2.79
+      },
+      "lesson.minx-magic.s3": {
+        "hash": "45f2930d",
+        "seconds": 4.73
+      },
+      "lesson.minx-magic.s4": {
+        "hash": "e6479699",
+        "seconds": 4.86
+      },
+      "lesson.minx-magic.s5": {
+        "hash": "2b00d2d0",
+        "seconds": 4.39
+      },
+      "lesson.minx-meet.intro": {
+        "hash": "dc7a11e4",
+        "seconds": 15.26
+      },
+      "lesson.minx-meet.s1": {
+        "hash": "eed88d5f",
+        "seconds": 2.58
+      },
+      "lesson.minx-meet.s2": {
+        "hash": "2d5b9726",
+        "seconds": 2.14
+      },
+      "lesson.minx-meet.s3": {
+        "hash": "ae6d0fe0",
+        "seconds": 2.27
+      },
+      "lesson.minx-meet.s4": {
+        "hash": "15c6c874",
+        "seconds": 2.35
+      },
+      "lesson.minx-meet.s5": {
+        "hash": "c8cf6bcc",
+        "seconds": 2.2
+      },
+      "lesson.minx-meet.s6": {
+        "hash": "5baa2409",
+        "seconds": 2.1
+      },
+      "lesson.minx-meet.s7": {
+        "hash": "63a079b2",
+        "seconds": 2.27
+      },
+      "lesson.minx-meet.s8": {
+        "hash": "ab6407ab",
+        "seconds": 2.1
+      },
+      "lesson.minx-star.intro": {
+        "hash": "836b344d",
+        "seconds": 13.91
+      },
+      "lesson.minx-star.s1": {
+        "hash": "fcedfc37",
+        "seconds": 6.79
+      },
+      "lesson.minx-star.s2": {
+        "hash": "5e7ab46a",
+        "seconds": 2.35
+      },
+      "lesson.mirror-layers.intro": {
+        "hash": "3c63a452",
+        "seconds": 16.23
+      },
+      "lesson.mirror-layers.s1": {
+        "hash": "803fc3fb",
+        "seconds": 6.08
+      },
+      "lesson.mirror-layers.s2": {
+        "hash": "b62a64ba",
+        "seconds": 5.59
+      },
+      "lesson.mirror-meet.intro": {
+        "hash": "f91fac3f",
+        "seconds": 15.93
+      },
+      "lesson.mirror-meet.s1": {
+        "hash": "6d12c63a",
+        "seconds": 3.11
+      },
+      "lesson.mirror-meet.s2": {
+        "hash": "44a76df2",
+        "seconds": 1.47
+      },
+      "lesson.mirror-meet.s3": {
+        "hash": "85c24a96",
+        "seconds": 1.15
+      },
+      "lesson.mirror-meet.s4": {
+        "hash": "c1fbd5e5",
+        "seconds": 3.17
+      },
+      "lesson.mirror-meet.s5": {
+        "hash": "32f1ed66",
+        "seconds": 6.94
+      },
+      "lesson.mirror-top.intro": {
+        "hash": "aaa39d23",
+        "seconds": 13.28
+      },
+      "lesson.mirror-top.s1": {
+        "hash": "84c4cdff",
+        "seconds": 5.93
+      },
+      "lesson.mirror-top.s2": {
+        "hash": "73db7263",
+        "seconds": 3.43
+      },
+      "lesson.mirror-top.s3": {
+        "hash": "329d8d89",
+        "seconds": 7.11
       },
       "lesson.more-letters.intro": {
         "hash": "261610df",
@@ -485,6 +817,206 @@
         "hash": "709e3e75",
         "seconds": 2.71
       },
+      "lesson.seven-as-three.intro": {
+        "hash": "090b20a3",
+        "seconds": 11.64
+      },
+      "lesson.seven-as-three.s1": {
+        "hash": "534ed9fb",
+        "seconds": 4.1
+      },
+      "lesson.seven-as-three.s2": {
+        "hash": "a359465c",
+        "seconds": 4.39
+      },
+      "lesson.seven-centres.intro": {
+        "hash": "de1dadd5",
+        "seconds": 13.15
+      },
+      "lesson.seven-centres.s1": {
+        "hash": "0ce70769",
+        "seconds": 5.38
+      },
+      "lesson.seven-centres.s2": {
+        "hash": "04f39d73",
+        "seconds": 5.21
+      },
+      "lesson.seven-centres.s3": {
+        "hash": "11297d9a",
+        "seconds": 5.72
+      },
+      "lesson.seven-edges.intro": {
+        "hash": "4b928ee4",
+        "seconds": 14.01
+      },
+      "lesson.seven-edges.s1": {
+        "hash": "2fc8292c",
+        "seconds": 5
+      },
+      "lesson.seven-edges.s2": {
+        "hash": "39fcf5a8",
+        "seconds": 4.31
+      },
+      "lesson.seven-edges.s3": {
+        "hash": "1b1faafb",
+        "seconds": 4.02
+      },
+      "lesson.seven-meet.intro": {
+        "hash": "0739cf12",
+        "seconds": 13.55
+      },
+      "lesson.seven-meet.s1": {
+        "hash": "77db2de8",
+        "seconds": 2.39
+      },
+      "lesson.seven-meet.s2": {
+        "hash": "7d2302c5",
+        "seconds": 2.6
+      },
+      "lesson.seven-meet.s3": {
+        "hash": "dd14ca3e",
+        "seconds": 2.58
+      },
+      "lesson.seven-meet.s4": {
+        "hash": "13e46b47",
+        "seconds": 3.43
+      },
+      "lesson.seven-meet.s5": {
+        "hash": "b6b207c4",
+        "seconds": 2.35
+      },
+      "lesson.seven-meet.s6": {
+        "hash": "1f0a33b1",
+        "seconds": 2.86
+      },
+      "lesson.seven-parity.intro": {
+        "hash": "8915cd88",
+        "seconds": 16.75
+      },
+      "lesson.seven-parity.s1": {
+        "hash": "b0878cec",
+        "seconds": 5
+      },
+      "lesson.seven-parity.s2": {
+        "hash": "e6a47703",
+        "seconds": 2.63
+      },
+      "lesson.seven-parity.s3": {
+        "hash": "4e6efd68",
+        "seconds": 3.76
+      },
+      "lesson.six-centres.intro": {
+        "hash": "e1f2ecfe",
+        "seconds": 15.7
+      },
+      "lesson.six-centres.s1": {
+        "hash": "9344d892",
+        "seconds": 4.14
+      },
+      "lesson.six-centres.s2": {
+        "hash": "b188ec79",
+        "seconds": 5.8
+      },
+      "lesson.six-centres.s3": {
+        "hash": "b456fbd2",
+        "seconds": 6.62
+      },
+      "lesson.six-centres.s4": {
+        "hash": "56bee315",
+        "seconds": 4.01
+      },
+      "lesson.six-edges.intro": {
+        "hash": "1189d2d3",
+        "seconds": 16.84
+      },
+      "lesson.six-edges.s1": {
+        "hash": "01ccce05",
+        "seconds": 6.77
+      },
+      "lesson.six-edges.s2": {
+        "hash": "e3e1f31d",
+        "seconds": 7.03
+      },
+      "lesson.six-edges.s3": {
+        "hash": "b316783e",
+        "seconds": 5.57
+      },
+      "lesson.six-meet.intro": {
+        "hash": "3201b5c0",
+        "seconds": 20.82
+      },
+      "lesson.six-meet.s1": {
+        "hash": "dd14ca3e",
+        "seconds": 2.58
+      },
+      "lesson.six-meet.s2": {
+        "hash": "13e46b47",
+        "seconds": 3.43
+      },
+      "lesson.six-meet.s3": {
+        "hash": "b6b207c4",
+        "seconds": 2.35
+      },
+      "lesson.six-meet.s4": {
+        "hash": "1f0a33b1",
+        "seconds": 2.86
+      },
+      "lesson.six-meet.s5": {
+        "hash": "f8368abd",
+        "seconds": 4.42
+      },
+      "lesson.six-meet.s6": {
+        "hash": "0c5c1c6d",
+        "seconds": 3.36
+      },
+      "lesson.six-meet.s7": {
+        "hash": "e4ea0081",
+        "seconds": 2.63
+      },
+      "lesson.six-meet.s8": {
+        "hash": "56eaf3b6",
+        "seconds": 3.03
+      },
+      "lesson.six-parity-flip.intro": {
+        "hash": "cb480968",
+        "seconds": 17.21
+      },
+      "lesson.six-parity-flip.s1": {
+        "hash": "918e8d7c",
+        "seconds": 5.26
+      },
+      "lesson.six-parity-flip.s2": {
+        "hash": "75291be4",
+        "seconds": 2.77
+      },
+      "lesson.six-parity-flip.s3": {
+        "hash": "0632f7fd",
+        "seconds": 3.47
+      },
+      "lesson.six-parity-swap.intro": {
+        "hash": "08c2d62d",
+        "seconds": 11.26
+      },
+      "lesson.six-parity-swap.s1": {
+        "hash": "d76ed4fa",
+        "seconds": 4.5
+      },
+      "lesson.six-parity-swap.s2": {
+        "hash": "45ed46dc",
+        "seconds": 3.85
+      },
+      "lesson.six-wings.intro": {
+        "hash": "d391cd6f",
+        "seconds": 14.79
+      },
+      "lesson.six-wings.s1": {
+        "hash": "f1444abb",
+        "seconds": 4.62
+      },
+      "lesson.six-wings.s2": {
+        "hash": "b7ed9d5b",
+        "seconds": 4.02
+      },
       "lesson.spin.intro": {
         "hash": "5a7d8916",
         "seconds": 7.24
@@ -504,6 +1036,98 @@
       "lesson.spin.s4": {
         "hash": "f2dbb0bc",
         "seconds": 2.39
+      },
+      "lesson.sq1-meet.intro": {
+        "hash": "5859022c",
+        "seconds": 18.06
+      },
+      "lesson.sq1-meet.s1": {
+        "hash": "80cf37e6",
+        "seconds": 2.52
+      },
+      "lesson.sq1-meet.s2": {
+        "hash": "8a0e878d",
+        "seconds": 1.78
+      },
+      "lesson.sq1-meet.s3": {
+        "hash": "20e3780a",
+        "seconds": 1.36
+      },
+      "lesson.sq1-meet.s4": {
+        "hash": "1064c26c",
+        "seconds": 1.87
+      },
+      "lesson.sq1-meet.s5": {
+        "hash": "62b393c9",
+        "seconds": 4.25
+      },
+      "lesson.sq1-meet.s6": {
+        "hash": "4ff6670f",
+        "seconds": 1.49
+      },
+      "lesson.sq1-meet.s7": {
+        "hash": "59830db8",
+        "seconds": 3.11
+      },
+      "lesson.sq1-meet.s8": {
+        "hash": "233e4f1d",
+        "seconds": 3.55
+      },
+      "lesson.sq1-meet.s9": {
+        "hash": "d1f8ab24",
+        "seconds": 3.76
+      },
+      "lesson.sq1-parity.intro": {
+        "hash": "77351951",
+        "seconds": 18.04
+      },
+      "lesson.sq1-parity.s1": {
+        "hash": "4cff8fff",
+        "seconds": 5.26
+      },
+      "lesson.sq1-parity.s2": {
+        "hash": "8263ebd6",
+        "seconds": 3.93
+      },
+      "lesson.sq1-parity.s3": {
+        "hash": "9ff84f5a",
+        "seconds": 4.08
+      },
+      "lesson.sq1-shape.intro": {
+        "hash": "c5468982",
+        "seconds": 16.79
+      },
+      "lesson.sq1-shape.s1": {
+        "hash": "0bc52e4b",
+        "seconds": 3.28
+      },
+      "lesson.sq1-shape.s2": {
+        "hash": "9a98b703",
+        "seconds": 6.52
+      },
+      "lesson.sq1-shape.s3": {
+        "hash": "8be33f72",
+        "seconds": 3.19
+      },
+      "lesson.sq1-shape.s4": {
+        "hash": "bfb9b8d3",
+        "seconds": 2.92
+      },
+      "lesson.sq1-swaps.intro": {
+        "hash": "a4d76eb4",
+        "seconds": 14.9
+      },
+      "lesson.sq1-swaps.s1": {
+        "hash": "f4b34939",
+        "seconds": 4.14
+      },
+      "lesson.sq1-swaps.s2": {
+        "hash": "2711bc5f",
+        "seconds": 4.71
+      },
+      "lesson.sq1-swaps.s3": {
+        "hash": "ecc12a5a",
+        "seconds": 8.58
       },
       "lesson.three-solve.intro": {
         "hash": "4501f2a4",
@@ -967,6 +1591,142 @@
         "hash": "13729df5",
         "seconds": 5.12
       },
+      "lesson.five-as-three.intro": {
+        "hash": "215c6578",
+        "seconds": 21.7
+      },
+      "lesson.five-as-three.s1": {
+        "hash": "d2bf7617",
+        "seconds": 6.8
+      },
+      "lesson.five-as-three.s2": {
+        "hash": "02ef741a",
+        "seconds": 7.9
+      },
+      "lesson.five-centres-middle.intro": {
+        "hash": "da17a869",
+        "seconds": 20.42
+      },
+      "lesson.five-centres-middle.s1": {
+        "hash": "9b5733a5",
+        "seconds": 8.49
+      },
+      "lesson.five-centres-middle.s2": {
+        "hash": "7ed7441e",
+        "seconds": 7.27
+      },
+      "lesson.five-centres.intro": {
+        "hash": "4e92c716",
+        "seconds": 16.6
+      },
+      "lesson.five-centres.s1": {
+        "hash": "38d398df",
+        "seconds": 5
+      },
+      "lesson.five-centres.s2": {
+        "hash": "2abd2172",
+        "seconds": 7.6
+      },
+      "lesson.five-centres.s3": {
+        "hash": "b5ebc7e1",
+        "seconds": 8.05
+      },
+      "lesson.five-meet.intro": {
+        "hash": "57ebf45b",
+        "seconds": 21.97
+      },
+      "lesson.five-meet.s1": {
+        "hash": "423c49ce",
+        "seconds": 3.92
+      },
+      "lesson.five-meet.s2": {
+        "hash": "b60aa4e3",
+        "seconds": 4.75
+      },
+      "lesson.five-meet.s3": {
+        "hash": "02949f63",
+        "seconds": 5.45
+      },
+      "lesson.five-meet.s4": {
+        "hash": "7d0dc975",
+        "seconds": 4.42
+      },
+      "lesson.five-meet.s5": {
+        "hash": "fe4af580",
+        "seconds": 5.42
+      },
+      "lesson.five-meet.s6": {
+        "hash": "3ae98315",
+        "seconds": 3.75
+      },
+      "lesson.five-meet.s7": {
+        "hash": "1a6be206",
+        "seconds": 3.67
+      },
+      "lesson.five-meet.s8": {
+        "hash": "a029f9ed",
+        "seconds": 4.37
+      },
+      "lesson.five-pair-last.intro": {
+        "hash": "840b8c7a",
+        "seconds": 12.25
+      },
+      "lesson.five-pair-last.s1": {
+        "hash": "ecf975fa",
+        "seconds": 11.65
+      },
+      "lesson.five-pair-last.s2": {
+        "hash": "e524f975",
+        "seconds": 4.42
+      },
+      "lesson.five-pair.intro": {
+        "hash": "9bf0abec",
+        "seconds": 20.1
+      },
+      "lesson.five-pair.s1": {
+        "hash": "1346f88d",
+        "seconds": 6.95
+      },
+      "lesson.five-pair.s2": {
+        "hash": "da83215b",
+        "seconds": 6.67
+      },
+      "lesson.five-parity.intro": {
+        "hash": "4fba819c",
+        "seconds": 27.52
+      },
+      "lesson.five-parity.s1": {
+        "hash": "2db822ed",
+        "seconds": 7.3
+      },
+      "lesson.five-parity.s2": {
+        "hash": "c0064c4a",
+        "seconds": 3.52
+      },
+      "lesson.five-parity.s3": {
+        "hash": "6215ba1c",
+        "seconds": 6.42
+      },
+      "lesson.five-parity.s4": {
+        "hash": "f882c959",
+        "seconds": 7.22
+      },
+      "lesson.five-solve.intro": {
+        "hash": "db863054",
+        "seconds": 12.95
+      },
+      "lesson.five-solve.s1": {
+        "hash": "0e7f573d",
+        "seconds": 8.24
+      },
+      "lesson.five-solve.s2": {
+        "hash": "c4799d41",
+        "seconds": 5.4
+      },
+      "lesson.five-solve.s3": {
+        "hash": "271cd898",
+        "seconds": 6.72
+      },
       "lesson.four-meet.intro": {
         "hash": "afe35b14",
         "seconds": 18.5
@@ -1034,6 +1794,202 @@
       "lesson.magic.s2": {
         "hash": "f5078e01",
         "seconds": 10.55
+      },
+      "lesson.minx-around.intro": {
+        "hash": "2b3e27dc",
+        "seconds": 21.07
+      },
+      "lesson.minx-around.s1": {
+        "hash": "8f1aaafc",
+        "seconds": 3.2
+      },
+      "lesson.minx-around.s2": {
+        "hash": "b436d92c",
+        "seconds": 2.72
+      },
+      "lesson.minx-around.s3": {
+        "hash": "5c63e306",
+        "seconds": 3.82
+      },
+      "lesson.minx-around.s4": {
+        "hash": "ad3151f2",
+        "seconds": 2.75
+      },
+      "lesson.minx-around.s5": {
+        "hash": "cd9270e8",
+        "seconds": 4.62
+      },
+      "lesson.minx-around.s6": {
+        "hash": "3234beed",
+        "seconds": 3.55
+      },
+      "lesson.minx-around.s7": {
+        "hash": "f72fbbed",
+        "seconds": 5.35
+      },
+      "lesson.minx-around.s8": {
+        "hash": "60003e4b",
+        "seconds": 4.1
+      },
+      "lesson.minx-corners.intro": {
+        "hash": "7d80fde5",
+        "seconds": 21.65
+      },
+      "lesson.minx-corners.s1": {
+        "hash": "d3cab50b",
+        "seconds": 4.45
+      },
+      "lesson.minx-corners.s2": {
+        "hash": "c658e2af",
+        "seconds": 5.6
+      },
+      "lesson.minx-corners.s3": {
+        "hash": "db073b2b",
+        "seconds": 4.8
+      },
+      "lesson.minx-corners.s4": {
+        "hash": "c3fa6098",
+        "seconds": 4.17
+      },
+      "lesson.minx-edges.intro": {
+        "hash": "cad41f27",
+        "seconds": 16.87
+      },
+      "lesson.minx-edges.s1": {
+        "hash": "c2f5a802",
+        "seconds": 3.42
+      },
+      "lesson.minx-edges.s2": {
+        "hash": "ba49eaf3",
+        "seconds": 3.45
+      },
+      "lesson.minx-edges.s3": {
+        "hash": "fe17b012",
+        "seconds": 5.85
+      },
+      "lesson.minx-magic.intro": {
+        "hash": "119cf658",
+        "seconds": 21.65
+      },
+      "lesson.minx-magic.s1": {
+        "hash": "26eadb87",
+        "seconds": 4.3
+      },
+      "lesson.minx-magic.s2": {
+        "hash": "76b9378f",
+        "seconds": 3.27
+      },
+      "lesson.minx-magic.s3": {
+        "hash": "5a5ff677",
+        "seconds": 6.22
+      },
+      "lesson.minx-magic.s4": {
+        "hash": "b675d924",
+        "seconds": 6.45
+      },
+      "lesson.minx-magic.s5": {
+        "hash": "15ac7389",
+        "seconds": 4.7
+      },
+      "lesson.minx-meet.intro": {
+        "hash": "0fcdf103",
+        "seconds": 18.75
+      },
+      "lesson.minx-meet.s1": {
+        "hash": "ce65edb6",
+        "seconds": 4.05
+      },
+      "lesson.minx-meet.s2": {
+        "hash": "7fd7b2bd",
+        "seconds": 3.02
+      },
+      "lesson.minx-meet.s3": {
+        "hash": "03d8fc2f",
+        "seconds": 2.75
+      },
+      "lesson.minx-meet.s4": {
+        "hash": "b529e727",
+        "seconds": 3.47
+      },
+      "lesson.minx-meet.s5": {
+        "hash": "a4c4675b",
+        "seconds": 3.62
+      },
+      "lesson.minx-meet.s6": {
+        "hash": "e89b5330",
+        "seconds": 3.35
+      },
+      "lesson.minx-meet.s7": {
+        "hash": "049e7321",
+        "seconds": 3.7
+      },
+      "lesson.minx-meet.s8": {
+        "hash": "a8e3afb7",
+        "seconds": 3.32
+      },
+      "lesson.minx-star.intro": {
+        "hash": "5dabd4db",
+        "seconds": 18.12
+      },
+      "lesson.minx-star.s1": {
+        "hash": "1f34e1f1",
+        "seconds": 8.12
+      },
+      "lesson.minx-star.s2": {
+        "hash": "16c73a80",
+        "seconds": 3.65
+      },
+      "lesson.mirror-layers.intro": {
+        "hash": "531574a9",
+        "seconds": 20.45
+      },
+      "lesson.mirror-layers.s1": {
+        "hash": "cffd0bd9",
+        "seconds": 6.85
+      },
+      "lesson.mirror-layers.s2": {
+        "hash": "6793ae08",
+        "seconds": 8.27
+      },
+      "lesson.mirror-meet.intro": {
+        "hash": "bc136082",
+        "seconds": 20.6
+      },
+      "lesson.mirror-meet.s1": {
+        "hash": "5795a34d",
+        "seconds": 4.35
+      },
+      "lesson.mirror-meet.s2": {
+        "hash": "28b8acb9",
+        "seconds": 2.17
+      },
+      "lesson.mirror-meet.s3": {
+        "hash": "c6523c67",
+        "seconds": 2.25
+      },
+      "lesson.mirror-meet.s4": {
+        "hash": "ccb588f5",
+        "seconds": 3.67
+      },
+      "lesson.mirror-meet.s5": {
+        "hash": "23735cf8",
+        "seconds": 6.87
+      },
+      "lesson.mirror-top.intro": {
+        "hash": "cef2e2e2",
+        "seconds": 19.1
+      },
+      "lesson.mirror-top.s1": {
+        "hash": "41935fc5",
+        "seconds": 7.52
+      },
+      "lesson.mirror-top.s2": {
+        "hash": "7406f23e",
+        "seconds": 5.17
+      },
+      "lesson.mirror-top.s3": {
+        "hash": "f36f1a2d",
+        "seconds": 8.82
       },
       "lesson.more-letters.intro": {
         "hash": "2589069e",
@@ -1227,6 +2183,206 @@
         "hash": "ce98b7fc",
         "seconds": 3.2
       },
+      "lesson.seven-as-three.intro": {
+        "hash": "f4c36d46",
+        "seconds": 14.5
+      },
+      "lesson.seven-as-three.s1": {
+        "hash": "1f88ae07",
+        "seconds": 4.95
+      },
+      "lesson.seven-as-three.s2": {
+        "hash": "4ceb34fb",
+        "seconds": 6.45
+      },
+      "lesson.seven-centres.intro": {
+        "hash": "22dd321a",
+        "seconds": 16.97
+      },
+      "lesson.seven-centres.s1": {
+        "hash": "2b6a0de1",
+        "seconds": 7.75
+      },
+      "lesson.seven-centres.s2": {
+        "hash": "9c235f09",
+        "seconds": 6.77
+      },
+      "lesson.seven-centres.s3": {
+        "hash": "770d66b7",
+        "seconds": 7.65
+      },
+      "lesson.seven-edges.intro": {
+        "hash": "ef79f90d",
+        "seconds": 18.15
+      },
+      "lesson.seven-edges.s1": {
+        "hash": "58d6fcf9",
+        "seconds": 7.12
+      },
+      "lesson.seven-edges.s2": {
+        "hash": "463d7f28",
+        "seconds": 4.45
+      },
+      "lesson.seven-edges.s3": {
+        "hash": "3afc3380",
+        "seconds": 5.95
+      },
+      "lesson.seven-meet.intro": {
+        "hash": "55cf8ba3",
+        "seconds": 18.55
+      },
+      "lesson.seven-meet.s1": {
+        "hash": "4388164c",
+        "seconds": 4.14
+      },
+      "lesson.seven-meet.s2": {
+        "hash": "d56c9402",
+        "seconds": 3.7
+      },
+      "lesson.seven-meet.s3": {
+        "hash": "de1f916b",
+        "seconds": 4.42
+      },
+      "lesson.seven-meet.s4": {
+        "hash": "48aac75e",
+        "seconds": 5.27
+      },
+      "lesson.seven-meet.s5": {
+        "hash": "fa07aaa0",
+        "seconds": 3.92
+      },
+      "lesson.seven-meet.s6": {
+        "hash": "13598ac5",
+        "seconds": 4.39
+      },
+      "lesson.seven-parity.intro": {
+        "hash": "09d4f102",
+        "seconds": 20.7
+      },
+      "lesson.seven-parity.s1": {
+        "hash": "3ef80bb2",
+        "seconds": 8.4
+      },
+      "lesson.seven-parity.s2": {
+        "hash": "e45121d2",
+        "seconds": 3.75
+      },
+      "lesson.seven-parity.s3": {
+        "hash": "3c4d1216",
+        "seconds": 5.3
+      },
+      "lesson.six-centres.intro": {
+        "hash": "517d13a9",
+        "seconds": 21.6
+      },
+      "lesson.six-centres.s1": {
+        "hash": "05e239a5",
+        "seconds": 5.97
+      },
+      "lesson.six-centres.s2": {
+        "hash": "ca5c012b",
+        "seconds": 7.72
+      },
+      "lesson.six-centres.s3": {
+        "hash": "f98f6026",
+        "seconds": 9.42
+      },
+      "lesson.six-centres.s4": {
+        "hash": "33a6ed99",
+        "seconds": 6.57
+      },
+      "lesson.six-edges.intro": {
+        "hash": "d668f02a",
+        "seconds": 20.42
+      },
+      "lesson.six-edges.s1": {
+        "hash": "533225dc",
+        "seconds": 8.87
+      },
+      "lesson.six-edges.s2": {
+        "hash": "a686be5a",
+        "seconds": 9.37
+      },
+      "lesson.six-edges.s3": {
+        "hash": "1718082d",
+        "seconds": 7.5
+      },
+      "lesson.six-meet.intro": {
+        "hash": "5fc3609d",
+        "seconds": 24.67
+      },
+      "lesson.six-meet.s1": {
+        "hash": "de1f916b",
+        "seconds": 4.42
+      },
+      "lesson.six-meet.s2": {
+        "hash": "48aac75e",
+        "seconds": 5.27
+      },
+      "lesson.six-meet.s3": {
+        "hash": "fa07aaa0",
+        "seconds": 3.92
+      },
+      "lesson.six-meet.s4": {
+        "hash": "13598ac5",
+        "seconds": 4.39
+      },
+      "lesson.six-meet.s5": {
+        "hash": "686a57dc",
+        "seconds": 6.52
+      },
+      "lesson.six-meet.s6": {
+        "hash": "f1e82f42",
+        "seconds": 4.72
+      },
+      "lesson.six-meet.s7": {
+        "hash": "2daeea85",
+        "seconds": 3.95
+      },
+      "lesson.six-meet.s8": {
+        "hash": "80d84aa8",
+        "seconds": 4.85
+      },
+      "lesson.six-parity-flip.intro": {
+        "hash": "f3d4dcc6",
+        "seconds": 21.2
+      },
+      "lesson.six-parity-flip.s1": {
+        "hash": "32d8b551",
+        "seconds": 6.85
+      },
+      "lesson.six-parity-flip.s2": {
+        "hash": "cb0d3917",
+        "seconds": 4.27
+      },
+      "lesson.six-parity-flip.s3": {
+        "hash": "70eb85ee",
+        "seconds": 4.6
+      },
+      "lesson.six-parity-swap.intro": {
+        "hash": "cd585f87",
+        "seconds": 15.22
+      },
+      "lesson.six-parity-swap.s1": {
+        "hash": "460ffb9c",
+        "seconds": 6.2
+      },
+      "lesson.six-parity-swap.s2": {
+        "hash": "549d62cf",
+        "seconds": 5.07
+      },
+      "lesson.six-wings.intro": {
+        "hash": "64c74f6d",
+        "seconds": 19.85
+      },
+      "lesson.six-wings.s1": {
+        "hash": "d3481054",
+        "seconds": 8
+      },
+      "lesson.six-wings.s2": {
+        "hash": "f2afb012",
+        "seconds": 5.62
+      },
       "lesson.spin.intro": {
         "hash": "f34a4571",
         "seconds": 8.87
@@ -1246,6 +2402,98 @@
       "lesson.spin.s4": {
         "hash": "b47be077",
         "seconds": 3.8
+      },
+      "lesson.sq1-meet.intro": {
+        "hash": "2507ac42",
+        "seconds": 22.07
+      },
+      "lesson.sq1-meet.s1": {
+        "hash": "ae663681",
+        "seconds": 3.02
+      },
+      "lesson.sq1-meet.s2": {
+        "hash": "9a7f1204",
+        "seconds": 2.6
+      },
+      "lesson.sq1-meet.s3": {
+        "hash": "614dc201",
+        "seconds": 2.52
+      },
+      "lesson.sq1-meet.s4": {
+        "hash": "cae58e12",
+        "seconds": 2.77
+      },
+      "lesson.sq1-meet.s5": {
+        "hash": "92549e9b",
+        "seconds": 5.75
+      },
+      "lesson.sq1-meet.s6": {
+        "hash": "7e277de0",
+        "seconds": 2.67
+      },
+      "lesson.sq1-meet.s7": {
+        "hash": "0c5248bc",
+        "seconds": 3.75
+      },
+      "lesson.sq1-meet.s8": {
+        "hash": "2d49f883",
+        "seconds": 4.27
+      },
+      "lesson.sq1-meet.s9": {
+        "hash": "268a6d39",
+        "seconds": 4.05
+      },
+      "lesson.sq1-parity.intro": {
+        "hash": "b196a4f4",
+        "seconds": 23.47
+      },
+      "lesson.sq1-parity.s1": {
+        "hash": "a9dcb0bb",
+        "seconds": 7.02
+      },
+      "lesson.sq1-parity.s2": {
+        "hash": "56e176a1",
+        "seconds": 5.42
+      },
+      "lesson.sq1-parity.s3": {
+        "hash": "ae4115f6",
+        "seconds": 4.77
+      },
+      "lesson.sq1-shape.intro": {
+        "hash": "2213246e",
+        "seconds": 22.85
+      },
+      "lesson.sq1-shape.s1": {
+        "hash": "77a398f6",
+        "seconds": 3.67
+      },
+      "lesson.sq1-shape.s2": {
+        "hash": "d74d82c4",
+        "seconds": 7.8
+      },
+      "lesson.sq1-shape.s3": {
+        "hash": "a1d927d2",
+        "seconds": 3.92
+      },
+      "lesson.sq1-shape.s4": {
+        "hash": "076eb758",
+        "seconds": 4.64
+      },
+      "lesson.sq1-swaps.intro": {
+        "hash": "10ccb496",
+        "seconds": 19.82
+      },
+      "lesson.sq1-swaps.s1": {
+        "hash": "1d51f851",
+        "seconds": 5.5
+      },
+      "lesson.sq1-swaps.s2": {
+        "hash": "44c206f0",
+        "seconds": 6.85
+      },
+      "lesson.sq1-swaps.s3": {
+        "hash": "10503096",
+        "seconds": 11.2
       },
       "lesson.three-solve.intro": {
         "hash": "51fabec3",

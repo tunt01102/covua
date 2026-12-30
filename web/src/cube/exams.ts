@@ -7,7 +7,9 @@
  * There are no hints in an examination.
  */
 import type { Words } from "../core/progress";
-import { ADVANCED_ALGS, ALGS, namedAlg } from "./algs";
+import { ADVANCED_ALGS, ALGS, namedAlg, parityAlgs, wingParity } from "./algs";
+import { MEGAMINX } from "./exotic/kit";
+import { MINX_ALGS } from "./exotic/minx";
 import type { Goal, Level, Size } from "./lessonKit";
 import { invert, scramble, times, tokens } from "./model";
 import type { Grade } from "./store";
@@ -34,10 +36,24 @@ export interface Exam {
   seconds: Record<Grade, number>;
   /** Wrong attempts at the tasks allowed in all before the examination is failed. */
   slips: number;
+  /** Mixes the cube of the solve in its own way, where a full scramble would ask for more than the lessons taught. */
+  mix?: (random: () => number) => string;
 }
 
 const T = ALGS.twist;
 const caseOf = (say: Words, alg: string, goal: Goal, spare = 2): Task => ({ kind: "case", say, setup: `x2 ${invert(alg)}`, goal, within: tokens(alg).filter((move) => !"xyz".includes(move[0])).length + spare, alg });
+
+const SIX = parityAlgs(6);
+const PAIR_DEEP = "3Uw' R U R' 3Uw";
+
+const minxUndo = (alg: string): string => invert(alg, MEGAMINX);
+/** The last side of a Megaminx, upset by the four algorithms of the lessons said backwards, with the puzzle turned between them. */
+function minxLastSide(random: () => number): string {
+  const pool = [MINX_ALGS.star, MINX_ALGS.edges3, MINX_ALGS.corners3, MINX_ALGS.twist];
+  const parts: string[] = [];
+  for (let i = 0; i < 4; i += 1) parts.push(minxUndo(pool[(i + Math.floor(random() * 2)) % 4]), ["y", "y'", "y2", "U"][Math.floor(random() * 4)]);
+  return parts.join(" ");
+}
 
 const OLL = ADVANCED_ALGS.filter((entry) => entry.group === "oll" && entry.id !== "oll-dot");
 const PLL = ADVANCED_ALGS.filter((entry) => entry.group === "pll");
@@ -122,6 +138,57 @@ export const EXAMS: readonly Exam[] = [
     seconds: { bronze: 480, silver: 240, gold: 120 },
     slips: 3,
   },
+  {
+    id: "five",
+    level: "five",
+    size: 5,
+    title: { vi: "Chứng chỉ Khối 5x5", en: "5x5 Certificate" },
+    about: { vi: "Tâm chín mảnh, cạnh ba mảnh, lỗi parity và giải trọn khối", en: "Centres of nine, edges of three, parity, and a whole solve" },
+    tasks: [
+      { kind: "case", say: { vi: "Ghép lại hai tâm: thanh giữa của chúng đã đổi chỗ.", en: "Mend two centres: their middle bars have changed places." }, setup: invert("3R U 3R'"), goal: "centres", within: 5, alg: "3R U 3R'" },
+      { kind: "case", say: { vi: "Ghép cạnh ba mảnh đang chờ ở phía trước.", en: "Join the edge of three that is waiting at the front." }, setup: invert(ALGS.pair), goal: "paired", within: 7, alg: ALGS.pair },
+      { kind: "case", say: { vi: "Hai cạnh cuối cùng: ghép cả hai cùng lúc.", en: "The last two edges: join both at once." }, setup: invert(ALGS.pairLast), goal: "paired", within: 11, alg: ALGS.pairLast },
+      { kind: "perform", say: { vi: "Lỗi parity của khối 5x5: hãy làm công thức theo dòng ký hiệu.", en: "The parity case of the 5x5: do the algorithm as it is written." }, alg: wingParity(2), setup: `x2 ${wingParity(2)}` },
+    ],
+    solve: { kind: "solve", say: { vi: "Bây giờ hãy giải một khối 5x5 đã xáo trộn. Bài này rất dài: cứ bình tĩnh, đồng hồ chỉ chạy từ lượt xoay đầu tiên.", en: "Now solve a mixed 5x5. This is a very long task: stay calm, the clock starts only with your first turn." }, goal: "solved" },
+    seconds: { bronze: 7200, silver: 3600, gold: 1500 },
+    slips: 4,
+  },
+  {
+    id: "megaminx",
+    level: "megaminx",
+    size: 12,
+    title: { vi: "Chứng chỉ Megaminx", en: "Megaminx Certificate" },
+    about: { vi: "Đọc được mười hai mặt và làm được mặt cuối cùng", en: "Reading the twelve sides and finishing the last one" },
+    tasks: [
+      { kind: "perform", say: { vi: "Hãy xoay đúng theo dòng ký hiệu. Không có lượt nào sáng lên.", en: "Make the turns as they are written. Nothing lights up." }, alg: "R U BR' L2 DR", setup: "" },
+      { kind: "case", say: { vi: "Dựng lại ngôi sao: hai cạnh của mặt trên đang lật.", en: "Make the star again: two edges of the top are flipped." }, setup: minxUndo(MINX_ALGS.star), goal: "solved", within: 8, alg: MINX_ALGS.star },
+      { kind: "case", say: { vi: "Ba cạnh của ngôi sao đang lệch chỗ. Đưa chúng về.", en: "Three edges of the star are out of place. Bring them home." }, setup: minxUndo(MINX_ALGS.edges3), goal: "solved", within: 16, alg: MINX_ALGS.edges3 },
+      { kind: "case", say: { vi: "Ba góc của mặt trên đang lệch chỗ. Đưa chúng về.", en: "Three corners of the top are out of place. Bring them home." }, setup: minxUndo(MINX_ALGS.corners3), goal: "solved", within: 10, alg: MINX_ALGS.corners3 },
+      { kind: "perform", say: { vi: "Xoay hai góc tại chỗ: hãy làm công thức theo dòng ký hiệu.", en: "Turn two corners where they stand: do the algorithm as it is written." }, alg: MINX_ALGS.twist, setup: minxUndo(MINX_ALGS.twist) },
+    ],
+    solve: { kind: "solve", say: { vi: "Bài cuối: mười một mặt dưới đã xong, mặt cuối cùng bị xáo. Hãy hoàn thành khối Megaminx.", en: "The last task: the eleven lower sides are done and the last side is mixed. Finish the Megaminx." }, goal: "solved" },
+    seconds: { bronze: 3600, silver: 1200, gold: 480 },
+    slips: 4,
+    mix: minxLastSide,
+  },
+  {
+    id: "expert",
+    level: "expert",
+    size: 6,
+    title: { vi: "Chứng chỉ Chuyên gia", en: "Expert Certificate" },
+    about: { vi: "Mọi lỗi parity của khối 6x6, và giải trọn khối", en: "Every parity case of the 6x6, and a whole solve" },
+    tasks: [
+      { kind: "case", say: { vi: "Ghép lại tâm: hai thanh sát nhau đã lạc sang mặt khác.", en: "Mend the centres: two bars side by side have strayed to another side." }, setup: invert("2-3R U2 2-3R'"), goal: "centres", within: 5, alg: "2-3R U2 2-3R'" },
+      { kind: "case", say: { vi: "Ghép hai nửa của cạnh ở phía trước, bằng ba lớp trên.", en: "Join the two halves of the edge at the front, with three top layers." }, setup: invert(PAIR_DEEP), goal: "paired", within: 7, alg: PAIR_DEEP },
+      { kind: "case", say: { vi: "Lỗi parity khi ghép cạnh: hai mảnh trong của cạnh trước mặt trên nằm ngược.", en: "Parity while pairing: the two inner pieces of the front edge of the top are the wrong way round." }, setup: wingParity(3), goal: "paired", within: 17, alg: wingParity(3) },
+      { kind: "perform", say: { vi: "Lỗi lật cạnh của khối 6x6: hãy làm công thức theo dòng ký hiệu.", en: "The flipped edge of the 6x6: do the algorithm as it is written." }, alg: SIX.flip, setup: `x2 ${SIX.flip}` },
+      { kind: "perform", say: { vi: "Lỗi đổi chỗ hai cạnh của khối 6x6: hãy làm công thức theo dòng ký hiệu.", en: "The two swapped edges of the 6x6: do the algorithm as it is written." }, alg: SIX.swap, setup: `x2 ${invert(SIX.swap)}` },
+    ],
+    solve: { kind: "solve", say: { vi: "Bài cuối của Trường Rubik: giải một khối 6x6 đã xáo trộn. Không cần vội, chỉ cần không bỏ cuộc.", en: "The last task of the Cube School: solve a mixed 6x6. There is no hurry; just do not give up." }, goal: "solved" },
+    seconds: { bronze: 14400, silver: 7200, gold: 3000 },
+    slips: 5,
+  },
 ];
 
 export const examOf = (id: string): Exam => {
@@ -146,6 +213,6 @@ export function sitting(exam: Exam, random: () => number = Math.random): { tasks
     tasks = [];
     while (tasks.length < exam.draw) tasks.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
   }
-  const mix = exam.id === "novice" ? times(ALGS.sexy, 2 + Math.floor(random() * 3)) : scramble(exam.size, random);
+  const mix = exam.mix ? exam.mix(random) : exam.id === "novice" ? times(ALGS.sexy, 2 + Math.floor(random() * 3)) : scramble(exam.size, random);
   return { tasks, mix };
 }

@@ -10,7 +10,9 @@ import { RewardCard } from "../../ui/RewardCard";
 import { finishSolve } from "../awards";
 import { hint as coachHint, type CoachStage } from "../coach";
 import { centresBuilt, edgesPaired, progress, reduced, type Stage } from "../facts";
+import { exoticOf } from "../exotic/registry";
 import { apply, isSolved, isSpin, scramble, solvedCube, type Cube } from "../model";
+import { PUZZLES, type Puzzle } from "../puzzles";
 import { finished, follower, nextQuarter, take, type Follower } from "../play";
 import { averageOfFive, clock, sizeRecord, useRecord } from "../store";
 import { AlgLine, CubeTable, type TableHandle } from "./CubeTable";
@@ -36,13 +38,15 @@ export const COACH_NAME: Record<CoachStage, { vi: string; en: string }> = {
   topEdges: { vi: "Khớp cạnh vàng", en: "Match the yellow edges" },
   place: { vi: "Đặt góc vàng đúng chỗ", en: "Place the yellow corners" },
   twist: { vi: "Xoay góc vàng", en: "Turn the yellow corners" },
-  flipParity: { vi: "Lỗi lật cạnh của khối 4x4", en: "The flipped edge of the 4x4" },
-  swapParity: { vi: "Lỗi đổi chỗ hai cạnh của khối 4x4", en: "The two swapped edges of the 4x4" },
+  flipParity: { vi: "Lỗi lật cạnh của khối chẵn (4x4, 6x6)", en: "The flipped edge of an even cube (4x4, 6x6)" },
+  swapParity: { vi: "Lỗi đổi chỗ hai cạnh của khối chẵn (4x4, 6x6)", en: "The two swapped edges of an even cube (4x4, 6x6)" },
   build: { vi: "Ghép tâm rồi ghép cạnh", en: "Build the centres, then the edges" },
 };
 
 /** Where a cube stands, in words: for the practice room and the examinations. */
 export function standing(cube: Cube): string {
+  const other = exoticOf(cube.n);
+  if (other) return pick(other.standing(cube));
   if (isSolved(cube)) return pick(STAGE_NAME.solved);
   if (cube.n >= 4 && !reduced(cube)) {
     return pick({ vi: `Tâm đã ghép: ${centresBuilt(cube)}/6 · Cạnh đã ghép: ${edgesPaired(cube)}/12`, en: `Centres built: ${centresBuilt(cube)}/6 · Edges paired: ${edgesPaired(cube)}/12` });
@@ -54,7 +58,8 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
   useT();
   const profile = useActiveProfile();
   const record = useRecord(profile.id);
-  const [size, setSize] = useState(3);
+  const [puzzle, setPuzzle] = useState<Puzzle>(() => PUZZLES.find((entry) => entry.id === "3")!);
+  const size = puzzle.n;
   const [start, setStart] = useState<Cube>(() => solvedCube(3));
   const [status, setStatus] = useState<"free" | "ready" | "running" | "done">("free");
   const [ms, setMs] = useState(0);
@@ -63,10 +68,10 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
   const [where, setWhere] = useState(() => standing(solvedCube(3)));
   const [reward, setReward] = useState<Reward | null>(null);
   const table = useRef<TableHandle | null>(null);
-  const run = useRef({ began: 0, hints: 0, path: null as Follower | null, status: "free" as "free" | "ready" | "running" | "done", size: 3 });
+  const run = useRef({ began: 0, hints: 0, path: null as Follower | null, status: "free" as "free" | "ready" | "running" | "done", record: 3 });
 
   const put = (cube: Cube, next: "free" | "ready"): void => {
-    run.current = { began: 0, hints: 0, path: null, status: next, size: cube.n };
+    run.current = { ...run.current, began: 0, hints: 0, path: null, status: next };
     setStart(cube);
     setStatus(next);
     setMs(0);
@@ -76,9 +81,10 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
     setWhere(standing(cube));
   };
 
-  const pickSize = (next: number): void => {
-    setSize(next);
-    put(solvedCube(next), "free");
+  const pickPuzzle = (next: Puzzle): void => {
+    setPuzzle(next);
+    run.current.record = next.record;
+    put(solvedCube(next.n), "free");
   };
   const mix = (): void => put(apply(solvedCube(size), scramble(size)), "ready");
 
@@ -114,7 +120,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
       setStatus("done");
       setMs(took);
       audio.play("fanfare", 0.5);
-      setReward(finishSolve(state.size, took, state.hints));
+      setReward(finishSolve(state.record, took, state.hints));
     }
   }, []);
 
@@ -134,7 +140,9 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
     setLit(nextQuarter(state.path));
   };
 
-  const mine = sizeRecord(record, size);
+  const mine = sizeRecord(record, puzzle.record);
+  // The coach knows the cubes (the Mirror cube is one); the other puzzles have their lessons.
+  const coached = !exoticOf(size);
   const average = averageOfFive(mine);
 
   return (
@@ -146,10 +154,10 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
         <h2 className="mc-display text-2xl font-bold text-[#f4e3bd]">{pick({ vi: "Phòng luyện tập", en: "Practice Room" })}</h2>
         <div className="mc-rule my-3" />
 
-        <div className="mb-3 grid grid-cols-3 gap-2">
-          {[2, 3, 4].map((option) => (
-            <button key={option} type="button" className="mc-chip mc-tab" data-active={size === option} data-size={option} onClick={() => pickSize(option)}>
-              {option}x{option}
+        <div className="mb-3 grid grid-cols-3 gap-2" data-testid="practice-sizes">
+          {PUZZLES.map((option) => (
+            <button key={option.id} type="button" className="mc-chip mc-tab" data-active={puzzle.id === option.id} data-size={option.id} onClick={() => pickPuzzle(option)}>
+              {pick(option.name)}
             </button>
           ))}
         </div>
@@ -167,10 +175,10 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
           <button type="button" className="mc-btn mc-btn-primary flex items-center justify-center gap-1.5" data-testid="practice-mix" onClick={mix}>
             <Shuffle size={15} /> {pick({ vi: "Xáo trộn", en: "Mix" })}
           </button>
-          <button type="button" className="mc-btn flex items-center justify-center gap-1.5" data-testid="practice-hint" disabled={status === "done" || status === "free"} onClick={giveHint}>
+          <button type="button" className="mc-btn flex items-center justify-center gap-1.5" data-testid="practice-hint" disabled={status === "done" || status === "free" || !coached} title={coached ? undefined : pick({ vi: "Khối này học qua các bài trong Trường Rubik", en: "This puzzle is taught by its lessons in the Cube School" })} onClick={giveHint}>
             <Lightbulb size={15} /> {pick({ vi: "Gợi ý", en: "Hint" })}
           </button>
-          <button type="button" className="mc-btn col-span-2 flex items-center justify-center gap-1.5 text-[0.8rem]" onClick={() => put(solvedCube(size), "free")}>
+          <button type="button" className="mc-btn col-span-2 flex items-center justify-center gap-1.5 text-[0.8rem]" onClick={() => put(solvedCube(size), "free")} data-testid="practice-fresh">
             <RotateCcw size={14} /> {pick({ vi: "Khối mới chưa xáo", en: "A fresh, solved cube" })}
           </button>
         </div>
@@ -179,10 +187,15 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
           {tip ? (
             <div className="mb-3" data-testid="practice-tip" data-stage={tip.stage}>
               <p className="mc-display mb-1.5 text-[0.6rem] uppercase tracking-[0.24em] text-[#a89268]">{pick(COACH_NAME[tip.stage])}</p>
+              {puzzle.skin === "mirror" ? (
+                <p className="mb-1.5 text-[0.78rem] italic leading-snug text-[#9c8b6c]" data-testid="practice-mirror-note">
+                  {pick({ vi: "Ở khối Gương, \"trắng\" là lớp mỏng nhất và \"vàng\" là lớp dày nhất.", en: "On the Mirror cube, \"white\" is the thinnest layer and \"yellow\" the thickest." })}
+                </p>
+              ) : null}
               {tip.moves.length > 0 ? (
                 <AlgLine moves={tip.moves} at={tip.at} />
               ) : (
-                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh đôi của khối 4x4.", en: "I cannot show single turns at this stage. Look again at the lessons on centres and on pairing edges of the 4x4." })}</p>
+                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh của khối này.", en: "I cannot show single turns at this stage. Look again at the lessons on centres and on pairing edges of the 4x4." })}</p>
               )}
             </div>
           ) : null}
@@ -197,7 +210,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
           ) : null}
           <div className="mt-3 text-[0.86rem] leading-relaxed text-[#c5b28d]" data-testid="practice-record">
             <p className="mc-display mb-1 text-[0.6rem] uppercase tracking-[0.24em] text-[#a89268]">
-              {pick({ vi: "Thành tích", en: "Record" })} {size}x{size}
+              {pick({ vi: "Thành tích", en: "Record" })} {pick(puzzle.name)}
             </p>
             <p>
               {pick({ vi: "Số lần giải", en: "Solves" })}: {mine.solves} · {pick({ vi: "không gợi ý", en: "without hints" })}: {mine.clean}
@@ -210,7 +223,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
         </div>
       </aside>
       <main className="min-w-0 flex-1">
-        <CubeTable start={start} onInput={onInput} lit={lit} locked={status === "done"} onReady={(handle) => (table.current = handle)} />
+        <CubeTable key={`${puzzle.skin ?? "plain"}-${coached ? "cube" : size}`} skin={puzzle.skin} start={start} onInput={onInput} lit={lit} locked={status === "done"} onReady={(handle) => (table.current = handle)} />
       </main>
     </div>
   );

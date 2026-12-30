@@ -15,6 +15,7 @@ import { reduced } from "../facts";
 import { goalMet, stepPositions, type Lesson } from "../lessonKit";
 import { LESSONS } from "../lessons";
 import { apply, sameCube, tokens, type Cube } from "../model";
+import { puzzleOf } from "../puzzles";
 import { finished, follower, nextQuarter, take, type Follower } from "../play";
 import { AlgLine, CubeTable, type TableHandle } from "./CubeTable";
 
@@ -234,7 +235,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
           <VoiceButton />
         </div>
         <p className="mc-display text-[0.62rem] uppercase tracking-[0.28em] text-[#a89268]">
-          {pick({ vi: "Bước", en: "Step" })} {index + 1}/{lesson.steps.length} · {lesson.size}x{lesson.size}
+          {pick({ vi: "Bước", en: "Step" })} {index + 1}/{lesson.steps.length} · {pick(puzzleOf(lesson).name)}
         </p>
         <h2 className="mc-display mt-1 text-2xl font-bold text-[#f4e3bd]">{pick(lesson.title)}</h2>
         <div className="mc-rule my-3" />
@@ -267,11 +268,13 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
               {line ? (
                 <div className="mt-4">
                   <p className="mc-display mb-1.5 text-[0.6rem] uppercase tracking-[0.24em] text-[#a89268]">{following ? pick({ vi: "Các lượt xoay", en: "The turns" }) : pick({ vi: "Gợi ý", en: "Hint" })}</p>
-                  <AlgLine moves={line} at={at} />
+                  <AlgLine moves={line} at={at} n={lesson.size} />
                 </div>
               ) : null}
               <p className="mt-4 text-[0.82rem] italic leading-snug text-[#9c8b6c]">
-                {following
+                {following && (lesson.size > 7 || lesson.size < 2)
+                  ? pick({ vi: "Làm theo lượt đang sáng: bấm nút đang sáng ở dưới. Kéo trên khối để xoay góc nhìn.", en: "Follow the turn that is lit: press the lit button below. Drag on the puzzle to look around." })
+                  : following
                   ? pick({ vi: "Làm theo lượt đang sáng: kéo ngay trên khối, bấm nút, hoặc gõ chữ cái (giữ Shift để xoay ngược).", en: "Follow the turn that is lit: drag on the cube, press its button, or type its letter (hold Shift for the other way)." })
                   : pick({ vi: "Hãy tự tìm cách. Kéo ở khoảng trống để xoay góc nhìn.", en: "Find your own way. Drag on the empty space to look around." })}
               </p>
@@ -295,7 +298,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <CubeTable start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
+        <CubeTable key={`${lesson.skin ?? "plain"}-${lesson.size > 7 || lesson.size < 2 ? lesson.size : "cube"}`} skin={lesson.skin} start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
       </main>
     </div>
   );

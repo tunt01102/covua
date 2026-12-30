@@ -3,7 +3,9 @@
  * to be shown. The model is always up to date the moment a turn is asked for;
  * the picture follows, one turn after another, so quick fingers lose nothing.
  */
-import { apply, invertMove, parseMove, tokens, turn, type Cube } from "./model";
+import type { ExoticView } from "./exotic/kit";
+import { exoticViewFor } from "./exotic/views";
+import { apply, canTurn, invertMove, tokens, turn, type Cube } from "./model";
 import { CubeView, type CubeViewOptions } from "./view3d";
 
 export const TURN_MS = 170;
@@ -11,14 +13,15 @@ export const SHOW_MS = 430;
 
 export class Board {
   cube: Cube;
-  readonly view: CubeView;
+  /** The picture: of a cube, or of a puzzle that is not one (which has no stickers to ask about). */
+  readonly view: CubeView | ExoticView;
   private queue: Promise<void> = Promise.resolve();
   /** Raised by setCube: turns asked for before it are no longer drawn. */
   private epoch = 0;
 
   constructor(canvas: HTMLCanvasElement, cube: Cube, options?: CubeViewOptions) {
     this.cube = cube;
-    this.view = new CubeView(canvas, cube, options);
+    this.view = exoticViewFor(canvas, cube, options) ?? new CubeView(canvas, cube, options);
   }
 
   /** Puts another cube on the table at once. */
@@ -31,7 +34,7 @@ export class Board {
 
   /** Makes a move: true when it is a move of this cube. The picture catches up in its own time. */
   turn(move: string, ms = TURN_MS): boolean {
-    if (!parseMove(this.cube.n, move)) return false;
+    if (!canTurn(this.cube, move)) return false;
     const after = turn(this.cube, move);
     this.cube = after;
     const epoch = this.epoch;
@@ -41,7 +44,7 @@ export class Board {
 
   /** Makes a move and takes it straight back: what a wrong turn looks like. */
   refuse(move: string): void {
-    if (this.turn(move, TURN_MS * 0.8)) this.turn(invertMove(move), TURN_MS * 0.8);
+    if (this.turn(move, TURN_MS * 0.8)) this.turn(invertMove(move, this.cube.n), TURN_MS * 0.8);
   }
 
   /** Makes a run of moves; resolves when the last has been shown. */
