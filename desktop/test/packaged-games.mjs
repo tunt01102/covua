@@ -62,9 +62,11 @@ const spec = GAMES[GAME];
 if (!spec) throw new Error(`--game is one of: ${Object.keys(GAMES).join(", ")}`);
 
 const WINDOWS = process.platform === "win32";
-const packagedApp = option("--app") ?? path.join(DESKTOP, `dist-${GAME}`, WINDOWS ? `win-unpacked/${spec.name}.exe` : `mac-universal/${spec.name}.app`);
+// The games ship inside the one app (dist/, named after chess), which opens the game COVUA_GAME names.
+const SUITE = "Co Vua Chien Binh";
+const packagedApp = option("--app") ?? path.join(DESKTOP, "dist", WINDOWS ? `win-unpacked/${SUITE}.exe` : `mac-universal/${SUITE}.app`);
 const devElectron = path.join(DESKTOP, "node_modules/electron/dist", WINDOWS ? "electron.exe" : "Electron.app/Contents/MacOS/Electron");
-const EXECUTABLE = DEV ? devElectron : packagedApp.endsWith(".app") ? path.join(packagedApp, "Contents/MacOS", spec.name) : packagedApp;
+const EXECUTABLE = DEV ? devElectron : packagedApp.endsWith(".app") ? path.join(packagedApp, "Contents/MacOS", path.basename(packagedApp, ".app")) : packagedApp;
 const EVIDENCE = path.join(DESKTOP, "evidence", `${GAME}-${process.platform}${DEV ? "-dev" : ""}`);
 mkdirSync(EVIDENCE, { recursive: true });
 
@@ -108,7 +110,7 @@ async function findDrawing() {
 }
 
 async function launch(label) {
-  const env = { ...process.env, COVUA_GAME: DEV ? GAME : "" };
+  const env = { ...process.env, COVUA_GAME: GAME };
   delete env.ELECTRON_RUN_AS_NODE;
   const app = await _electron.launch({
     executablePath: EXECUTABLE,

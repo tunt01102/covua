@@ -23,3 +23,6 @@ desktop/dist-*
 # What the gate of the board games saw on this machine
 desktop/evidence/xiangqi-*
 desktop/evidence/go-*
+
+# What the gate of the whole app saw on this machine
+desktop/evidence/suite-*

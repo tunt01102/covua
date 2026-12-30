@@ -1,7 +1,9 @@
 // Cờ Vua Chiến Binh - Electron main process.
 //
 // Responsibilities:
-//   1. Serve the built web game over app://covua (see staticProtocol.js).
+//   1. Serve the built web games, each over its own origin: app://covua for
+//      chess, app://cotuong, app://covay... (see staticProtocol.js, products.js).
+//      Chess opens first; the page asks for another game through the preload.
 //   2. Own the window and the macOS menu.
 //   3. Host / discover same-Wi-Fi games (see lan.js) and expose that to the
 //      renderer through the contextIsolated preload (window.desktop.lan).
@@ -13,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { BrowserWindow, Menu, app, ipcMain, protocol, session, shell } from "electron";
 
 import { LanService } from "./lan.js";
-import { productOf } from "./products.js";
+import { PRODUCTS, productOf, productOfHost, resourceFolder } from "./products.js";
 import { synthNamedLine } from "./voice.js";
 import {
   APP_SCHEME,
@@ -22,32 +24,42 @@ import {
 } from "./staticProtocol.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** Which game this app is; `COVUA_GAME=go electron .` picks one in development. */
-const PRODUCT = productOf(
-  app.isPackaged ? JSON.parse(readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")).boardGame : process.env.COVUA_GAME,
-);
-const DISPLAY_NAME = PRODUCT.displayName;
-const APP_HOST = PRODUCT.host;
-const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+/** A package that names its game (`boardGame`) carries that game alone. */
+const PACKAGED_GAME = app.isPackaged ? JSON.parse(readFileSync(path.join(app.getAppPath(), "package.json"), "utf8")).boardGame : undefined;
+const ALONE = Boolean(PACKAGED_GAME);
+/** The game the window opens with: chess, unless `COVUA_GAME=go` asks for another (development and the gates). */
+const FIRST = productOf(ALONE ? PACKAGED_GAME : process.env.COVUA_GAME);
+/** The app's own name: that of chess, the main game, when it carries several. */
+const DISPLAY_NAME = ALONE ? FIRST.displayName : PRODUCTS.chess.displayName;
+const originOf = (product) => `${APP_SCHEME}://${product.host}`;
 
 /** Developer conveniences: always in `electron .`, opt-in for a packaged app. */
 const DEVTOOLS = !app.isPackaged || process.env.COVUA_DEVTOOLS === "1";
 
 // Packaged: web/dist is copied to Contents/Resources/web, and ../server/*.js
 // is copied into the asar as /server (see electron-builder.yml).
-const WEB_ROOT = process.env.COVUA_WEB_ROOT
-  ? path.resolve(process.env.COVUA_WEB_ROOT)
-  : app.isPackaged
-    ? path.join(process.resourcesPath, "web")
-    : path.resolve(HERE, "../../web", PRODUCT.webDist);
+function webRootOf(product) {
+  if (process.env.COVUA_WEB_ROOT && product === FIRST) return path.resolve(process.env.COVUA_WEB_ROOT);
+  return app.isPackaged
+    ? path.join(process.resourcesPath, resourceFolder(product, ALONE))
+    : path.resolve(HERE, "../../web", product.webDist);
+}
+/** The games this app can show: every one whose files it carries. */
+const GAMES = (ALONE ? [FIRST] : Object.values(PRODUCTS)).filter(
+  (product) => product === FIRST || existsSync(path.join(webRootOf(product), "index.html")),
+);
 const SERVER_DIR = app.isPackaged ? path.resolve(HERE, "../server") : path.resolve(HERE, "../../server");
+
+/** Top-level folders of a game's files that are the same in every game. */
+const SHARED_FOLDERS = ["audio", "voice-model"];
 
 protocol.registerSchemesAsPrivileged([APP_SCHEME_PRIVILEGES]);
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
-/** @type {LanService | null} */
-let lan = null;
+/** One LAN service per game, made when its page first asks: each has its own rules, mDNS type and port. */
+/** @type {Map<string, Promise<LanService>>} */
+const lans = new Map();
 
 function log(line) {
   console.log(line);
@@ -55,7 +67,7 @@ function log(line) {
 
 // ------------------------------------------------------------------------ LAN
 
-async function createLanService() {
+async function createLanService(PRODUCT) {
   const load = (file) => import(pathToFileURL(path.join(SERVER_DIR, file)).href);
   const [{ startRelay }, { lanAddresses }, { PROTOCOL_VERSION }, rules, bonjourModule] = await Promise.all([
     load("relay.js"),
@@ -77,17 +89,33 @@ async function createLanService() {
   });
 }
 
+function lanOf(product) {
+  if (!lans.has(product.id)) lans.set(product.id, createLanService(product));
+  return lans.get(product.id);
+}
+
+/** Closes every relay and withdraws every advertisement. */
+async function disposeLans() {
+  const open = [...lans.values()];
+  await Promise.all(open.map((service) => service.then((lan) => lan.dispose()).catch(() => {})));
+}
+
 /**
- * True for a URL inside the game's own origin. Node's `URL.origin` is "null"
- * for custom schemes, so compare scheme and host instead.
+ * The game a URL belongs to, or null for anything outside the app. Node's
+ * `URL.origin` is "null" for custom schemes, so compare scheme and host instead.
  */
-function isAppUrl(value) {
+function gameOfUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST;
+    const product = url.protocol === `${APP_SCHEME}:` ? productOfHost(url.host) : null;
+    return product && GAMES.includes(product) ? product : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function isAppUrl(value) {
+  return gameOfUrl(value) !== null;
 }
 
 function isTrustedSender(event) {
@@ -100,23 +128,45 @@ function registerLanIpc() {
   const handle = (channel, fn) => {
     ipcMain.handle(channel, async (event, payload) => {
       if (!isTrustedSender(event)) throw new Error("Blocked: untrusted sender.");
+      // The page's own address says which game is asking.
+      const lan = await lanOf(gameOfUrl(event.senderFrame.url)).catch((error) => {
+        console.error("[desktop] LAN play could not be initialised", error);
+        return null;
+      });
       if (!lan) throw new Error("LAN play is unavailable.");
-      return fn(payload, event);
+      return fn(lan, payload, event);
     });
   };
 
-  handle("lan:startHost", () => lan.startHost());
-  handle("lan:announce", (room) => lan.announce(room ?? {}));
-  handle("lan:unannounce", () => lan.unannounce());
-  handle("lan:stopHost", () => lan.stopHost());
-  handle("lan:startBrowse", (_payload, event) =>
+  handle("lan:startHost", (lan) => lan.startHost());
+  handle("lan:announce", (lan, room) => lan.announce(room ?? {}));
+  handle("lan:unannounce", (lan) => lan.unannounce());
+  handle("lan:stopHost", (lan) => lan.stopHost());
+  handle("lan:startBrowse", (lan, _payload, event) =>
     lan.startBrowse((hosts) => {
       if (!event.sender.isDestroyed()) event.sender.send("lan:hosts", hosts);
     }),
   );
-  handle("lan:stopBrowse", () => lan.stopBrowse());
-  handle("lan:probe", (address) => lan.probe(address));
-  handle("lan:checkLocalNetwork", () => lan.checkLocalNetwork());
+  handle("lan:stopBrowse", (lan) => lan.stopBrowse());
+  handle("lan:probe", (lan, address) => lan.probe(address));
+  handle("lan:checkLocalNetwork", (lan) => lan.checkLocalNetwork());
+}
+
+/** Lets a page list the app's games and open another one in the same window. */
+function registerGamesIpc() {
+  ipcMain.on("games:list", (event) => {
+    event.returnValue = isTrustedSender(event) ? GAMES.map(({ id, host, displayName }) => ({ id, host, name: displayName })) : [];
+  });
+  ipcMain.handle("games:open", async (event, payload) => {
+    if (!isTrustedSender(event)) throw new Error("Blocked: untrusted sender.");
+    const product = GAMES.find((entry) => entry.id === payload?.id);
+    if (!product || !mainWindow) return false;
+    // The player keeps their name in the game they go to (records stay apart, each game on its own origin).
+    const player = typeof payload.player === "string" ? payload.player.trim().slice(0, 20) : "";
+    mainWindow.setTitle(product.displayName);
+    void mainWindow.loadURL(`${originOf(product)}/${player ? `?player=${encodeURIComponent(player)}` : ""}`);
+    return true;
+  });
 }
 
 function registerVoiceIpc() {
@@ -168,7 +218,7 @@ function createWindow() {
     height: 900,
     minWidth: 960,
     minHeight: 600,
-    title: DISPLAY_NAME,
+    title: FIRST.displayName,
     backgroundColor: "#05060a", // matches the page's theme-color: no white flash
     show: false,
     fullscreenable: true,
@@ -204,9 +254,9 @@ function createWindow() {
   // A reload or a crashed renderer has lost the game - do not leave an
   // orphaned relay listening and advertising.
   window.webContents.on("did-start-navigation", (details) => {
-    if (details.isMainFrame && !details.isSameDocument) void lan?.dispose();
+    if (details.isMainFrame && !details.isSameDocument) void disposeLans();
   });
-  window.webContents.on("render-process-gone", () => void lan?.dispose());
+  window.webContents.on("render-process-gone", () => void disposeLans());
 
   if (!DEVTOOLS) {
     window.webContents.on("before-input-event", (event, input) => {
@@ -221,17 +271,39 @@ function createWindow() {
     if (mainWindow === window) mainWindow = null;
   });
 
-  void window.loadURL(`${APP_ORIGIN}/`);
+  void window.loadURL(`${originOf(FIRST)}/`);
   return window;
 }
 
 // ------------------------------------------------------------------ lifecycle
 
 app.whenReady().then(async () => {
-  if (!existsSync(path.join(WEB_ROOT, "index.html"))) {
-    console.error(`[desktop] no game build at ${WEB_ROOT} - run "bun run build" in web/ first`);
+  if (!existsSync(path.join(webRootOf(FIRST), "index.html"))) {
+    console.error(`[desktop] no game build at ${webRootOf(FIRST)} - run "bun run build" in web/ first`);
   }
-  protocol.handle(APP_SCHEME, createStaticHandler(WEB_ROOT, { host: APP_HOST, isolated: PRODUCT.isolated }));
+  // The music and the speaking voice are the same in every game: a package of
+  // several carries them once, with chess, and lends them to the others.
+  const lender = GAMES.includes(PRODUCTS.chess) && GAMES.length > 1 ? webRootOf(PRODUCTS.chess) : null;
+  const handlers = new Map(
+    GAMES.map((product) => [
+      product.host,
+      createStaticHandler(webRootOf(product), {
+        host: product.host,
+        isolated: product.isolated,
+        sharedRoot: product.id === "chess" ? null : lender,
+        shared: SHARED_FOLDERS,
+      }),
+    ]),
+  );
+  protocol.handle(APP_SCHEME, (request) => {
+    let host = "";
+    try {
+      host = new URL(request.url).host;
+    } catch {
+      // falls through to the refusal below
+    }
+    return handlers.get(host)?.(request) ?? new Response("Forbidden", { status: 403 });
+  });
 
   // The game needs no camera, microphone, geolocation, notifications... but
   // its own fullscreen button, pointer lock and "copy address" must keep working.
@@ -243,12 +315,8 @@ app.whenReady().then(async () => {
   app.setAboutPanelOptions({ applicationName: DISPLAY_NAME, applicationVersion: app.getVersion() });
   buildMenu();
 
-  try {
-    lan = await createLanService();
-  } catch (error) {
-    console.error("[desktop] LAN play could not be initialised", error);
-  }
   registerLanIpc();
+  registerGamesIpc();
   registerVoiceIpc();
   createWindow();
 
@@ -264,9 +332,9 @@ app.on("window-all-closed", () => app.quit());
 // host does not linger in other players' lists.
 let cleanedUp = false;
 app.on("before-quit", (event) => {
-  if (cleanedUp || !lan) return;
+  if (cleanedUp || lans.size === 0) return;
   event.preventDefault();
   cleanedUp = true;
   const timeout = new Promise((resolve) => setTimeout(resolve, 2500));
-  void Promise.race([lan.dispose().catch(() => {}), timeout]).finally(() => app.quit());
+  void Promise.race([disposeLans(), timeout]).finally(() => app.quit());
 });

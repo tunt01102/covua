@@ -1,7 +1,9 @@
 // What differs between the games that share this shell.
 //
-// The packaged package.json says which game an app is (`boardGame`, written by
-// electron-builder's extraMetadata). No such field means chess, the first one.
+// One app carries them all: chess opens first and the others are a click away,
+// each on its own origin (app://<host>), so their records never mix. A package
+// whose package.json names one game (`boardGame`, written by electron-builder's
+// extraMetadata) is that game alone.
 
 export const PRODUCTS = {
   chess: {
@@ -33,6 +35,16 @@ export const PRODUCTS = {
     isolated: true,
   },
 };
+
+/** The game a page belongs to, by the host of its address; null for anything else. */
+export function productOfHost(host) {
+  return Object.values(PRODUCTS).find((product) => product.host === host) ?? null;
+}
+
+/** Where a game's built files are inside a package: chess keeps `web`, as it always had. */
+export function resourceFolder(product, alone) {
+  return alone || product.id === "chess" ? "web" : `web-${product.id}`;
+}
 
 export function productOf(id) {
   if (id === undefined || id === null || id === "") return PRODUCTS.chess;

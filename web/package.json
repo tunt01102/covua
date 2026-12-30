@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:xiangqi": "BOARD_GAME=xiangqi vite build --config vite.games.config.ts",
     "build:go": "BOARD_GAME=go vite build --config vite.games.config.ts",
+    "build:all": "vite build && bun run build:xiangqi && bun run build:go",
     "dev:xiangqi": "BOARD_GAME=xiangqi vite --config vite.games.config.ts",
     "dev:go": "BOARD_GAME=go vite --config vite.games.config.ts",
     "test:xiangqi": "BOARD_GAME=xiangqi vitest run --config vitest.games.config.ts",

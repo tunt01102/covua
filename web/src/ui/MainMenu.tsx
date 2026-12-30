@@ -12,6 +12,7 @@ import { DIFFICULTIES } from "../ai/levels";
 import type { DemoOptions, Difficulty, Faction } from "../core/types";
 import { difficultyName, difficultyNote, sideName, useT } from "../i18n";
 import { Crest } from "./Heraldry";
+import { OtherGames } from "./OtherGames";
 
 export interface MatchConfig {
   mode: "ai" | "hotseat" | "demo";
@@ -292,6 +293,8 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
           </p>
         </div>
       </div>
+
+      <OtherGames />
 
       <p className="mc-menu-hint mt-5 shrink-0 text-[0.72rem] tracking-[0.18em] text-[#7d6f57]">{t("menu.hint")}</p>
     </div>

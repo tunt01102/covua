@@ -132,10 +132,15 @@ export function resolveRequestPath(root, requestUrl, host = APP_HOST) {
  *
  * `isolated` makes the page cross-origin isolated, which engines that run on
  * several threads need (SharedArrayBuffer).
+ *
+ * `shared` names top-level folders that another game's files hold for this one
+ * (`sharedRoot`): the music and the speaking voice are the same in every game,
+ * so a package with several games carries them once.
  */
-export function createStaticHandler(rootDir, { host = APP_HOST, isolated = false } = {}) {
+export function createStaticHandler(rootDir, { host = APP_HOST, isolated = false, sharedRoot = null, shared = [] } = {}) {
   const root = path.resolve(rootDir);
   const indexFile = path.join(root, "index.html");
+  const lent = sharedRoot ? path.resolve(sharedRoot) : null;
 
   return async function handle(request) {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -146,6 +151,15 @@ export function createStaticHandler(rootDir, { host = APP_HOST, isolated = false
     if (!file) return new Response("Forbidden", { status: 403 });
 
     let info = file === root ? null : await statFile(file);
+    if (!info && lent) {
+      const [folder] = path.relative(root, file).split(path.sep);
+      const other = shared.includes(folder) ? path.join(lent, path.relative(root, file)) : null;
+      const found = other ? await statFile(other) : null;
+      if (found) {
+        file = other;
+        info = found;
+      }
+    }
     if (!info) {
       if (path.extname(file) !== "") return new Response("Not found", { status: 404 });
       file = indexFile;

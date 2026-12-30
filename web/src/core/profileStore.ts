@@ -47,6 +47,16 @@ export function parseBook(text: string | null): ProfileBook {
   return { active, profiles };
 }
 
+/** The name handed over by the game the player came from (`?player=`, desktop/src/main.js). */
+function visitorName(): string | null {
+  try {
+    const name = new URLSearchParams(globalThis.location?.search ?? "").get("player")?.trim().slice(0, 20);
+    return name && name !== DEFAULT_NAME ? name : null;
+  } catch {
+    return null;
+  }
+}
+
 let book: ProfileBook | null = null;
 const listeners = new Set<() => void>();
 
@@ -59,6 +69,8 @@ function read(): ProfileBook {
     text = null;
   }
   book = parseBook(text);
+  // Coming from another game of the same app, a first-time player keeps the name they have there.
+  if (text === null) book.profiles[0].name = visitorName() ?? book.profiles[0].name;
   // A brand-new player gets a random id. It is stored at once, because other
   // records (a tournament in progress) are filed under it and must still be
   // found after a restart.
