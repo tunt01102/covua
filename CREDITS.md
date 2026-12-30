@@ -28,6 +28,15 @@ Luật chơi, máy tự viết, tìm kiếm cây cho cờ vây, bàn cờ và qu
 (`web/tools/icons/draw.py`) được viết mới trong dự án này. Giọng giảng dùng cùng hai giọng như bản cờ vua, nên các lưu ý về giọng ở dưới
 áp dụng cho cả hai game.
 
+## Trường Rubik (Khối Vuông Chiến Binh)
+
+Mô hình khối, huấn luyện viên, khối 3D, 40 bài học, năm kỳ thi, huy hiệu và biểu tượng được viết mới trong dự án này
+(`web/src/cube/`), không dùng thư viện hay tài nguyên nào ngoài những thứ đã ghi ở trên (three.js, hai giọng giảng).
+Cách giải theo tầng, cách ghép tâm và cạnh của khối 4x4 và các công thức hai lần nhìn là kiến thức chung của cộng đồng
+người chơi; từng công thức được kiểm lại trên mô hình (`web/src/test/games/cube/`), không chép từ một nguồn riêng nào.
+"Rubik's Cube" là nhãn hiệu của chủ sở hữu tương ứng. Dự án này không liên quan tới họ; chữ "Rubik" trong lời giảng chỉ
+là cách gọi quen thuộc của khối lập phương xoay, còn tên ứng dụng và mã nguồn dùng tên riêng.
+
 ## Lưu ý
 
 - **Stockfish và Fairy-Stockfish là GPL-3.0.** Engine được đóng gói nguyên bản (không sửa) trong `web/public/engine/` và `web/games/xiangqi/public/engine/`, và chỉ được gọi qua UCI.
@@ -46,4 +55,4 @@ Luật chơi, máy tự viết, tìm kiếm cây cho cờ vây, bàn cờ và qu
 Bộ quân cờ cổ điển 3D dựng bằng mã (`web/src/scene/classicPieces.ts`), sáu dũng sĩ kim loại của phong cách Binh chủng dựng bằng mã
 (`web/src/scene/beasts.ts`, không dùng mô hình hay hình ảnh của bên thứ ba), kịch bản giao đấu theo từng loại quân và từng phe
 (`web/src/core/duel.ts`), hoạt cảnh giao đấu và biến hình (`web/src/scene/sceneEngine.ts`), năm cấp độ máy (`web/src/ai/`),
-giao diện Việt/Anh, ứng dụng macOS và chơi qua LAN (`desktop/`).
+giao diện Việt/Anh, ứng dụng macOS và Windows chứa cả bốn trò, và chơi qua LAN (`desktop/`).

@@ -232,6 +232,21 @@ cd desktop && node test/cube.mjs                         # dùng thử trường
 cd web && bun --tsconfig-override tsconfig.cube.json tools/voice/dump-lines.ts && node tools/voice/record.mjs --game cube --lang vi   # thu lại giọng
 ```
 
+## Đã kiểm và chưa kiểm
+
+Mỗi bộ kiểm dưới đây điều khiển **ứng dụng đã đóng gói**, không phải chỉ mã nguồn.
+
+| Bộ kiểm | Kiểm gì |
+| --- | --- |
+| `desktop/test/suite.mjs` | Mở vào cờ vua; cờ vua đi được và máy đáp; bấm sang từng trò rồi quay về trong cùng cửa sổ; tên người chơi đi theo; nhạc và giọng dùng chung tới được từng trò; mỗi trò có LAN riêng |
+| `desktop/test/packaged-app.mjs`, `duel-in-app.mjs` | Cờ vua: hiển thị, mô hình, âm thanh, Stockfish, hoạt cảnh giao đấu, tạo phòng, tìm phòng qua mDNS, vào phòng bằng địa chỉ (chỉ chạy trên macOS) |
+| `desktop/test/packaged-games.mjs` | Cờ tướng, cờ vây: máy mạnh nhất, hết ván, một bài học, một vòng giải và phân tích, giọng nói, ván LAN giữa hai bản ứng dụng |
+| `desktop/test/cube.mjs` | Trường Rubik: học bằng phím, nút và kéo khối; xoay sai bị trả lại; gợi ý; giải 2x2 có và không có gợi ý; thi đỗ và bỏ thi; chứng chỉ lưu được; **học hết cả 40 bài chỉ bằng nút bấm**; giọng hai ngôn ngữ; còn nguyên sau khi mở lại |
+
+Chưa kiểm: máy Windows có card đồ hoạ (máy kiểm trên GitHub vẽ bằng bộ xử lý, 1–2 hình mỗi giây); một máy Mac chơi LAN với
+một máy Windows; tự tìm phòng LAN qua mDNS ở cờ tướng và cờ vây; Mac chip Intel. Giọng tiếng Việt của bài học Rubik mới được máy
+nghe lại và đối chiếu chữ (345/359 câu khớp, 14 câu lệch do cách đọc chữ cái R, w và vài từ), chưa có người nghe duyệt.
+
 ## Phát triển
 
 Cần Node 20+, npm và [bun](https://bun.sh).
