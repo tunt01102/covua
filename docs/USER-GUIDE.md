@@ -27,6 +27,10 @@ separate Cờ Tướng Chiến Binh and Cờ Vây Chiến Binh apps, if you had 
 
 The app always opens with **Chess**. Click once to pass the opening and reach the menu.
 
+![The chess menu, with the row of other games at the bottom](media/chess-menu.jpg)
+
+![Going from chess to each of the other games and back](media/switch-games.gif)
+
 Under the menu is a row called **More to explore** (Khám phá thêm) with three buttons: Xiangqi, Go and Rubik. A click opens
 that game in the same window. Each of the other games has a row **Other games** that leads back to chess or on to the rest.
 
@@ -50,11 +54,15 @@ English; in the Cube School press the language button at the top right of the fr
 | **Achievements** | Title, points, badges, trophies; up to 8 players, each with their own record. |
 | **Settings** | Language, the warriors' era, battlefield, graphics quality, volume. |
 
+![Two pieces become warriors when one captures the other](media/chess-duel.gif)
+
 To move: click a piece, then the square to go to. Drag to turn the board, scroll to zoom. When a piece captures
 another, both become warriors and fight; this can be turned off in Settings.
 
 The first LAN game: macOS asks for **Local Network** access (allow it); Windows asks about the firewall (choose
 **Private networks**).
+
+![A LAN game, seen from the host's computer](media/chess-lan.jpg)
 
 ## 4. Xiangqi and Go
 
@@ -62,12 +70,20 @@ Their menus are the same as in chess: five computer levels, two players, LAN, sh
 
 - **Xiangqi:** 39 lessons. Settings offers Chinese characters, letters or pictures on the pieces. Note: having no
   move loses, and perpetual check loses.
+| Xiangqi | A xiangqi lesson | Go | Counting a game of Go |
+| --- | --- | --- | --- |
+| ![Xiangqi](media/xiangqi-game.jpg) | ![A xiangqi lesson](media/xiangqi-lesson.jpg) | ![Go](media/go-game.jpg) | ![Counting](media/go-counting.jpg) |
+
 - **Go:** 36 lessons. Choose a 9x9, 13x13 or 19x19 board before starting; beginners should start on 9x9. When both
   sides pass, the computer counts the score.
 
 ## 5. The Cube School
 
 It teaches the 2x2, 3x3 and 4x4 cubes from the very first turn. The front page has four rooms.
+
+![The front page of the Cube School](media/cube-home.jpg)
+
+The pictures in this guide show the app in Vietnamese, the language it starts in.
 
 ### Turning the cube
 
@@ -92,6 +108,10 @@ It teaches the 2x2, 3x3 and 4x4 cubes from the very first turn. The front page h
 | The 4x4 | 8 | Building centres, pairing edges, solving it like a 3x3, and the two cases only a 4x4 has. |
 | Advanced | 8 | Pairs for the first two layers, the yellow side in two looks, moving the last layer, finger tricks. |
 
+![The school: five parts, their lessons and stars](media/cube-school.jpg)
+
+![A lesson: the turn to make glows on the cube and on its button](media/cube-lesson.gif)
+
 A step is one of two kinds:
 
 - **Follow:** the turn to make glows on the cube and on its button. A wrong turn is taken back, and costs the lesson a star.
@@ -105,6 +125,8 @@ teacher's voice on and off.
 
 Choose a size and press **Mix**. The clock starts with your first turn and stops when the cube is solved.
 
+![A 2x2 solved by following the coach's hints](media/cube-practice.gif)
+
 - **Hint** shows the next few turns of the method taught in the lessons. On a 4x4 the coach shows single turns once
   centres and edges are built; before that it only names the stage.
 - A solve with hints counts and earns points, but sets no time record.
@@ -113,6 +135,10 @@ Choose a size and press **Mix**. The clock starts with your first turn and stops
 ### Examinations
 
 Five of them: **Novice, 2x2, 3x3, 4x4, Master**. Each is a few short tasks and then one timed solve.
+
+| The examination hall | A certificate |
+| --- | --- |
+| ![The examination hall](media/cube-exams.jpg) | ![A certificate](media/cube-certificate.jpg) |
 
 - No hints, and no turn lights up.
 - A few wrong attempts are allowed in the tasks (3 or 4); more than that fails.
@@ -129,6 +155,8 @@ Five of them: **Novice, 2x2, 3x3, 4x4, Master**. Each is a few short tasks and t
 | Master | 2 min | 4 min | 8 min |
 
 ### Achievements
+
+![The trophy room](media/cube-trophies.jpg)
 
 Title and points, the records for each size, the certificates held (click one to see and save it again), 32 badges
 (held ones are lit, the others say how to earn them), and the players: rename, or add up to 8.

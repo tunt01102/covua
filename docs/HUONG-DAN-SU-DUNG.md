@@ -27,6 +27,10 @@ Nếu máy đã có bản Cờ Vua Chiến Binh cũ, bản mới cài đè lên 
 
 Ứng dụng luôn mở vào **Cờ Vua**. Bấm một lần vào màn hình để qua đoạn mở màn và tới menu.
 
+![Menu cờ vua với hàng Khám phá thêm](media/chess-menu.jpg)
+
+![Đổi qua lại giữa bốn trò](media/switch-games.gif)
+
 Dưới menu có hàng **Khám phá thêm** với ba nút: Cờ Tướng, Cờ Vây, Rubik. Bấm vào là trò đó mở ra ngay trong cùng cửa sổ.
 Ở mỗi trò kia cũng có hàng **Trò khác** để quay về Cờ Vua hoặc sang trò còn lại.
 
@@ -47,10 +51,14 @@ Dưới menu có hàng **Khám phá thêm** với ba nút: Cờ Tướng, Cờ V
 | **Thành tích** | Danh hiệu, điểm, huy hiệu, cúp; thêm tới 8 người chơi, mỗi người một bảng riêng. |
 | **Cài đặt** | Ngôn ngữ (Tiếng Việt / English), thời đại chiến binh, chiến trường, mức đồ hoạ, âm lượng. |
 
+![Hai quân hoá thành chiến binh khi ăn quân](media/chess-duel.gif)
+
 Cách đi quân: bấm vào quân, rồi bấm vào ô muốn tới. Kéo chuột để xoay bàn, cuộn để phóng to. Khi một quân ăn quân
 khác, hai quân hoá thành chiến binh và giao đấu; có thể tắt hoạt cảnh này trong Cài đặt.
 
 Lần đầu chơi LAN: macOS hỏi quyền **Mạng nội bộ**, hãy chọn Cho phép; Windows hỏi tường lửa, hãy chọn **Private networks**.
+
+![Ván cờ qua mạng LAN, nhìn từ máy chủ phòng](media/chess-lan.jpg)
 
 ## 4. Cờ Tướng và Cờ Vây
 
@@ -58,12 +66,18 @@ Menu và các mục giống hệt cờ vua: đấu với máy năm cấp, hai ng
 
 - **Cờ Tướng:** 39 bài học. Trong Cài đặt chọn mặt quân là chữ Hán, chữ cái hay hình vẽ. Lưu ý: hết nước đi là thua,
   chiếu mãi là thua.
+| Cờ Tướng | Bài học cờ tướng | Cờ Vây | Đếm điểm cờ vây |
+| --- | --- | --- | --- |
+| ![Cờ tướng](media/xiangqi-game.jpg) | ![Bài học cờ tướng](media/xiangqi-lesson.jpg) | ![Cờ vây](media/go-game.jpg) | ![Đếm điểm](media/go-counting.jpg) |
+
 - **Cờ Vây:** 36 bài học. Chọn bàn 9x9, 13x13 hay 19x19 trước khi vào trận; người mới nên bắt đầu ở 9x9. Hai bên cùng
   bỏ lượt thì máy đếm điểm.
 
 ## 5. Trường Rubik (Khối Vuông Chiến Binh)
 
 Dạy xoay khối 2x2, 3x3 và 4x4 từ lượt xoay đầu tiên. Sảnh chính có bốn phòng.
+
+![Sảnh chính của Trường Rubik](media/cube-home.jpg)
 
 ### Cách xoay khối
 
@@ -88,6 +102,10 @@ Dạy xoay khối 2x2, 3x3 và 4x4 từ lượt xoay đầu tiên. Sảnh chính
 | Khối 4x4 | 8 | Ghép tâm, ghép cạnh đôi, giải như 3x3, và hai lỗi riêng của khối 4x4. |
 | Nâng cao | 8 | Ghép cặp cho hai tầng đầu, mặt vàng trong hai lần nhìn, đổi chỗ tầng cuối, luyện ngón tay. |
 
+![Sảnh trường: năm phần, các bài và số sao](media/cube-school.jpg)
+
+![Một bài học: lượt cần xoay sáng lên trên khối và trên nút](media/cube-lesson.gif)
+
 Có hai kiểu bước:
 
 - **Làm theo:** lượt cần xoay sáng lên trên khối và trên nút. Xoay sai thì khối tự xoay trả lại, và bài mất một sao.
@@ -100,6 +118,8 @@ Có hai kiểu bước:
 
 Chọn cỡ khối, bấm **Xáo trộn**. Đồng hồ chạy từ lượt xoay đầu tiên và dừng khi khối hoàn thành.
 
+![Giải khối 2x2 theo gợi ý của cô](media/cube-practice.gif)
+
 - **Gợi ý** chỉ vài lượt tiếp theo, đúng theo cách giải đã học. Với khối 4x4, cô chỉ từng lượt từ lúc tâm và cạnh
   đã ghép xong; trước đó cô chỉ nói đang ở chặng nào.
 - Lần giải có dùng gợi ý vẫn được tính và có điểm, nhưng không lập kỷ lục thời gian.
@@ -108,6 +128,10 @@ Chọn cỡ khối, bấm **Xáo trộn**. Đồng hồ chạy từ lượt xoay
 ### Thi lấy chứng chỉ
 
 Năm kỳ thi: **Tập sự, Khối 2x2, Khối 3x3, Khối 4x4, Cao thủ**. Mỗi kỳ gồm vài bài nhỏ rồi một lần giải tính giờ.
+
+| Phòng thi | Chứng chỉ |
+| --- | --- |
+| ![Phòng thi](media/cube-exams.jpg) | ![Chứng chỉ](media/cube-certificate.jpg) |
 
 - Không có gợi ý, không có lượt nào sáng lên.
 - Ở các bài nhỏ được làm sai một số lần (3 hoặc 4); quá số đó là trượt.
@@ -124,6 +148,8 @@ Năm kỳ thi: **Tập sự, Khối 2x2, Khối 3x3, Khối 4x4, Cao thủ**. M�
 | Cao thủ | 2 phút | 4 phút | 8 phút |
 
 ### Thành tích
+
+![Phòng thành tích](media/cube-trophies.jpg)
 
 Danh hiệu và điểm, bảng kỷ lục từng cỡ khối, các chứng chỉ đã có (bấm vào để xem lại và lưu ảnh), 32 huy hiệu
 (đã có thì sáng, chưa có thì ghi rõ cách đạt), và danh sách người chơi: đổi tên hoặc thêm tới 8 bạn.

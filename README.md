@@ -10,6 +10,22 @@ giao diện và tính năng với cờ vua, và **[Trường Rubik](#trường-r
 
 **Hướng dẫn sử dụng:** [Tiếng Việt](docs/HUONG-DAN-SU-DUNG.md) · [English](docs/USER-GUIDE.md)
 
+![Từ menu cờ vua sang Cờ Tướng, Cờ Vây, Rubik rồi quay về](docs/media/switch-games.gif)
+
+*Một ứng dụng, bốn trò: từ menu cờ vua bấm sang từng trò rồi quay về ([phim rõ nét hơn](docs/media/switch-games.mp4)).*
+
+| Cờ vua: ăn quân là một trận giao đấu | Trường Rubik: làm theo lượt xoay đang sáng |
+| --- | --- |
+| ![Hậu trắng giao đấu với Tốt đen](docs/media/chess-duel.gif) | ![Bài học Bộ tứ thần kỳ](docs/media/cube-lesson.gif) |
+| [Phim](docs/media/chess-duel.mp4) | [Phim](docs/media/cube-lesson.mp4) · [Giải khối 2x2 theo gợi ý](docs/media/cube-practice.mp4) |
+
+| | | |
+| --- | --- | --- |
+| ![Menu cờ vua](docs/media/chess-menu.jpg) Menu cờ vua, hàng **Khám phá thêm** ở dưới | ![Cờ tướng](docs/media/xiangqi-game.jpg) Cờ Tướng | ![Cờ vây](docs/media/go-game.jpg) Cờ Vây |
+| ![Sảnh Trường Rubik](docs/media/cube-home.jpg) Sảnh Trường Rubik | ![Luyện tập 4x4](docs/media/cube-practice.jpg) Phòng luyện tập, khối 4x4 | ![Chứng chỉ](docs/media/cube-certificate.jpg) Thi đỗ và nhận chứng chỉ |
+
+Ảnh và phim được chụp từ chính ứng dụng đã cài, bằng `node docs/media/make.mjs --app <đường dẫn ứng dụng>` (chạy các bộ kiểm trước).
+
 Dựng trên [King's Gambit](https://github.com/ade5791/rork-medieval-3d-chess) (MIT). Nguồn và giấy phép: xem `CREDITS.md`.
 
 ## Cài đặt
