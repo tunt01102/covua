@@ -34,6 +34,16 @@ export const PRODUCTS = {
     port: 8789,
     isolated: true,
   },
+  // The cube school: lessons, practice and examinations. Nobody plays it against anybody, so it has no LAN service.
+  cube: {
+    id: "cube",
+    displayName: "Khối Vuông Chiến Binh",
+    host: "cube",
+    webDist: "dist-cube",
+    serviceType: null,
+    port: null,
+    isolated: false,
+  },
 };
 
 /** The game a page belongs to, by the host of its address; null for anything else. */

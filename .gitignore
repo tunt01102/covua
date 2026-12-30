@@ -26,3 +26,4 @@ desktop/evidence/go-*
 
 # What the gate of the whole app saw on this machine
 desktop/evidence/suite-*
+desktop/evidence/cube-*

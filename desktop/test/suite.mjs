@@ -41,7 +41,7 @@ const GAMES = {
   chess: { host: "covua", title: "Cờ Vua Chiến Binh", port: 8787, key: "covua.profiles.v1" },
   xiangqi: { host: "cotuong", title: "Cờ Tướng Chiến Binh", port: 8788, key: "cotuong.profiles.v1" },
   go: { host: "covay", title: "Cờ Vây Chiến Binh", port: 8789, key: "covay.profiles.v1" },
-  cube: { host: "cube", title: "Rubik Chiến Binh", port: null, key: "cube.profiles.v1" },
+  cube: { host: "cube", title: "Khối Vuông Chiến Binh", port: null, key: "cube.profiles.v1" },
 };
 const EXPECTED = (option("--games") ?? "chess,xiangqi,go,cube").split(",");
 

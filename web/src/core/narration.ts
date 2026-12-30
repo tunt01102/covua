@@ -15,6 +15,7 @@
  */
 
 import { LESSONS, type Lesson } from "@game/lessons";
+import * as OWN from "@game/messages";
 import { HINT_LINE, SCHOOL_NAME_EN } from "@game/messages";
 import type { Words } from "./progress";
 
@@ -115,6 +116,9 @@ export const REACTIONS: Record<ReactionId, Reaction> = {
     },
   },
 };
+
+// A game whose teacher does not speak of boards and pieces words some lines its own way (`REACTION_WORDS`).
+Object.assign(REACTIONS, (OWN as { REACTION_WORDS?: Partial<Record<ReactionId, Reaction>> }).REACTION_WORDS ?? {});
 
 export const REACTION_IDS = Object.keys(REACTIONS) as ReactionId[];
 export const PRAISES: readonly ReactionId[] = ["praise1", "praise2", "praise3", "praise4"];

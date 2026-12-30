@@ -2,6 +2,11 @@
 
 Tài liệu thiết kế phần mềm cho hai game mới, xây từ nền của Cờ Vua Chiến Binh. Trạng thái: bản 1.0, 29/12/2026.
 
+> **Cập nhật 30/12/2026.** Quyết định Q1 đã đổi: ba trò cờ, cùng trường Rubik, nay nằm trong **một ứng dụng** (cờ vua mở
+> đầu tiên, các trò kia ở hàng "Khám phá thêm"). Lý do bộ cài nặng không còn: nhạc và mô hình giọng dùng chung chỉ đóng gói
+> một lần. Mỗi trò vẫn giữ địa chỉ, thành tích, dịch vụ mDNS và cổng riêng như mô tả bên dưới. Cách gộp: `desktop/README.md`,
+> mục "Several games in one shell". Phần còn lại của tài liệu này vẫn đúng với mã của hai trò.
+
 ## 1. Mục tiêu và phạm vi
 
 1. Hai ứng dụng desktop riêng: **Cờ Tướng Chiến Binh** và **Cờ Vây Chiến Binh**, có bộ tính năng tương đương bản cờ vua (bảng ở mục 3).

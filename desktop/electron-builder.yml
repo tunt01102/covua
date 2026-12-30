@@ -55,6 +55,13 @@ extraResources:
       - "!audio/**"
       - "!voice-model/**"
       - "!**/.DS_Store"
+  - from: ../web/dist-cube
+    to: web-cube
+    filter:
+      - "**/*"
+      - "!audio/**"
+      - "!voice-model/**"
+      - "!**/.DS_Store"
 
 asar: true
 npmRebuild: false # no native modules

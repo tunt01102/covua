@@ -90,6 +90,7 @@ async function createLanService(PRODUCT) {
 }
 
 function lanOf(product) {
+  if (!product.serviceType) return Promise.reject(new Error(`${product.id} has no LAN play`));
   if (!lans.has(product.id)) lans.set(product.id, createLanService(product));
   return lans.get(product.id);
 }

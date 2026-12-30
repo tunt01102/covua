@@ -4,7 +4,7 @@
 //   node tools/voice/record.mjs --lang vi    (Vietnamese, voice "Nữ · Bắc · Tin tức")
 //   node tools/voice/record.mjs --lang en    (English, Kokoro voice "af_heart")
 //
-// --game xiangqi or --game go records that game's school instead: its clips go
+// --game xiangqi, go or cube records that game's school instead: its clips go
 // to games/<game>/public/voice/ and its manifest to src/<game>/.
 //
 // Only lines whose text changed since the last recording (or whose file is
@@ -29,7 +29,7 @@ const lang = flag("--lang");
 const only = flag("--only");
 const force = args.includes("--force");
 const game = flag("--game");
-if (game && game !== "xiangqi" && game !== "go") throw new Error("--game is xiangqi or go; leave it out for chess");
+if (game && !["xiangqi", "go", "cube"].includes(game)) throw new Error("--game is xiangqi, go or cube; leave it out for chess");
 if (lang !== "vi" && lang !== "en") throw new Error("pass --lang vi or --lang en");
 
 const reports = join(web, "reports/voice", game ?? "");

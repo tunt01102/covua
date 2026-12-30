@@ -1,17 +1,25 @@
 # Cờ Vua Chiến Binh
 
-Cờ vua 3D cho macOS. Trên bàn là bộ quân cờ cổ điển; khi một quân ăn quân khác, camera áp sát,
+Cờ vua 3D cho macOS và Windows. Trên bàn là bộ quân cờ cổ điển; khi một quân ăn quân khác, camera áp sát,
 hai quân hoá thành chiến binh và giao đấu, quân bị ăn là quân thua. Chơi với máy (5 cấp độ),
 hai người một máy, hoặc hai máy cùng Wi-Fi.
 
-Cùng kho mã này còn có hai game anh em, dùng chung giao diện và tính năng: **[Cờ Tướng Chiến Binh và Cờ Vây Chiến Binh](#cờ-tướng-và-cờ-vây)**,
-cài được trên cả macOS và Windows.
+Cùng một ứng dụng còn có ba trò nữa để bé tự khám phá khi muốn: **[Cờ Tướng và Cờ Vây](#cờ-tướng-và-cờ-vây)**, dùng chung
+giao diện và tính năng với cờ vua, và **[Trường Rubik](#trường-rubik)** dạy xoay khối 2x2, 3x3, 4x4. Cờ vua là trò chính:
+ứng dụng luôn mở vào cờ vua, ba trò kia nằm ở hàng **Khám phá thêm** dưới menu.
+
+**Hướng dẫn sử dụng:** [Tiếng Việt](docs/HUONG-DAN-SU-DUNG.md) · [English](docs/USER-GUIDE.md)
 
 Dựng trên [King's Gambit](https://github.com/ade5791/rork-medieval-3d-chess) (MIT). Nguồn và giấy phép: xem `CREDITS.md`.
 
 ## Cài đặt
 
-Bản cài: `desktop/dist/Co Vua Chien Binh-1.0.0-universal.dmg` (chạy trên cả Mac Apple Silicon và Intel).
+| Máy | Bản cài (trong `desktop/dist/`) |
+| --- | --- |
+| macOS 12 trở lên, Apple Silicon và Intel | `Co Vua Chien Binh-1.0.0-universal.dmg` |
+| Windows 10/11 64-bit | `Co Vua Chien Binh-1.0.0-win-x64.exe` |
+
+**macOS**
 
 1. Mở file `.dmg`, kéo **Co Vua Chien Binh** vào thư mục Applications.
 2. Lần đầu mở trên một máy khác máy đã build: bấm chuột phải vào ứng dụng, chọn **Open**. Ứng dụng không có chữ ký
@@ -19,6 +27,26 @@ Bản cài: `desktop/dist/Co Vua Chien Binh-1.0.0-universal.dmg` (chạy trên c
    `xattr -dr com.apple.quarantine "/Applications/Co Vua Chien Binh.app"`.
 3. Khi macOS hỏi quyền **Mạng nội bộ (Local Network)**, chọn Cho phép. Thiếu quyền này thì không chơi qua Wi-Fi được.
    Mỗi lần cài bản build mới macOS có thể hỏi lại.
+
+**Windows**
+
+1. Chạy file `.exe`. Bộ cài không có chữ ký số nên SmartScreen sẽ hỏi: chọn **More info**, rồi **Run anyway**.
+2. Khi tạo phòng LAN lần đầu, tường lửa hỏi quyền: chọn **Private networks**.
+
+Nên có card đồ hoạ (kể cả loại tích hợp): không có thì ứng dụng vẫn chạy nhưng rất chậm.
+
+Bản mới dùng lại tên và mã định danh của ứng dụng cờ vua cũ, nên cài đè lên vẫn giữ thành tích cờ vua.
+
+## Một ứng dụng, bốn trò
+
+| Trò | Mở bằng | Thành tích |
+| --- | --- | --- |
+| Cờ Vua | Mở sẵn khi khởi động | Riêng |
+| Cờ Tướng, Cờ Vây, Rubik | Hàng **Khám phá thêm** dưới menu cờ vua; ở mỗi trò có hàng **Trò khác** để quay về | Mỗi trò một bảng riêng |
+
+Trò mới mở ngay trong cùng cửa sổ. Tên người chơi đi theo sang trò mới ở lần đầu ghé thăm; điểm, danh hiệu và huy hiệu
+thì không cộng chung. Mỗi trò chạy trên một địa chỉ riêng trong ứng dụng (`app://covua`, `app://cotuong`, `app://covay`,
+`app://cube`) và có dịch vụ LAN riêng, nên phòng của trò này không hiện trong danh sách của trò kia.
 
 ## Chế độ chơi
 
@@ -138,18 +166,9 @@ chọn hai phong cách khác nhau mà vẫn thấy cùng một trận.
 
 ## Cờ Tướng và Cờ Vây
 
-Hai ứng dụng riêng, mỗi ứng dụng có thành tích và cài đặt của mình. Bản thiết kế: [`docs/SDD-CO-TUONG-CO-VAY.md`](docs/SDD-CO-TUONG-CO-VAY.md).
+Hai trò nằm ngay trong ứng dụng, mỗi trò có thành tích và cài đặt của mình. Bản thiết kế: [`docs/SDD-CO-TUONG-CO-VAY.md`](docs/SDD-CO-TUONG-CO-VAY.md).
 
-| | macOS 12 trở lên (Apple Silicon và Intel) | Windows 10/11 64-bit |
-| --- | --- | --- |
-| Cờ Tướng | `desktop/dist-xiangqi/Co Tuong Chien Binh-1.0.0-universal.dmg` | `desktop/dist-xiangqi/Co Tuong Chien Binh-1.0.0-win-x64.exe` |
-| Cờ Vây | `desktop/dist-go/Co Vay Chien Binh-1.0.0-universal.dmg` | `desktop/dist-go/Co Vay Chien Binh-1.0.0-win-x64.exe` |
-
-- **macOS:** kéo ứng dụng vào Applications, lần đầu bấm chuột phải rồi chọn **Open** (giống bản cờ vua ở trên).
-- **Windows:** chạy file `.exe`. Bộ cài không có chữ ký số nên SmartScreen sẽ hỏi: chọn **More info**, rồi **Run anyway**.
-  Khi tạo phòng LAN lần đầu, tường lửa hỏi quyền: chọn **Private networks**.
-- Máy Mac và máy Windows dùng chung một giao thức LAN; chưa thử trực tiếp hai máy với nhau.
-- Nên có card đồ hoạ (kể cả loại tích hợp): không có thì game vẫn chạy nhưng rất chậm.
+Máy Mac và máy Windows dùng chung một giao thức LAN; chưa thử trực tiếp hai máy với nhau.
 
 | | Cờ Tướng | Cờ Vây |
 | --- | --- | --- |
@@ -166,10 +185,51 @@ Khác với cờ vua: chỉ có một phong cách chiến binh (kim loại, dự
 ```sh
 cd web && bun install && bun run dev:xiangqi            # hoặc dev:go: chạy trong trình duyệt
 cd web && bun run test:xiangqi && bun run test:go       # luật, máy, bài học, giọng nói
-cd desktop && npm install && npm run dist:xiangqi       # hoặc dist:go: build web, ra cả .dmg và .exe (cần máy Mac)
-cd desktop && npm run dist:xiangqi:win                  # chỉ bộ cài Windows, build được trên Mac hoặc Windows
-cd desktop && node test/packaged-games.mjs --game xiangqi   # chơi thử ứng dụng đã đóng gói
+cd desktop && node test/packaged-games.mjs --game xiangqi   # chơi thử trò đó trong ứng dụng đã đóng gói (hoặc --game go)
 cd web && bun --tsconfig-override tsconfig.go.json tools/voice/dump-lines.ts && node tools/voice/record.mjs --game go --lang vi   # thu lại giọng
+```
+
+Vẫn đóng gói được mỗi trò thành một ứng dụng riêng (`cd desktop && npm run dist:xiangqi`, `dist:go`), nhưng bản phát hành
+chỉ còn một ứng dụng gộp.
+
+## Trường Rubik
+
+Trong ứng dụng tên là **Khối Vuông Chiến Binh**. Mã nằm ở `web/src/cube/`; đây không phải trò đối kháng nên có giao diện riêng,
+chỉ dùng chung phần người chơi, danh hiệu, giọng cô giáo và hàng đổi trò.
+
+| Phòng | Nội dung |
+| --- | --- |
+| **Học** | 40 bài, năm phần: Làm quen (6), Khối 2x2 (6), Khối 3x3 (12), Khối 4x4 (8), Nâng cao (8). Giọng cô giáo Việt và Anh, mỗi bài tối đa 3 sao. |
+| **Luyện tập** | Xáo trộn khối 2x2, 3x3 hoặc 4x4, giải có tính giờ. Nút Gợi ý chỉ vài lượt tiếp theo theo đúng cách giải đã học. Ghi số lần giải, lần nhanh nhất, trung bình 5 lần. |
+| **Thi lấy chứng chỉ** | Năm kỳ thi: Tập sự, 2x2, 3x3, 4x4, Cao thủ. Vài bài nhỏ rồi một lần giải tính giờ, không gợi ý. Hạng Đồng, Bạc, Vàng theo thời gian; chứng chỉ lưu được thành ảnh. |
+| **Thành tích** | Danh hiệu, điểm, kỷ lục từng cỡ, chứng chỉ, 32 huy hiệu, tới 8 người chơi. |
+
+Xoay khối bằng ba cách: kéo ngay trên khối, bấm nút, hoặc gõ chữ cái của mặt (giữ Shift để xoay ngược).
+
+Cách giải được dạy:
+
+- **2x2 và 3x3:** giải theo tầng cho người mới, chỉ bảy công thức ngắn (bộ tứ `R U R' U'`, hai công thức tầng giữa,
+  chữ thập vàng, khớp cạnh, đặt góc, xoay góc).
+- **4x4:** ghép tâm, ghép cạnh đôi, giải như 3x3, cộng hai công thức cho lỗi lật cạnh và lỗi đổi chỗ hai cạnh.
+- **Nâng cao:** ghép cặp cho hai tầng đầu (F2L cơ bản), mặt vàng trong hai lần nhìn (10 công thức), đổi chỗ tầng cuối
+  trong hai lần nhìn (6 công thức).
+
+Không công thức nào được tin theo trí nhớ. Khối được mô phỏng bằng hình học (`model.ts`), và test kiểm:
+
+- mỗi bước của mỗi bài: thế ban đầu chưa đạt yêu cầu, và các lượt cô làm mẫu đạt được yêu cầu (`lessons.test.ts`);
+- mỗi công thức làm đúng điều bài học nói, không phá phần đã xong;
+- "huấn luyện viên" (`coach.ts`) giải 300 khối 2x2, 150 khối 3x3 và 60 khối 4x4 đã ghép tâm, cạnh (có cả hai lỗi riêng)
+  chỉ bằng các công thức trong bài (`coach.test.ts`). Chính nó cho gợi ý trong phòng luyện tập.
+
+Giới hạn: với khối 4x4 chưa ghép xong tâm và cạnh, huấn luyện viên chỉ nói đang ở chặng nào chứ không chỉ từng lượt.
+
+"Rubik" là cách gọi quen thuộc của khối lập phương xoay; tên ứng dụng và mã nguồn dùng tên riêng (Khối Vuông Chiến Binh, `cube`).
+
+```sh
+cd web && bun run dev:cube                               # chạy trường Rubik trong trình duyệt
+cd web && bun run test:cube                              # mô hình khối, huấn luyện viên, bài học, bài thi, phần thưởng, giọng nói
+cd desktop && node test/cube.mjs                         # dùng thử trường Rubik trong ứng dụng đã đóng gói, như một em bé
+cd web && bun --tsconfig-override tsconfig.cube.json tools/voice/dump-lines.ts && node tools/voice/record.mjs --game cube --lang vi   # thu lại giọng
 ```
 
 ## Phát triển
@@ -185,13 +245,19 @@ cd web && node tools/voice/fetch-model.mjs # đưa mô hình giọng Anh (~115 M
 cd web && bun tools/voice/dump-lines.ts && node tools/voice/record.mjs --lang vi   # thu lại clip khi sửa lời giảng
 cd web && node tools/voice/record.mjs --lang en                                    # (tiếng Việt cần MediaForge, tiếng Anh thì không)
 cd web && node tools/voice/probe-english-name.mjs  # kiểm tra giọng Anh đọc được câu có tên trong trình duyệt, không gọi mạng
-cd desktop && npm install && npm run dist # build web rồi đóng gói .dmg universal
-cd desktop && npm run test:app            # kiểm tra ứng dụng đã đóng gói (LAN, mDNS, hiển thị)
+cd desktop && npm install && npm run dist # build cả bốn phần web rồi đóng gói .dmg universal và .exe Windows (cần máy Mac)
+cd desktop && npm run dist:win            # chỉ bộ cài Windows; build được trên Mac hoặc Windows
+cd desktop && node test/suite.mjs         # ứng dụng đã đóng gói: mở cờ vua, sang từng trò rồi quay về, LAN riêng từng trò
+cd desktop && npm run test:app            # kiểm tra phần cờ vua của ứng dụng đã đóng gói (LAN, mDNS, hiển thị; chỉ macOS)
 cd desktop && node test/duel-in-app.mjs   # kiểm tra hoạt cảnh giao đấu và Stockfish trong ứng dụng
 cd web && node tools/flow-tournament.mjs   # luồng thi đấu giải trên trình duyệt thật (thêm --electron <exe> để chạy trong ứng dụng)
 cd web && node tools/flow-school-ranked.mjs --electron "../desktop/dist/mac-universal/Co Vua Chien Binh.app/Contents/MacOS/Co Vua Chien Binh"
                                           # bài học, thưởng khi thắng máy, lưu thành tích qua lần mở lại
 ```
 
-Cấu trúc: `web/` là game (React, three.js), `server/` là relay WebSocket dùng cho LAN (và luật cờ tướng, cờ vây trong
-`server/rules/`), `desktop/` là vỏ Electron và bộ đóng gói. Chi tiết phần desktop: `desktop/README.md`.
+Cấu trúc: `web/` là bốn trò (React, three.js; mỗi trò build ra một thư mục `dist*` riêng), `server/` là relay WebSocket dùng
+cho LAN (và luật cờ tướng, cờ vây trong `server/rules/`), `desktop/` là vỏ Electron chứa cả bốn và bộ đóng gói. Chi tiết
+phần desktop: `desktop/README.md`.
+
+`.github/workflows/desktop.yml` build bộ cài trên Windows và macOS thật, cài như người dùng, rồi chạy bốn bộ kiểm
+(đổi trò, cờ tướng, cờ vây, trường Rubik) trên ứng dụng đã cài.

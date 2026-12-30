@@ -1,49 +1,52 @@
-# Cờ Vua Chiến Binh — macOS desktop app
+# Cờ Vua Chiến Binh — desktop app (macOS and Windows)
 
-Electron shell around the web game in `../web`, plus same-Wi-Fi (LAN) multiplayer.
+Electron shell around the web games in `../web`, plus same-Wi-Fi (LAN) multiplayer. One app carries chess (the game
+it opens with), Cờ Tướng, Cờ Vây and the cube school; `src/products.js` lists them.
 
-## Build the installer (one command)
+## Build the installers (one command)
 
 ```sh
 cd desktop
 npm install        # first time only
-npm run dist       # builds ../web, then the universal DMG
+npm run dist       # builds every game in ../web, then the universal DMG and the Windows x64 installer
 ```
 
-Output: `desktop/dist/Co Vua Chien Binh-<version>-universal.dmg` (arm64 + x64) and the
-unpacked app in `desktop/dist/mac-universal/Co Vua Chien Binh.app`.
-From the repository root the same thing is `npm run desktop:dist`.
-
-Other scripts (run in `desktop/`):
+Output, in `desktop/dist/`: `Co Vua Chien Binh-<version>-universal.dmg` (arm64 + x64), `Co Vua Chien Binh-<version>-win-x64.exe`,
+and the unpacked apps in `mac-universal/` and `win-unpacked/`. Both are built from a Mac; the Windows installer alone can
+also be built on Windows.
 
 | Command | What it does |
 | --- | --- |
-| `npm start` | Run unpackaged against `../web/dist` (DevTools and reload enabled) |
-| `npm run dmg` | Package only, reusing the existing `../web/dist` |
+| `npm start` | Run unpackaged against `../web/dist*` (DevTools and reload enabled); `COVUA_GAME=go npm start` opens another game first |
+| `npm run dist:mac`, `npm run dist:win` | Build the web part, then one installer |
+| `npm run dmg`, `npm run exe` | Package only, reusing what is in `../web/dist*` |
 | `npm run pack` | Unpacked `.app` only (faster, no DMG) |
-| `npm run test:lan` | Relay LAN test: two clients through this machine's LAN IP |
-| `npm run test:lan-service` | Main-process LAN logic with real mDNS, under plain Node |
-| `npm run test:app` | Launches the packaged app and gathers evidence into `evidence/` |
+| `node test/suite.mjs` | The packaged app: chess opens and plays, every other game is a click away and leads back, each hosts LAN play of its own |
+| `node test/packaged-games.mjs --game xiangqi` (or `go`) | Plays that game in the packaged app: engine, lesson, tournament, voice, a LAN game between two copies |
+| `node test/cube.mjs` | Uses the cube school in the packaged app: lessons, practice, an examination, the certificate |
+| `npm run test:app` | Chess in the packaged app: rendering, LAN, mDNS (macOS only) |
+| `npm run test:lan`, `npm run test:lan-service` | The relay through this machine's LAN address; the main-process LAN logic with real mDNS |
+
+The gates take `--app <path to .app or .exe>` for an installed copy, `--dev` for `electron .`, and `--software-gl` on a
+machine without a graphics card. `.github/workflows/desktop.yml` runs them on real Windows and macOS machines against the
+installed app.
 
 Requirements: Node 20+, npm, and bun (for the web build). Use npm inside `desktop/`.
 If `npm start` reports that Electron failed to install (no `node_modules/electron/dist`),
 run `node node_modules/electron/install.js` once. Packaging does not need it:
 electron-builder downloads its own Electron for each architecture.
 
-## Cờ Tướng and Cờ Vây
+## Several games in one shell
 
-The same shell carries two more games, for macOS and Windows. `electron-builder.games.cjs` holds their names and
-ids, `src/products.js` tells the running app which game it is.
+Each game is served on its own origin (`app://covua`, `app://cotuong`, `app://covay`, `app://cube`), so their records
+(localStorage) never mix, and chess keeps the origin and data folder it always had. The page lists the games and asks for
+another through the preload (`window.desktop.games`); the main process loads it in the same window, handing the player's
+name over. A LAN service (rules, mDNS type, port) is made per game, when its page first asks. The music and the English
+voice model are the same in every game: only chess's folder carries them and the protocol handler lends them to the others
+(`src/staticProtocol.js`), which keeps the installer about 300 MB smaller.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dist:xiangqi`, `npm run dist:go` | Build the web part, then the universal `.dmg` and the Windows x64 `.exe` (needs a Mac) |
-| `npm run dist:xiangqi:win`, `npm run dist:go:win` | Windows installer only; works on macOS and Windows |
-| `node build-game.mjs xiangqi mac win` | Package only, reusing `../web/dist-xiangqi` |
-| `node test/packaged-games.mjs --game go` | Plays the packaged app: engine, lesson, tournament, voice, a LAN game between two copies |
-
-Output goes to `dist-xiangqi/` and `dist-go/`. Neither installer is signed with a paid certificate. The workflow
-`.github/workflows/games-desktop.yml` builds, installs, plays and uninstalls both games on a real Windows machine.
+`electron-builder.games.cjs` and `build-game.mjs` still package Cờ Tướng or Cờ Vây as an app of its own
+(`npm run dist:xiangqi`, `dist:go`); a package whose `package.json` names its game carries that game alone.
 
 ## Signing
 

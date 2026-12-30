@@ -1,0 +1,162 @@
+/* The cube school's own look, on top of the shared medieval.css. */
+.cw-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #efe2c3;
+  background:
+    radial-gradient(ellipse at 68% 38%, rgba(74, 96, 150, 0.34), transparent 58%),
+    radial-gradient(ellipse at 18% 88%, rgba(160, 110, 40, 0.16), transparent 55%),
+    linear-gradient(160deg, #0a0d16 0%, #05060a 70%);
+  font-family: "Crimson Pro", Georgia, serif;
+}
+
+.cw-stage {
+  overflow: hidden;
+}
+
+.cw-stage canvas {
+  cursor: grab;
+}
+
+.cw-stage canvas:active {
+  cursor: grabbing;
+}
+
+.cw-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.2rem;
+  border: 1px solid rgba(200, 171, 116, 0.32);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(40, 34, 26, 0.92), rgba(20, 17, 13, 0.92));
+  color: #ead9b3;
+  line-height: 1.05;
+  transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cw-key b {
+  font-family: "Cinzel", "Cormorant SC", Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cw-key small {
+  font-size: 0.62rem;
+  color: #9c8b6c;
+}
+
+.cw-key:hover:not(:disabled) {
+  border-color: rgba(232, 201, 132, 0.75);
+  background: linear-gradient(180deg, rgba(62, 50, 32, 0.95), rgba(28, 23, 16, 0.95));
+}
+
+.cw-key:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.cw-key:disabled {
+  opacity: 0.45;
+}
+
+.cw-key-spin {
+  min-height: 1.9rem;
+  min-width: 2.6rem;
+  flex-direction: row;
+}
+
+.cw-key[data-lit] {
+  border-color: #f4d77e;
+  background: linear-gradient(180deg, #b98f3a, #6f531c);
+  color: #1b1307;
+  box-shadow: 0 0 0 2px rgba(244, 215, 126, 0.28), 0 0 18px rgba(244, 215, 126, 0.55);
+  animation: cw-beat 0.95s ease-in-out infinite;
+}
+
+.cw-key[data-lit] small {
+  color: #3a2a10;
+}
+
+@keyframes cw-beat {
+  50% {
+    box-shadow: 0 0 0 4px rgba(244, 215, 126, 0.12), 0 0 26px rgba(244, 215, 126, 0.85);
+  }
+}
+
+.cw-alg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-family: "Cinzel", "Cormorant SC", Georgia, serif;
+  font-size: 1.02rem;
+}
+
+.cw-alg span {
+  min-width: 2rem;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid rgba(200, 171, 116, 0.28);
+  border-radius: 5px;
+  text-align: center;
+  color: #e8d8b2;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.cw-alg span[data-done] {
+  color: #6f6450;
+  border-color: rgba(120, 110, 90, 0.2);
+}
+
+.cw-alg span[data-next] {
+  color: #1b1307;
+  border-color: #f4d77e;
+  background: #d8b35a;
+}
+
+.cw-star {
+  color: #5c5343;
+}
+
+.cw-star[data-on] {
+  color: #f2c94c;
+  filter: drop-shadow(0 0 5px rgba(242, 201, 76, 0.55));
+}
+
+.cw-lesson-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(200, 171, 116, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cw-lesson-row:hover {
+  border-color: rgba(232, 201, 132, 0.7);
+  background: rgba(60, 46, 24, 0.42);
+}
+
+.cw-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem 0.75rem;
+  text-align: center;
+}
+
+.cw-clock {
+  font-family: "Cinzel", Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: #f4e3bd;
+}

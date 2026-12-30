@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "paths": { "@game/*": ["./src/cube/*"], "@/*": ["./src/*"] } },
+  "include": ["src/cube", "games/cube", "src/vite-env.d.ts"]
+}

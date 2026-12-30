@@ -5,20 +5,23 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 /**
- * Builds one of the board games that share the chess game's interface:
+ * Builds one of the games that live beside chess:
  *
  *   BOARD_GAME=xiangqi bunx vite build --config vite.games.config.ts   -> dist-xiangqi/
  *   BOARD_GAME=go      bunx vite build --config vite.games.config.ts   -> dist-go/
+ *   BOARD_GAME=cube    bunx vite build --config vite.games.config.ts   -> dist-cube/
  *
  * `@game/...` in the shared code points at that game's own folder in src/, so
- * neither build carries the other's rules, lessons or art.
+ * no build carries another's rules, lessons or art. The two board games share
+ * the chess game's interface; the cube school (src/cube) has its own.
  */
-const GAMES = ["xiangqi", "go"] as const;
+const GAMES = ["xiangqi", "go", "cube"] as const;
 const game = process.env.BOARD_GAME ?? "";
 if (!(GAMES as readonly string[]).includes(game)) throw new Error(`Set BOARD_GAME to one of: ${GAMES.join(", ")}`);
 
 const here = __dirname;
-const RELAY_PORT = { xiangqi: 8788, go: 8789 }[game as (typeof GAMES)[number]];
+// The cube school has no network play; its entry only keeps the table whole.
+const RELAY_PORT = { xiangqi: 8788, go: 8789, cube: 8790 }[game as (typeof GAMES)[number]];
 const RELAY_TARGET = process.env.MULTIPLAYER_TARGET ?? `http://localhost:${RELAY_PORT}`;
 
 /** Folders of static files that a build needs besides its own public/. */

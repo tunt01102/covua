@@ -2,7 +2,8 @@ name: The app on Windows and macOS
 
 # Builds the installer on the system it is for, installs it the way a player
 # would, and drives the installed app: the switch between its games
-# (desktop/test/suite.mjs) and each board game in full (desktop/test/packaged-games.mjs).
+# (desktop/test/suite.mjs), each board game in full (desktop/test/packaged-games.mjs)
+# and the cube school (desktop/test/cube.mjs).
 on:
   workflow_dispatch:
   push:
@@ -18,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
-        check: [suite, xiangqi, go]
+        check: [suite, xiangqi, go, cube]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 110
     env:
@@ -43,10 +44,13 @@ jobs:
           cd web
           if [ "$CHECK" = suite ]; then
             bunx vitest run
-            if [ -f vitest.cube.config.ts ]; then bunx vitest run --config vitest.cube.config.ts; fi
+          elif [ "$CHECK" = cube ]; then
+            bunx vitest run --config vitest.cube.config.ts
           else
             BOARD_GAME=$CHECK bunx vitest run --config vitest.games.config.ts
           fi
+      - name: Fetch the voice that says a learner's name in English (too large for git)
+        run: cd web && node tools/voice/fetch-model.mjs
       - name: Build the web part of every game
         run: cd web && bun run build:all
 
@@ -79,7 +83,9 @@ jobs:
       - name: Play the installed app
         run: |
           if [ "$CHECK" = suite ]; then
-            node desktop/test/suite.mjs --app "$APP" --software-gl --games chess,xiangqi,go
+            node desktop/test/suite.mjs --app "$APP" --software-gl
+          elif [ "$CHECK" = cube ]; then
+            node desktop/test/cube.mjs --app "$APP" --software-gl
           else
             node desktop/test/packaged-games.mjs --game $CHECK --app "$APP" --software-gl --minutes 60
           fi
