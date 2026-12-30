@@ -1,4 +1,5 @@
 /** The front page of the cube school. */
+import { shownName } from "../../core/profileStore";
 import { useEffect, useRef } from "react";
 import { Dumbbell, GraduationCap, Languages, ScrollText, Trophy } from "lucide-react";
 
@@ -68,7 +69,7 @@ export function Home({ onOpen }: { onOpen: (room: Room) => void }) {
       </div>
 
       <p className="mt-3 shrink-0 text-center text-[0.76rem] italic text-[#9c8b6c]" data-testid="cube-player">
-        {profile.name} · {pick(rankFor(profile.points).title)} · {profile.points} {pick({ vi: "điểm", en: "points" })}
+        {shownName(profile.name)} · {pick(rankFor(profile.points).title)} · {profile.points} {pick({ vi: "điểm", en: "points" })}
       </p>
       <OtherGames />
     </div>

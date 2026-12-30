@@ -1,3 +1,4 @@
+import { shownName } from "../core/profileStore";
 import { useState } from "react";
 import { game } from "@game/definition";
 import { SIDES } from "@game/pieces";
@@ -285,7 +286,7 @@ export function MainMenu({ onStart, onPlayOnline, onOpenSettings, attract, onInt
             </button>
           </div>
           <p className="mt-2 text-center text-[0.72rem] italic text-[#9c8b6c]" data-testid="menu-player">
-            {profile.name} · {pick(rankFor(profile.points).title)}
+            {shownName(profile.name)} · {pick(rankFor(profile.points).title)}
             {champion ? ` · ${pick(tierOf(champion).title)}` : ""} · {profile.points} {pick({ vi: "điểm", en: "points" })}
           </p>
         </div>

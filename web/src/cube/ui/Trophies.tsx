@@ -1,4 +1,5 @@
 /** The trophy room: the player's title, records, certificates and badges, and who is playing. */
+import { shownName } from "../../core/profileStore";
 import { useState } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 
@@ -47,7 +48,7 @@ export function TrophyRoom({ onExit }: { onExit: () => void }) {
           <section className="mb-5 grid gap-4 md:grid-cols-2">
             <div>
               <p className="mc-display mb-1 text-xl text-[#f4e3bd]" data-testid="trophies-name">
-                {profile.name}
+                {shownName(profile.name)}
               </p>
               <RankBar points={profile.points} dark />
               <p className="mt-2 text-[0.88rem] text-[#c5b28d]">
@@ -130,7 +131,7 @@ export function TrophyRoom({ onExit }: { onExit: () => void }) {
             <div className="mb-2 flex flex-wrap gap-2">
               {book.profiles.map((entry) => (
                 <button key={entry.id} type="button" className="mc-chip px-3 py-1.5 text-[0.82rem]" data-active={entry.id === book.active} onClick={() => setActiveProfile(entry.id)}>
-                  {entry.name} · {entry.points}
+                  {shownName(entry.name)} · {entry.points}
                 </button>
               ))}
             </div>

@@ -6,6 +6,7 @@
  * Storage can be missing or throw (private windows, blocked site data); the
  * store then simply keeps working in memory for the session.
  */
+import { pick } from "../i18n";
 import { STORAGE_PREFIX } from "@game/messages";
 import { useSyncExternalStore } from "react";
 import { createProfile, reviveProfile, type Profile } from "./progress";
@@ -20,6 +21,12 @@ export interface ProfileBook {
 }
 
 const DEFAULT_NAME = "Kỳ thủ";
+
+/**
+ * A player's name as it should be shown. Someone who has not given a name is kept under the Vietnamese word for
+ * "player" (records made before there were two languages have it); an English screen shows "Player" instead.
+ */
+export const shownName = (name: string): string => (name === DEFAULT_NAME ? pick({ vi: DEFAULT_NAME, en: "Player" }) : name);
 
 function newId(): string {
   return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;

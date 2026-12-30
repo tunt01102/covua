@@ -195,7 +195,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
               {tip.moves.length > 0 ? (
                 <AlgLine moves={tip.moves} at={tip.at} />
               ) : (
-                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh của khối này.", en: "I cannot show single turns at this stage. Look again at the lessons on centres and on pairing edges of the 4x4." })}</p>
+                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh của khối này.", en: "I cannot show single turns at this stage. Look again at the lessons of this cube on building centres and edges." })}</p>
               )}
             </div>
           ) : null}

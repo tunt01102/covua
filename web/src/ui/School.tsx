@@ -1,3 +1,5 @@
+import { SCHOOL_TITLE_EN } from "@game/messages";
+import { shownName } from "../core/profileStore";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Lightbulb, RotateCcw, Star, Volume2, VolumeX, X } from "lucide-react";
 import { audio } from "../audio/audioManager";
@@ -96,7 +98,7 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
     <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/60 px-4 py-6 backdrop-blur-[2px]" data-testid="school">
       <div className="mc-slate mc-goldleaf mc-rise flex max-h-full w-full max-w-3xl flex-col p-5 sm:p-6">
         <div className="mb-1 flex shrink-0 items-center justify-between">
-          <h2 className="mc-display text-lg tracking-[0.14em] text-[#f2e2bd]">{L("CHESS SCHOOL", "TRƯỜNG CỜ")}</h2>
+          <h2 className="mc-display text-lg tracking-[0.14em] text-[#f2e2bd]">{L(SCHOOL_TITLE_EN.toUpperCase(), "TRƯỜNG CỜ")}</h2>
           <span className="flex items-center gap-2">
             <VoiceToggle />
             <button
@@ -114,7 +116,7 @@ export function SchoolPicker({ onPick, onClose }: { onPick: (lesson: Lesson) => 
           </span>
         </div>
         <p className="mb-4 shrink-0 text-sm italic text-[#b7a88a]">
-          {t("school.blurb", { name: profile.name, done, total: LESSON_IDS.length })}
+          {t("school.blurb", { name: shownName(profile.name), done, total: LESSON_IDS.length })}
         </p>
         {speakableName(profile.name) ? null : <NamePrompt profileId={profile.id} />}
         <div className="mc-scroll -mr-2 min-h-0 flex-auto space-y-5 overflow-y-auto pr-2">

@@ -1,3 +1,4 @@
+import { shownName } from "../core/profileStore";
 import { useState } from "react";
 import { Check, Pencil, Trash2, UserPlus, X } from "lucide-react";
 import { DIFFICULTIES } from "../ai/levels";
@@ -62,7 +63,7 @@ export function Achievements({ onClose }: { onClose: () => void }) {
                   data-active={entry.id === profile.id}
                   onClick={() => setActiveProfile(entry.id)}
                 >
-                  {entry.name}
+                  {shownName(entry.name)}
                 </button>
               ))}
               {book.profiles.length < MAX_PROFILES ? (
