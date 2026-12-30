@@ -2,7 +2,7 @@
 import type { Words } from "../core/progress";
 import type { Chapter, Lesson, Level } from "./lessonKit";
 import { ADVANCED } from "./lessons/advanced";
-import { EXPERT } from "./lessons/expert";
+import { EXPERT_CUBES, EXPERT_MIRROR } from "./lessons/expert";
 import { FIVE } from "./lessons/five";
 import { FOUR } from "./lessons/four";
 import { MEGAMINX_LESSONS } from "./lessons/megaminx";
@@ -47,7 +47,7 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "expert-mirror", level: "expert", title: { vi: "Khối Gương: biến dạng khi xoay", en: "The Mirror Cube: It Changes Shape" } },
 ];
 
-export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...MEGAMINX_LESSONS, ...EXPERT, ...SQUARE1_LESSONS];
+export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...MEGAMINX_LESSONS, ...EXPERT_CUBES, ...SQUARE1_LESSONS, ...EXPERT_MIRROR];
 export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
 export const lessonsIn = (chapter: string): Lesson[] => LESSONS.filter((lesson) => lesson.chapter === chapter);
 export const levelOf = (lesson: Lesson): Level => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)!.level;

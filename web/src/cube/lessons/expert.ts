@@ -18,7 +18,7 @@ const T = ALGS.twist;
  * 3x3 would call white, and "the thick layer" the yellow one; the lessons hold the puzzle thin layer down, as the 3x3
  * lessons hold white down.
  */
-const MIRROR: readonly Lesson[] = [
+export const EXPERT_MIRROR: readonly Lesson[] = [
   {
     id: "mirror-meet",
     chapter: "expert-mirror",
@@ -257,5 +257,3 @@ export const EXPERT_CUBES: readonly Lesson[] = [
     ],
   },
 ];
-
-export const EXPERT: readonly Lesson[] = [...EXPERT_CUBES, ...MIRROR];
