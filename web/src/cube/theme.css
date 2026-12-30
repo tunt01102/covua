@@ -160,3 +160,8 @@
   letter-spacing: 0.04em;
   color: #f4e3bd;
 }
+
+/* The buttons of a puzzle that is not a cube: its sides have longer names. */
+.cw-key-wide {
+  min-width: 5.4rem;
+}

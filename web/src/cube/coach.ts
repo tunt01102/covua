@@ -9,6 +9,7 @@
  * cases, so the coach cannot know a trick the lessons do not teach.
  */
 import { ALGS, parityAlgs } from "./algs";
+import { exoticOf } from "./exotic/registry";
 import { STAGES, WHITE, YELLOW, asThree, frames, homeCount, progress, reduced, stageIn, type Stage } from "./facts";
 import { D, U, apply, geometry, isSolved, sameCube, stateKey, tidy, tokens, turn, type Cube, type Piece } from "./model";
 
@@ -181,7 +182,8 @@ export function buildingLeft(cube: Cube): boolean {
  * a single step of the stage "build" with no moves: the coach has no say there.
  */
 export function plan(cube: Cube): CoachStep[] {
-  if (isSolved(cube)) return [];
+  // The coach knows the cubes; the other puzzles are taught by their lessons alone.
+  if (isSolved(cube) || exoticOf(cube.n)) return [];
   if (cube.n === 3) return planThree(cube, progress(cube).frame);
   if (cube.n === 2) {
     // A 2x2 has no centres to say which colour belongs where, so any way of holding it is as good as another.

@@ -8,6 +8,7 @@ import { RotateCcw } from "lucide-react";
 
 import { pick } from "../../i18n";
 import { Board } from "../board";
+import { exoticOf } from "../exotic/registry";
 import { depthOf, depthsOf, onPad, written, type Depth } from "../pads";
 import { solution } from "../coach";
 import { quarters } from "../play";
@@ -72,7 +73,12 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
   const [depth, setDepth] = useState<Depth>("outer");
   const size = start.n;
   // The buttons follow the turn that is lit: a turn of two layers shows the two-layer buttons.
-  const choices: readonly Depth[] = depthsOf(size);
+  // A puzzle that is not a cube brings its own pads of buttons.
+  const other = exoticOf(size);
+  const [padId, setPadId] = useState<string | null>(null);
+  const pad = other ? ((asked ? other.pads.find((entry) => entry.keys.some((key) => key.move === asked)) : undefined) ?? other.pads.find((entry) => entry.id === padId) ?? other.pads[0]) : null;
+  const otherSpins = other ? ["y", "y'"].filter((move) => other.isMove(move)) : [];
+  const choices: readonly Depth[] = other ? [] : depthsOf(size);
   const wanted = lit && !"xyz".includes(lit[0]) ? depthOf(lit) : depth;
   const shown: Depth = choices.includes(wanted) ? wanted : "outer";
 
@@ -90,8 +96,8 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
         solved: () => isSolved(made.cube),
         size: () => made.cube.n,
         // The coach's own way from here, for a machine that plays as a learner who needs no hints.
-        plan: () => quarters(solution(made.cube).join(" ")),
-        screenOf: (sticker: number) => made.view.screenOf(sticker),
+        plan: () => quarters(solution(made.cube).join(" "), made.cube.n),
+        screenOf: (sticker: number) => ("screenOf" in made.view ? made.view.screenOf(sticker) : null),
       };
     }
     return () => {
@@ -122,6 +128,8 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
     const onKey = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey || lockedNow.current) return;
       if (event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+      // The letter keys are the six sides of a cube; the other puzzles are turned with their buttons.
+      if (exoticOf(sizeNow.current)) return;
       const key = event.key.toUpperCase();
       if ((SLICES as readonly string[]).includes(key) && sizeNow.current === 3) input.current(key + (event.shiftKey ? "'" : ""));
       else if ((SIDES as readonly string[]).includes(key)) input.current(written(key, depthNow.current === "middle" ? "outer" : depthNow.current, event.shiftKey));
@@ -147,6 +155,38 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
       </div>
 
       <div className="cw-pad shrink-0 px-3 pb-3 pt-2" data-testid="cube-pad" data-locked={locked || undefined}>
+        {other && pad ? (
+          <>
+            {other.pads.length > 1 ? (
+              <div className="mb-2 flex flex-wrap justify-center gap-1.5">
+                {other.pads.map((entry) => (
+                  <button key={entry.id} type="button" className="mc-chip px-3 py-1 text-[0.72rem]" data-active={pad.id === entry.id} data-depth={entry.id} onClick={() => setPadId(entry.id)}>
+                    {pick(entry.name)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <div className="mx-auto flex max-w-[46rem] flex-wrap justify-center gap-1.5">
+              {pad.keys.map((key) => (
+                <button key={key.move} type="button" className="cw-key cw-key-wide" data-move={key.move} data-lit={lit === key.move || undefined} disabled={locked} onClick={() => press(key.move)} title={pick(key.hint)}>
+                  <b>{key.label}</b>
+                  <small>{pick(key.hint)}</small>
+                </button>
+              ))}
+            </div>
+            {otherSpins.length > 0 ? (
+              <div className="mx-auto mt-1.5 flex max-w-[44rem] items-center justify-center gap-1.5">
+                <span className="mc-display mr-1 text-[0.6rem] uppercase tracking-[0.22em] text-[#8d7d60]">{pick({ vi: "Xoay cả khối", en: "Whole puzzle" })}</span>
+                {otherSpins.map((move) => (
+                  <button key={move} type="button" className="cw-key cw-key-spin" data-move={move} data-lit={lit === move || undefined} disabled={locked} onClick={() => press(move)}>
+                    <b>{move}</b>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <>
         {choices.length > 1 ? (
           <div className="mb-2 flex flex-wrap justify-center gap-1.5">
             {choices.map((id) => (
@@ -194,6 +234,8 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
             </button>
           ))}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

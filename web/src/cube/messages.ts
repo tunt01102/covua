@@ -31,12 +31,12 @@ export const GAME_TEXT: Record<"vi" | "en", Record<string, string>> = {
     "app.title": "Khối Vuông Chiến Binh",
     "app.docTitle": "Khối Vuông Chiến Binh — Trường dạy xoay Rubik",
     "menu.kicker": "Sáu mặt, sáu màu, một cách giải",
-    "menu.tagline": "Học xoay Rubik 2x2, 3x3 và 4x4, từ lượt đầu tiên",
+    "menu.tagline": "Học xoay Rubik từ 2x2 tới 7x7, Megaminx, Square-1 và khối Gương",
   },
   en: {
     "app.title": "Cube Warriors",
     "app.docTitle": "Cube Warriors — a school for the twisty cube",
     "menu.kicker": "Six sides, six colours, one way through",
-    "menu.tagline": "Learn the 2x2, 3x3 and 4x4 cubes from the very first turn",
+    "menu.tagline": "Learn every cube from 2x2 to 7x7, the Megaminx, the Square-1 and the Mirror cube",
   },
 };

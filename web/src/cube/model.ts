@@ -12,6 +12,8 @@
  * L orange, B blue.
  */
 
+import { exoticOf } from "./exotic/registry";
+
 export const U = 0, R = 1, F = 2, D = 3, L = 4, B = 5;
 export const FACES = "URFDLB";
 export const COLOUR_NAMES = ["white", "red", "green", "yellow", "orange", "blue"] as const;
@@ -63,6 +65,7 @@ const keyOf = (at: Vec, normal: Vec): string => `${at[0]},${at[1]},${at[2]}|${no
 export function geometry(n: number): Geometry {
   const known = GEOMETRY.get(n);
   if (known) return known;
+  if (exoticOf(n)) throw new Error(`${n} is the code of a puzzle that is not a cube: it has no cube geometry`);
   const stickers: Sticker[] = [];
   const index = new Map<string, number>();
   for (let face = 0; face < 6; face += 1) {
@@ -115,6 +118,9 @@ const range = (from: number, to: number): number[] => Array.from({ length: to - 
  * "3Rw" is the three layers from the right, "3R" the third layer alone, and "2-3R" the second and third without the outer one.
  */
 export function parseMove(n: number, text: string): Move | null {
+  const other = exoticOf(n);
+  // A puzzle that is not a cube has no layers to name: only "is this one of its moves?" is answered.
+  if (other) return other.isMove(text) ? { axis: 0, layers: [], turns: 1, whole: other.isSpin(text) } : null;
   const match = /^(?:(\d)-)?(\d)?([URFDLBurfdlbMESxyz])(w)?(2'|'|2)?$/.exec(text);
   if (!match) return null;
   const [, first, depth, letter, wide, suffix] = match;
@@ -163,7 +169,7 @@ export function nameOfTurn(n: number, axis: number, layer: number, turns: number
   return layer < n / 2 ? `${layer + 1}${near}${mark(turns === 1)}` : `${n - layer}${far}${mark(turns === 3)}`;
 }
 
-/** True for a turn of the whole cube. */
+/** True for a turn of the whole cube (x, y, z; no other puzzle here writes a move with those letters first). */
 export const isSpin = (move: string): boolean => "xyz".includes(move[0]);
 
 /** Splits an algorithm into its moves; brackets and line breaks are only for the eye. */
@@ -171,14 +177,19 @@ export function tokens(alg: string): string[] {
   return alg.replace(/[()[\],]/g, " ").split(/\s+/).filter(Boolean);
 }
 
-export function invertMove(move: string): string {
+export function invertMove(move: string, n?: number): string {
+  const other = n === undefined ? undefined : exoticOf(n);
+  if (other) return other.invertMove(move);
   if (move.endsWith("2") || move.endsWith("2'")) return move.replace(/2'$/, "2");
   return move.endsWith("'") ? move.slice(0, -1) : `${move}'`;
 }
 
-/** The algorithm that undoes this one. */
-export function invert(alg: string): string {
-  return tokens(alg).reverse().map(invertMove).join(" ");
+/** The algorithm that undoes this one. `n` matters only for a puzzle that is not a cube, whose turns are undone differently. */
+export function invert(alg: string, n?: number): string {
+  return tokens(alg)
+    .reverse()
+    .map((move) => invertMove(move, n))
+    .join(" ");
 }
 
 /** An algorithm said several times over. */
@@ -244,6 +255,8 @@ export interface Cube {
 }
 
 export function solvedCube(n: number): Cube {
+  const other = exoticOf(n);
+  if (other) return other.solved();
   const s = new Uint8Array(6 * n * n);
   for (let i = 0; i < s.length; i += 1) s[i] = Math.floor(i / (n * n));
   return { n, s, frame: Uint8Array.from([0, 1, 2, 3, 4, 5]) };
@@ -262,8 +275,20 @@ function frameTurn(text: string): Uint8Array {
   return from;
 }
 
+/** True when this move can be made from here. On a cube every move always can; a Square-1's slash cannot cut through a piece. */
+export function canTurn(cube: Cube, move: string): boolean {
+  const other = exoticOf(cube.n);
+  return other ? other.isMove(move) && other.turn(cube, move) !== null : parseMove(cube.n, move) !== null;
+}
+
 /** The cube after one move. The cube given is left as it was. */
 export function turn(cube: Cube, move: string): Cube {
+  const other = exoticOf(cube.n);
+  if (other) {
+    const after = other.turn(cube, move);
+    if (!after) throw new Error(`"${move}" cannot be made from here`);
+    return after;
+  }
   const from = permOf(cube.n, move);
   const s = new Uint8Array(cube.s.length);
   for (let i = 0; i < s.length; i += 1) s[i] = cube.s[from[i]];
@@ -284,6 +309,8 @@ export function apply(cube: Cube, alg: string | readonly string[]): Cube {
 
 /** True when every side shows one colour, however the cube is held. */
 export function isSolved(cube: Cube): boolean {
+  const other = exoticOf(cube.n);
+  if (other) return other.isSolved(cube);
   const area = cube.n * cube.n;
   for (let face = 0; face < 6; face += 1) {
     for (let i = 1; i < area; i += 1) if (cube.s[face * area + i] !== cube.s[face * area]) return false;
@@ -330,6 +357,8 @@ export const SCRAMBLE_LENGTH: Record<number, number> = { 2: 11, 3: 22, 4: 40, 5:
 
 /** Random moves that mix the cube well; no move repeats the side of the one before it. */
 export function scramble(n: number, random: () => number = Math.random, length = SCRAMBLE_LENGTH[n] ?? 25): string {
+  const other = exoticOf(n);
+  if (other) return other.scramble(random, SCRAMBLE_LENGTH[n]);
   // A 2x2 needs only three sides: turning the opposite one is the same as turning the cube.
   const sides = n === 2 ? ["U", "R", "F"] : ["U", "D", "R", "L", "F", "B"];
   // Every inner layer has to turn apart from its neighbours somewhere, or the pieces between them never mix:
