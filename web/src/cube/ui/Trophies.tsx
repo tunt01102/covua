@@ -8,7 +8,7 @@ import { pick, useT } from "../../i18n";
 import { BadgeMedal, RankBar } from "../../ui/RewardCard";
 import { ALL_CUBE_BADGES } from "../badges";
 import { EXAMS } from "../exams";
-import { SIZES } from "../model";
+import { PUZZLES } from "../puzzles";
 import { LESSON_IDS } from "../lessons";
 import { averageOfFive, clock, sizeRecord, useRecord } from "../store";
 import { CertificateCard, GRADE_NAME, GRADE_TINT } from "./Certificate";
@@ -64,14 +64,12 @@ export function TrophyRoom({ onExit }: { onExit: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {SIZES.map((size) => {
-                  const mine = sizeRecord(record, size);
+                {PUZZLES.map((puzzle) => {
+                  const mine = sizeRecord(record, puzzle.record);
                   const average = averageOfFive(mine);
                   return (
-                    <tr key={size} className="border-t border-[#c8ab74]/15">
-                      <td className="py-1">
-                        {size}x{size}
-                      </td>
+                    <tr key={puzzle.id} className="border-t border-[#c8ab74]/15">
+                      <td className="py-1">{pick(puzzle.name)}</td>
                       <td>{mine.solves}</td>
                       <td>{mine.best ? clock(mine.best) : "—"}</td>
                       <td>{average ? clock(average) : "—"}</td>

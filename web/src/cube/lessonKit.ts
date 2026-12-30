@@ -14,6 +14,7 @@
 import type { Words } from "../core/progress";
 import { centresDone, edgesPaired, progress, reached, reduced, YELLOW, type Stage } from "./facts";
 import { apply, isSolved, sameCube, solvedCube, tokens, type Cube } from "./model";
+import type { CubeSkin } from "./view3d";
 
 export type Level = "meet" | "two" | "three" | "four" | "advanced" | "five" | "expert";
 export type Size = 2 | 3 | 4 | 5 | 6 | 7;
@@ -42,6 +43,8 @@ export interface Lesson {
   id: string;
   chapter: string;
   size: Size;
+  /** The 3x3 drawn as another puzzle of the same mechanism (the Mirror cube). */
+  skin?: CubeSkin;
   title: Words;
   about: Words;
   /** The teacher's opening words: shown and spoken before the first step. */

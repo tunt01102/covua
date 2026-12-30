@@ -295,7 +295,7 @@ export function LessonRoom({ lesson, onExit, onNext }: LessonRoomProps) {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <CubeTable start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
+        <CubeTable key={lesson.skin ?? "plain"} skin={lesson.skin} start={start} onInput={onInput} lit={lit} locked={locked || Boolean(reward)} onReady={(handle) => (table.current = handle)} />
       </main>
     </div>
   );

@@ -12,8 +12,8 @@ export const RECORDS_KEY = `${STORAGE_PREFIX}.records.v1`;
 export type Grade = "bronze" | "silver" | "gold";
 export const GRADES: readonly Grade[] = ["bronze", "silver", "gold"];
 
-/** What a record is kept for: each size of cube, by its number. */
-export const RECORD_KEYS: readonly string[] = SIZES.map(String);
+/** What a record is kept for: each size of cube by its number, then the Megaminx (12), the Square-1 (1) and the Mirror cube (33), as puzzles.ts numbers them. */
+export const RECORD_KEYS: readonly string[] = [...SIZES.map(String), "12", "1", "33"];
 
 export interface SizeRecord {
   /** Solves finished, with or without hints. */

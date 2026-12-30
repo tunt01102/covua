@@ -24,10 +24,24 @@ interface Turning {
   done: () => void;
 }
 
+export type CubeSkin = "mirror";
+
 export interface CubeViewOptions {
   /** Turns slowly by itself and takes no input: the cube on the front page. */
   showpiece?: boolean;
+  /**
+   * "mirror": the 3x3 drawn as a Mirror cube. Every block is the same gold, and they differ in thickness instead of
+   * colour, so the puzzle loses its cube shape as soon as it is turned. It is the 3x3 all the same: a block is told
+   * by the colours model.ts keeps for it, which here are never shown.
+   */
+  skin?: CubeSkin;
 }
+
+/** How thick the outer layers of a Mirror cube are, on the far and near side of each axis (left/right, bottom/top, back/front); the middle is 1. */
+const MIRROR_THICK: readonly [number, number][] = [[0.62, 1.38], [1.3, 0.7], [0.78, 1.22]];
+const MIRROR_GOLD = "#d8b24c";
+/** Outward direction of each colour's home side: U R F D L B. */
+const HOME_NORMAL: readonly [number, number, number][] = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]];
 
 export class CubeView {
   /** The player dragged a layer a quarter turn: its name, as a cuber writes it. */
@@ -40,6 +54,10 @@ export class CubeView {
   private pivot = new THREE.Group();
   private cubies = new Map<string, THREE.Group>();
   private stickers: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[] = [];
+  /** Mirror cube: the block drawn in each place, and the shape of every block by where its home is. */
+  private blocks = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>();
+  private blockShapes = new Map<string, { solid: THREE.BufferGeometry; lines: THREE.BufferGeometry }>();
+  private litPlaces = new Set<string>();
   private turning: Turning | null = null;
   private lit = new Set<number>();
   private view = { ...HOME_VIEW };
@@ -78,11 +96,20 @@ export class CubeView {
 
   // ------------------------------------------------------------------ build
 
+  private get mirror(): boolean {
+    return this.options.skin === "mirror" && this.n === 3;
+  }
+
   private build(cube: Cube): void {
     this.n = cube.n;
     for (const group of this.cubies.values()) this.root.remove(group);
     this.cubies.clear();
     this.stickers = [];
+    this.blocks.clear();
+    if (this.mirror) {
+      this.buildMirror(cube);
+      return;
+    }
     const shape = geometry(cube.n);
     const body = new THREE.BoxGeometry(0.98, 0.98, 0.98);
     const plastic = new THREE.MeshStandardMaterial({ color: BODY, roughness: 0.55, metalness: 0.1 });
@@ -111,6 +138,59 @@ export class CubeView {
     this.dirty = true;
   }
 
+  /** The Mirror cube: one group for each place, standing at the middle of the cube; the block in it is chosen and turned by paint(). */
+  private buildMirror(cube: Cube): void {
+    const range = (axis: number, at: number): [number, number] => (at === 0 ? [-0.5, 0.5] : at > 0 ? [0.5, 0.5 + MIRROR_THICK[axis][1]] : [-0.5 - MIRROR_THICK[axis][0], -0.5]);
+    for (const piece of geometry(3).pieces) {
+      const key = piece.at.join(",");
+      if (!this.blockShapes.has(key)) {
+        const spans = [0, 1, 2].map((axis) => range(axis, piece.at[axis]));
+        const gap = 0.035;
+        const solid = new THREE.BoxGeometry(spans[0][1] - spans[0][0] - gap, spans[1][1] - spans[1][0] - gap, spans[2][1] - spans[2][0] - gap);
+        solid.translate((spans[0][0] + spans[0][1]) / 2, (spans[1][0] + spans[1][1]) / 2, (spans[2][0] + spans[2][1]) / 2);
+        this.blockShapes.set(key, { solid, lines: new THREE.EdgesGeometry(solid) });
+      }
+      const place = new THREE.Group();
+      place.userData.at = piece.at;
+      place.userData.rest = [0, 0, 0];
+      const block = new THREE.Mesh(this.blockShapes.get(key)!.solid, new THREE.MeshStandardMaterial({ color: MIRROR_GOLD, roughness: 0.4, metalness: 0.2, emissive: "#000000" }));
+      block.userData.place = piece.at;
+      block.add(new THREE.LineSegments(this.blockShapes.get(key)!.lines, new THREE.LineBasicMaterial({ color: "#4a3508" })));
+      place.add(block);
+      this.blocks.set(key, block);
+      this.cubies.set(key, place);
+      this.root.add(place);
+    }
+    this.paint(cube);
+    this.place();
+    this.dirty = true;
+  }
+
+  /** Mirror cube: puts in each place the block the colours say is there, turned the way they say. */
+  private paintMirror(cube: Cube): void {
+    const shape = geometry(3);
+    for (const piece of shape.pieces) {
+      const block = this.blocks.get(piece.at.join(","));
+      if (!block) continue;
+      // Each sticker's colour names the side that block face came from; from two of them (or one, for a centre) the turn is known.
+      const now = piece.stickers.map((sticker) => new THREE.Vector3(...shape.stickers[sticker].normal));
+      const home = piece.stickers.map((sticker) => new THREE.Vector3(...HOME_NORMAL[cube.s[sticker]]));
+      const homeAt = home.reduce((sum, normal) => sum.addScaledVector(normal, 2), new THREE.Vector3());
+      const shapeOf = this.blockShapes.get(`${homeAt.x},${homeAt.y},${homeAt.z}`);
+      if (!shapeOf) continue;
+      if (home.length === 1) {
+        block.quaternion.setFromUnitVectors(home[0], now[0]);
+      } else {
+        const from = new THREE.Matrix4().makeBasis(home[0], home[1], new THREE.Vector3().crossVectors(home[0], home[1]));
+        const to = new THREE.Matrix4().makeBasis(now[0], now[1], new THREE.Vector3().crossVectors(now[0], now[1]));
+        block.quaternion.setFromRotationMatrix(to.multiply(from.transpose()));
+      }
+      block.geometry = shapeOf.solid;
+      (block.children[0] as THREE.LineSegments).geometry = shapeOf.lines;
+    }
+    this.dirty = true;
+  }
+
   private place(): void {
     const distance = this.n * 3.1 + 3.4;
     const { yaw, pitch } = this.view;
@@ -129,6 +209,7 @@ export class CubeView {
   }
 
   private paint(cube: Cube): void {
+    if (this.mirror) return this.paintMirror(cube);
     this.stickers.forEach((mesh, index) => mesh.material.color.set(STICKER_COLOURS[cube.s[index]]));
     this.dirty = true;
   }
@@ -159,8 +240,8 @@ export class CubeView {
     for (const cubie of turning.cubies) {
       // The blocks never really change places: they go back, and the colours move instead.
       this.root.add(cubie);
-      const at = cubie.userData.at as number[];
-      cubie.position.set(at[0] / 2, at[1] / 2, at[2] / 2);
+      const at = (cubie.userData.rest ?? (cubie.userData.at as number[]).map((value) => value / 2)) as number[];
+      cubie.position.set(at[0], at[1], at[2]);
       cubie.quaternion.identity();
     }
     if (paint) this.paint(turning.after);
@@ -171,8 +252,12 @@ export class CubeView {
   /** Makes the layers of a move glow, to show which turn comes next. Null: nothing glows. */
   highlight(move: string | null): void {
     this.lit.clear();
+    this.litPlaces.clear();
+    for (const block of this.blocks.values()) block.material.emissiveIntensity = 0;
     const parsed = move ? parseMove(this.n, move) : null;
-    if (parsed && !parsed.whole) {
+    if (parsed && !parsed.whole && this.mirror) {
+      for (const [key, place] of this.cubies) if (parsed.layers.includes((this.n - 1 - (place.userData.at as number[])[parsed.axis]) / 2)) this.litPlaces.add(key);
+    } else if (parsed && !parsed.whole) {
       geometry(this.n).stickers.forEach((sticker, index) => {
         if (parsed.layers.includes((this.n - 1 - sticker.at[parsed.axis]) / 2)) this.lit.add(index);
       });
@@ -240,6 +325,15 @@ export class CubeView {
       }
       this.dirty = true;
     }
+    if (this.litPlaces.size > 0) {
+      const glow = 0.16 + 0.16 * Math.sin(now / 170);
+      for (const key of this.litPlaces) {
+        const material = this.blocks.get(key)!.material;
+        material.emissive.set("#ffe9a8");
+        material.emissiveIntensity = glow;
+      }
+      this.dirty = true;
+    }
     if (this.options.showpiece && !this.drag) {
       this.view.yaw += 0.0035;
       this.place();
@@ -261,7 +355,13 @@ export class CubeView {
     const point = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(point, this.camera);
-    const hit = ray.intersectObjects(this.root.children, true)[0];
+    const hit = ray.intersectObjects(this.root.children, true).find((entry) => (entry.object as THREE.Mesh).isMesh);
+    const place = hit?.object.userData.place as number[] | undefined;
+    if (hit && place && hit.face) {
+      // A block of the Mirror cube: the face that was touched stands for the sticker of that place looking the same way, if it has one.
+      const normal = hit.face.normal.clone().applyQuaternion(hit.object.quaternion).round();
+      return geometry(this.n).index.get(`${place.join(",")}|${normal.x},${normal.y},${normal.z}`) ?? -1;
+    }
     const index = hit?.object.userData.index;
     return typeof index === "number" ? index : -1;
   }

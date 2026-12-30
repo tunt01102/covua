@@ -13,6 +13,7 @@ import { depthOf, depthsOf, onPad, written, type Depth } from "../pads";
 import { solution } from "../coach";
 import { quarters } from "../play";
 import { describe, isSolved, type Cube } from "../model";
+import type { CubeSkin } from "../view3d";
 
 export interface TableHandle {
   board: Board;
@@ -28,6 +29,8 @@ interface CubeTableProps {
   /** No input: the teacher is showing something. */
   locked?: boolean;
   onReady: (handle: TableHandle) => void;
+  /** Draws the 3x3 as another puzzle of the same mechanism. The table must be made anew (a new `key`) when this changes. */
+  skin?: CubeSkin;
 }
 
 const SLICES = ["M", "E", "S"] as const;
@@ -62,7 +65,7 @@ const depthName = (depth: Depth): { vi: string; en: string } => {
   return { vi: `Lớp 2 đến ${count} (2-${count})`, en: `Layers 2 to ${count} (2-${count})` };
 };
 
-export function CubeTable({ start, onInput, lit: asked, locked = false, onReady }: CubeTableProps) {
+export function CubeTable({ start, onInput, lit: asked, locked = false, onReady, skin }: CubeTableProps) {
   const lit = onPad(asked);
   const canvas = useRef<HTMLCanvasElement>(null);
   const board = useRef<Board | null>(null);
@@ -84,7 +87,7 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
 
   useEffect(() => {
     if (!canvas.current) return;
-    const made = new Board(canvas.current, start);
+    const made = new Board(canvas.current, start, { skin });
     board.current = made;
     made.view.onDrag = (move) => !lockedNow.current && input.current(move);
     onReady({ board: made });

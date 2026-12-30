@@ -1,7 +1,7 @@
 /** The expert's cubes: the 6x6 (an even cube, with every case of the 4x4 and more) and the 7x7 (the 5x5 again, one layer deeper). */
 import { ALGS, parityAlgs, wingParity } from "../algs";
 import { follow, reach, type Lesson } from "../lessonKit";
-import { invert, tokens } from "../model";
+import { invert, times, tokens } from "../model";
 
 /** Joining the halves of an edge that lie across the middle of a big cube: the three top layers carry them together. */
 export const PAIR_DEEP = "3Uw' R U R' 3Uw";
@@ -11,7 +11,69 @@ const FLIP = tokens(SIX.flip);
 const SWAP = tokens(SIX.swap);
 const flip = (from: number, to: number): string => FLIP.slice(from, to).join(" ");
 
-export const EXPERT: readonly Lesson[] = [
+const T = ALGS.twist;
+
+/**
+ * The Mirror cube: a 3x3 whose blocks differ in thickness, not colour. In these lessons "the thin layer" is the one a
+ * 3x3 would call white, and "the thick layer" the yellow one; the lessons hold the puzzle thin layer down, as the 3x3
+ * lessons hold white down.
+ */
+const MIRROR: readonly Lesson[] = [
+  {
+    id: "mirror-meet",
+    chapter: "expert-mirror",
+    size: 3,
+    skin: "mirror",
+    title: { vi: "Khối Gương", en: "The Mirror Cube" },
+    about: { vi: "Không có màu: chỉ có dày và mỏng", en: "No colours: only thick and thin" },
+    intro: {
+      vi: "Khối Gương chỉ có một màu. Thay vào đó, mỗi mảnh có độ dày riêng: lớp trên mỏng, lớp dưới dày, lớp phải dày, lớp trái mỏng. Bên trong nó chính là một khối 3x3. Nhưng chỉ cần xoay một lượt là khối không còn vuông nữa: nó biến dạng. Giải xong nghĩa là đưa nó trở lại hình lập phương.",
+      en: "The Mirror cube has only one colour. Instead, each piece has a thickness of its own: the top layer is thin, the bottom thick, the right thick, the left thin. Inside it is just a 3x3. But a single turn is enough for it to stop being a cube: it changes shape. To solve it is to bring it back to a cube.",
+    },
+    steps: [
+      follow("Xoay mặt phải lên. Nhìn xem: khối đã méo đi.", "Turn the right side up. Look: the cube has lost its shape.", "R"),
+      follow("Xoay mặt trên sang trái.", "Turn the top to the left.", "U"),
+      follow("Mặt phải đi xuống.", "The right side goes down.", "R'"),
+      follow("Mặt trên sang phải. Đó chính là bộ tứ thần kỳ.", "The top goes to the right. That was the magic four.", "U'"),
+      reach("Bộ tứ thần kỳ làm sáu lần thì mọi thứ trở về như cũ. Bạn vừa làm một lần: hãy làm thêm năm lần nữa để khối vuông trở lại.", "Six magic fours bring everything back. You have just done one: do five more to make it a cube again.", "solved", times(ALGS.sexy, 5)),
+    ],
+  },
+  {
+    id: "mirror-layers",
+    chapter: "expert-mirror",
+    size: 3,
+    skin: "mirror",
+    title: { vi: "Đọc khối bằng độ dày", en: "Reading by Thickness" },
+    about: { vi: "Lớp mỏng nhất thay cho màu trắng", en: "The thinnest layer stands in for white" },
+    intro: {
+      vi: "Ở khối 3x3 ta bắt đầu bằng mặt trắng. Ở khối Gương ta bắt đầu bằng lớp mỏng nhất. Một mảnh ở đúng chỗ khi nó nằm phẳng với các mảnh bên cạnh: không nhô ra, không thụt vào. Trong các bài này ta cầm khối sao cho lớp mỏng nhất nằm dưới. Mọi công thức của khối 3x3 vẫn dùng được y nguyên.",
+      en: "On a 3x3 we begin with the white side. On a Mirror cube we begin with the thinnest layer. A piece is home when it lies level with its neighbours: it neither sticks out nor sinks in. In these lessons we hold the puzzle with the thinnest layer underneath. Every algorithm of the 3x3 still works just as it is.",
+    },
+    steps: [
+      reach("Một góc của lớp mỏng đang nằm ở trên. Xoay tầng trên rồi làm bộ tứ thần kỳ để đưa nó xuống cho phẳng.", "A corner of the thin layer is up on top. Turn the top, then do the magic four to bring it down level.", "layer1", "U R U R' U'", `x2 ${invert(`U ${ALGS.sexy} y ${ALGS.edgeRight}`)}`),
+      reach("Còn một cạnh của tầng giữa nhô ra. Xoay cả khối sang trái, rồi dùng công thức đưa cạnh sang phải.", "One edge of the middle layer still sticks out. Turn the whole cube to the left, then use the algorithm that sends an edge to the right.", "solved", `y ${ALGS.edgeRight}`),
+    ],
+  },
+  {
+    id: "mirror-top",
+    chapter: "expert-mirror",
+    size: 3,
+    skin: "mirror",
+    title: { vi: "Lớp dày cuối cùng", en: "The Thick Layer Last" },
+    about: { vi: "Mặt trên phẳng lại, rồi cả khối vuông lại", en: "The top goes flat, then the whole cube is square" },
+    intro: {
+      vi: "Hai tầng dưới đã phẳng. Còn lớp dày nhất ở trên, thay cho mặt vàng. Một cạnh của nó lật sai thì mặt trên gồ lên. Ta làm đúng các bước của mặt vàng: dựng chữ thập, khớp cạnh, đặt góc, rồi xoay góc. Mỗi lần mặt trên phẳng hơn một chút.",
+      en: "The two lower layers are level. The thickest layer is left on top, where yellow would be. When one of its edges is flipped, the top is bumpy. We take the very steps of the yellow side: make the cross, match the edges, place the corners, then turn the corners. The top gets a little flatter each time.",
+    },
+    steps: [
+      reach("Hai cạnh của mặt trên đang lật. Dùng công thức chữ thập: mặt trước, bộ tứ thần kỳ, rồi mặt trước quay lại.", "Two edges of the top are flipped. Use the cross algorithm: the front, the magic four, then the front back again.", "topCross", ALGS.topCross, `x2 ${invert(ALGS.topCross)}`),
+      reach("Ba cạnh của mặt trên cần đổi chỗ. Dùng công thức con cá.", "Three edges of the top have to change places. Use the fish algorithm.", "solved", ALGS.sune, `x2 ${invert(ALGS.sune)}`),
+      reach("Chỉ còn các góc bị xoay sai. Xoay góc bên phải, xoay mặt trên sang trái, xoay góc hai lần, rồi xoay mặt trên trả lại.", "Only twisted corners are left. Turn the corner on the right, turn the top to the left, turn the corner twice, then turn the top back.", "solved", `${T} U ${T} ${T} U'`, `x2 ${invert(`${T} U ${T} ${T} U'`)}`),
+    ],
+  },
+];
+
+export const EXPERT_CUBES: readonly Lesson[] = [
   {
     id: "six-meet",
     chapter: "expert-six",
@@ -195,3 +257,5 @@ export const EXPERT: readonly Lesson[] = [
     ],
   },
 ];
+
+export const EXPERT: readonly Lesson[] = [...EXPERT_CUBES, ...MIRROR];

@@ -10,7 +10,7 @@ import { LESSON_IDS } from "./lessons";
 import { GRADES, getRecord, saveRecord, sizeRecord, withCertificate, withSolve, type Certificate, type CubeRecord } from "./store";
 
 /** Points for a solve without hints; one with hints earns half, rounded down. */
-export const SOLVE_POINTS: Record<number, number> = { 2: 4, 3: 8, 4: 16, 5: 28, 6: 44, 7: 64 };
+export const SOLVE_POINTS: Record<number, number> = { 2: 4, 3: 8, 4: 16, 5: 28, 6: 44, 7: 64, 12: 40, 1: 30, 33: 12 };
 /** A size solved for the first time earns this on top. */
 export const FIRST_SOLVE_POINTS = 10;
 export const CERTIFICATE_POINTS = { bronze: 20, silver: 35, gold: 50 } as const;
