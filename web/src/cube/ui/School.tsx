@@ -45,7 +45,7 @@ export function SchoolHall({ level, onLevel, onOpen, onExam, onExit }: SchoolHal
           <VoiceButton />
         </div>
 
-        <div className="mb-4 grid grid-cols-5 gap-2" role="tablist">
+        <div className="cw-levels mb-4 grid gap-2" role="tablist" style={{ gridTemplateColumns: `repeat(${LEVELS.length}, minmax(0, 1fr))` }}>
           {LEVELS.map((entry) => (
             <button key={entry.id} type="button" role="tab" aria-selected={entry.id === level} className="mc-chip mc-tab flex-col py-2" data-active={entry.id === level} data-level={entry.id} onClick={() => onLevel(entry.id)}>
               <span>{pick(entry.title)}</span>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { F, L, R, U, apply, geometry, invert, isSolved, parseMove, sameCube, scramble, seeded, solvedCube, stickerAt, times, tokens } from "../../../cube/model";
 
-const SIZES = [2, 3, 4];
+const SIZES = [2, 3, 4, 5, 6, 7];
 const colours = (n: number, alg: string, face: number, cells: [number, number][]): number[] => {
   const cube = apply(solvedCube(n), alg);
   return cells.map(([row, col]) => cube.s[stickerAt(n, face, row, col)]);
@@ -97,8 +97,8 @@ describe("the cube's moves", () => {
     const random = seeded(3);
     for (const n of SIZES) {
       const moves = tokens(scramble(n, random));
-      expect(moves.length).toBe({ 2: 11, 3: 22, 4: 40 }[n]);
-      moves.forEach((move, i) => i > 0 && expect(move.replace(/['2]/g, "")).not.toBe(moves[i - 1].replace(/['2]/g, "")));
+      expect(moves.length).toBe({ 2: 11, 3: 22, 4: 40, 5: 60, 6: 80, 7: 100 }[n]);
+      moves.forEach((move, i) => i > 0 && expect(move.replace(/2?'?$/, "")).not.toBe(moves[i - 1].replace(/2?'?$/, "")));
     }
   });
 });

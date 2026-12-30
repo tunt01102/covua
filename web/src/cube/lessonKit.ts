@@ -15,8 +15,8 @@ import type { Words } from "../core/progress";
 import { centresDone, edgesPaired, progress, reached, reduced, YELLOW, type Stage } from "./facts";
 import { apply, isSolved, sameCube, solvedCube, tokens, type Cube } from "./model";
 
-export type Level = "meet" | "two" | "three" | "four" | "advanced";
-export type Size = 2 | 3 | 4;
+export type Level = "meet" | "two" | "three" | "four" | "advanced" | "five" | "expert";
+export type Size = 2 | 3 | 4 | 5 | 6 | 7;
 
 /**
  * solved, or a stage of the method (see facts.STAGES), or:

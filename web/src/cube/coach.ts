@@ -8,7 +8,7 @@
  * the top, turn the cube to another side, say the algorithm), never a table of
  * cases, so the coach cannot know a trick the lessons do not teach.
  */
-import { ALGS } from "./algs";
+import { ALGS, parityAlgs } from "./algs";
 import { STAGES, WHITE, YELLOW, asThree, frames, homeCount, progress, reduced, stageIn, type Stage } from "./facts";
 import { D, U, apply, geometry, isSolved, sameCube, stateKey, tidy, tokens, turn, type Cube, type Piece } from "./model";
 
@@ -193,7 +193,8 @@ export function plan(cube: Cube): CoachStep[] {
   }
   if (!reduced(cube)) return [{ stage: "build", moves: [] }];
 
-  // A reduced 4x4 is solved as a 3x3, with two cases a 3x3 never shows.
+  // A reduced big cube is solved as a 3x3; an even one has two cases a 3x3 never shows.
+  const parity = parityAlgs(cube.n);
   const steps: CoachStep[] = [];
   let now = cube;
   for (let round = 0; round < 4 && !isSolved(now); round += 1) {
@@ -202,9 +203,9 @@ export function plan(cube: Cube): CoachStep[] {
       if (stage === "topCross") {
         // An odd number of top edges are flipped: bring one to the front and flip it.
         const flipped = search(stuck, TOP, (c) => c.s[7] !== c.s[4], (c) => stateKey(c)) ?? [];
-        return { stage: "flipParity", moves: [...flat(flipped), ...tokens(ALGS.flipParity)] };
+        return { stage: "flipParity", moves: [...flat(flipped), ...tokens(parity.flip)] };
       }
-      return { stage: "swapParity", moves: tokens(ALGS.swapParity) };
+      return { stage: "swapParity", moves: tokens(parity.swap) };
     });
     for (const step of part) {
       steps.push(step);

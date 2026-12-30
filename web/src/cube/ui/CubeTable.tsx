@@ -8,6 +8,7 @@ import { RotateCcw } from "lucide-react";
 
 import { pick } from "../../i18n";
 import { Board } from "../board";
+import { depthOf, depthsOf, onPad, written, type Depth } from "../pads";
 import { solution } from "../coach";
 import { quarters } from "../play";
 import { describe, isSolved, type Cube } from "../model";
@@ -28,8 +29,6 @@ interface CubeTableProps {
   onReady: (handle: TableHandle) => void;
 }
 
-/** Which layers the buttons turn: the outer one, two together, the second one alone (4x4) or the middle (3x3). */
-type Depth = "outer" | "wide" | "inner" | "middle";
 const SLICES = ["M", "E", "S"] as const;
 const SLICE_NAME: Record<string, { vi: string; en: string }> = {
   M: { vi: "Giữa, như mặt trái", en: "Middle, as the left" },
@@ -46,17 +45,21 @@ const SIDE_NAME: Record<string, { vi: string; en: string }> = {
   B: { vi: "Sau", en: "Back" },
 };
 const SPINS = ["x", "y", "z"] as const;
-const DEPTH_NAME: Record<Depth, { vi: string; en: string }> = {
+const FIXED_NAME: Record<string, { vi: string; en: string }> = {
   outer: { vi: "Một lớp", en: "One layer" },
   wide: { vi: "Hai lớp (w)", en: "Two layers (w)" },
   inner: { vi: "Lớp trong (2)", en: "Inner layer (2)" },
   middle: { vi: "Lớp giữa (M E S)", en: "Middle layer (M E S)" },
 };
-
-const depthOf = (move: string): Depth => (/^\d/.test(move) ? "inner" : /^[MES]/.test(move) ? "middle" : /w|^[a-w]/.test(move) ? "wide" : "outer");
-/** A turn as the buttons write it: "r" is "Rw". */
-const onPad = (move: string | null): string | null => (move && /^[urfdlb]/.test(move) ? `${move[0].toUpperCase()}w${move.slice(1)}` : move);
-const written = (side: string, depth: Depth, prime: boolean): string => `${depth === "inner" ? "2" : ""}${side}${depth === "wide" ? "w" : ""}${prime ? "'" : ""}`;
+const COUNT_VI = ["", "", "Hai", "Ba", "Bốn"];
+const COUNT_EN = ["", "", "Two", "Three", "Four"];
+const depthName = (depth: Depth): { vi: string; en: string } => {
+  if (FIXED_NAME[depth]) return FIXED_NAME[depth];
+  const count = Number(depth.replace(/\D/g, ""));
+  if (depth.startsWith("wide")) return { vi: `${COUNT_VI[count]} lớp (${count}w)`, en: `${COUNT_EN[count]} layers (${count}w)` };
+  if (depth.startsWith("inner")) return { vi: `Lớp thứ ${count} (${count})`, en: `Layer ${count} alone (${count})` };
+  return { vi: `Lớp 2 đến ${count} (2-${count})`, en: `Layers 2 to ${count} (2-${count})` };
+};
 
 export function CubeTable({ start, onInput, lit: asked, locked = false, onReady }: CubeTableProps) {
   const lit = onPad(asked);
@@ -69,7 +72,7 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
   const [depth, setDepth] = useState<Depth>("outer");
   const size = start.n;
   // The buttons follow the turn that is lit: a turn of two layers shows the two-layer buttons.
-  const choices: readonly Depth[] = size >= 4 ? ["outer", "wide", "inner"] : size === 3 ? ["outer", "wide", "middle"] : ["outer"];
+  const choices: readonly Depth[] = depthsOf(size);
   const wanted = lit && !"xyz".includes(lit[0]) ? depthOf(lit) : depth;
   const shown: Depth = choices.includes(wanted) ? wanted : "outer";
 
@@ -145,10 +148,10 @@ export function CubeTable({ start, onInput, lit: asked, locked = false, onReady 
 
       <div className="cw-pad shrink-0 px-3 pb-3 pt-2" data-testid="cube-pad" data-locked={locked || undefined}>
         {choices.length > 1 ? (
-          <div className="mb-2 flex justify-center gap-1.5">
+          <div className="mb-2 flex flex-wrap justify-center gap-1.5">
             {choices.map((id) => (
               <button key={id} type="button" className="mc-chip px-3 py-1 text-[0.72rem]" data-active={shown === id} data-depth={id} onClick={() => setDepth(id)}>
-                {pick(DEPTH_NAME[id])}
+                {pick(depthName(id))}
               </button>
             ))}
           </div>

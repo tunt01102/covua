@@ -225,6 +225,70 @@
         "hash": "5c075198",
         "seconds": 3.95
       },
+      "lesson.five-centres-middle.intro": {
+        "hash": "80a5849c",
+        "seconds": 16.56
+      },
+      "lesson.five-centres-middle.s1": {
+        "hash": "9fe528c2",
+        "seconds": 5.93
+      },
+      "lesson.five-centres-middle.s2": {
+        "hash": "99d76c9a",
+        "seconds": 4.16
+      },
+      "lesson.five-centres.intro": {
+        "hash": "ad0f7410",
+        "seconds": 12.58
+      },
+      "lesson.five-centres.s1": {
+        "hash": "217719cf",
+        "seconds": 3.97
+      },
+      "lesson.five-centres.s2": {
+        "hash": "ea6a34a5",
+        "seconds": 5.83
+      },
+      "lesson.five-centres.s3": {
+        "hash": "8c1ccc90",
+        "seconds": 5.7
+      },
+      "lesson.five-meet.intro": {
+        "hash": "420552f5",
+        "seconds": 16.16
+      },
+      "lesson.five-meet.s1": {
+        "hash": "ddf1be64",
+        "seconds": 2.52
+      },
+      "lesson.five-meet.s2": {
+        "hash": "779053e5",
+        "seconds": 3.24
+      },
+      "lesson.five-meet.s3": {
+        "hash": "67026418",
+        "seconds": 3.47
+      },
+      "lesson.five-meet.s4": {
+        "hash": "51159eff",
+        "seconds": 2.94
+      },
+      "lesson.five-meet.s5": {
+        "hash": "e04499ee",
+        "seconds": 4.67
+      },
+      "lesson.five-meet.s6": {
+        "hash": "aa11216a",
+        "seconds": 2.6
+      },
+      "lesson.five-meet.s7": {
+        "hash": "44d65809",
+        "seconds": 2.41
+      },
+      "lesson.five-meet.s8": {
+        "hash": "c508fffa",
+        "seconds": 2.84
+      },
       "lesson.four-meet.intro": {
         "hash": "031a5468",
         "seconds": 13.24
@@ -966,6 +1030,90 @@
       "lesson.finger.s3": {
         "hash": "13729df5",
         "seconds": 5.12
+      },
+      "lesson.five-centres-middle.intro": {
+        "hash": "da17a869",
+        "seconds": 20.42
+      },
+      "lesson.five-centres-middle.s1": {
+        "hash": "9b5733a5",
+        "seconds": 8.49
+      },
+      "lesson.five-centres-middle.s2": {
+        "hash": "7ed7441e",
+        "seconds": 7.27
+      },
+      "lesson.five-centres.intro": {
+        "hash": "4e92c716",
+        "seconds": 16.6
+      },
+      "lesson.five-centres.s1": {
+        "hash": "38d398df",
+        "seconds": 5
+      },
+      "lesson.five-centres.s2": {
+        "hash": "2abd2172",
+        "seconds": 7.6
+      },
+      "lesson.five-centres.s3": {
+        "hash": "b5ebc7e1",
+        "seconds": 8.05
+      },
+      "lesson.five-meet.intro": {
+        "hash": "57ebf45b",
+        "seconds": 21.97
+      },
+      "lesson.five-meet.s1": {
+        "hash": "423c49ce",
+        "seconds": 3.92
+      },
+      "lesson.five-meet.s2": {
+        "hash": "b60aa4e3",
+        "seconds": 4.75
+      },
+      "lesson.five-meet.s3": {
+        "hash": "02949f63",
+        "seconds": 5.45
+      },
+      "lesson.five-meet.s4": {
+        "hash": "7d0dc975",
+        "seconds": 4.42
+      },
+      "lesson.five-meet.s5": {
+        "hash": "fe4af580",
+        "seconds": 5.42
+      },
+      "lesson.five-meet.s6": {
+        "hash": "3ae98315",
+        "seconds": 3.75
+      },
+      "lesson.five-meet.s7": {
+        "hash": "1a6be206",
+        "seconds": 3.67
+      },
+      "lesson.five-meet.s8": {
+        "hash": "a029f9ed",
+        "seconds": 4.37
+      },
+      "lesson.five-pair-last.intro": {
+        "hash": "840b8c7a",
+        "seconds": 12.25
+      },
+      "lesson.five-pair-last.s1": {
+        "hash": "ecf975fa",
+        "seconds": 11.65
+      },
+      "lesson.five-pair.intro": {
+        "hash": "9bf0abec",
+        "seconds": 20.1
+      },
+      "lesson.five-pair.s1": {
+        "hash": "1346f88d",
+        "seconds": 6.95
+      },
+      "lesson.five-pair.s2": {
+        "hash": "da83215b",
+        "seconds": 6.67
       },
       "lesson.four-meet.intro": {
         "hash": "afe35b14",

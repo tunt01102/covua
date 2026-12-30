@@ -3,6 +3,7 @@
  * times and certificates. Kept beside the shared profile (name, points, badges,
  * lesson stars), under the same player id, in one localStorage record.
  */
+import { SIZES } from "./model";
 import { useSyncExternalStore } from "react";
 
 import { STORAGE_PREFIX } from "./messages";
@@ -10,6 +11,9 @@ import { STORAGE_PREFIX } from "./messages";
 export const RECORDS_KEY = `${STORAGE_PREFIX}.records.v1`;
 export type Grade = "bronze" | "silver" | "gold";
 export const GRADES: readonly Grade[] = ["bronze", "silver", "gold"];
+
+/** What a record is kept for: each size of cube, by its number. */
+export const RECORD_KEYS: readonly string[] = SIZES.map(String);
 
 export interface SizeRecord {
   /** Solves finished, with or without hints. */
@@ -55,7 +59,7 @@ export function reviveRecord(raw: unknown): CubeRecord {
   if (!raw || typeof raw !== "object") return record;
   const data = raw as Partial<CubeRecord>;
   for (const [size, value] of Object.entries(data.sizes ?? {})) {
-    if (!["2", "3", "4"].includes(size) || !value || typeof value !== "object") continue;
+    if (!RECORD_KEYS.includes(size) || !value || typeof value !== "object") continue;
     const best = number(value.best, -1);
     record.sizes[size] = {
       solves: Math.floor(number(value.solves)),

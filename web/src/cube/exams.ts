@@ -7,7 +7,7 @@
  * There are no hints in an examination.
  */
 import type { Words } from "../core/progress";
-import { ADVANCED_ALGS, ALGS, namedAlg } from "./algs";
+import { ADVANCED_ALGS, ALGS, namedAlg, parityAlgs, wingParity } from "./algs";
 import type { Goal, Level, Size } from "./lessonKit";
 import { invert, scramble, times, tokens } from "./model";
 import type { Grade } from "./store";
@@ -38,6 +38,9 @@ export interface Exam {
 
 const T = ALGS.twist;
 const caseOf = (say: Words, alg: string, goal: Goal, spare = 2): Task => ({ kind: "case", say, setup: `x2 ${invert(alg)}`, goal, within: tokens(alg).filter((move) => !"xyz".includes(move[0])).length + spare, alg });
+
+const SIX = parityAlgs(6);
+const PAIR_DEEP = "3Uw' R U R' 3Uw";
 
 const OLL = ADVANCED_ALGS.filter((entry) => entry.group === "oll" && entry.id !== "oll-dot");
 const PLL = ADVANCED_ALGS.filter((entry) => entry.group === "pll");
@@ -121,6 +124,39 @@ export const EXAMS: readonly Exam[] = [
     solve: { kind: "solve", say: { vi: "Bài cuối: giải một khối 3x3 đã xáo trộn, càng nhanh càng tốt.", en: "The last task: solve a mixed 3x3, as fast as you can." }, goal: "solved" },
     seconds: { bronze: 480, silver: 240, gold: 120 },
     slips: 3,
+  },
+  {
+    id: "five",
+    level: "five",
+    size: 5,
+    title: { vi: "Chứng chỉ Khối 5x5", en: "5x5 Certificate" },
+    about: { vi: "Tâm chín mảnh, cạnh ba mảnh, lỗi parity và giải trọn khối", en: "Centres of nine, edges of three, parity, and a whole solve" },
+    tasks: [
+      { kind: "case", say: { vi: "Ghép lại hai tâm: thanh giữa của chúng đã đổi chỗ.", en: "Mend two centres: their middle bars have changed places." }, setup: invert("3R U 3R'"), goal: "centres", within: 5, alg: "3R U 3R'" },
+      { kind: "case", say: { vi: "Ghép cạnh ba mảnh đang chờ ở phía trước.", en: "Join the edge of three that is waiting at the front." }, setup: invert(ALGS.pair), goal: "paired", within: 7, alg: ALGS.pair },
+      { kind: "case", say: { vi: "Hai cạnh cuối cùng: ghép cả hai cùng lúc.", en: "The last two edges: join both at once." }, setup: invert(ALGS.pairLast), goal: "paired", within: 11, alg: ALGS.pairLast },
+      { kind: "perform", say: { vi: "Lỗi parity của khối 5x5: hãy làm công thức theo dòng ký hiệu.", en: "The parity case of the 5x5: do the algorithm as it is written." }, alg: wingParity(2), setup: `x2 ${wingParity(2)}` },
+    ],
+    solve: { kind: "solve", say: { vi: "Bây giờ hãy giải một khối 5x5 đã xáo trộn. Bài này rất dài: cứ bình tĩnh, đồng hồ chỉ chạy từ lượt xoay đầu tiên.", en: "Now solve a mixed 5x5. This is a very long task: stay calm, the clock starts only with your first turn." }, goal: "solved" },
+    seconds: { bronze: 7200, silver: 3600, gold: 1500 },
+    slips: 4,
+  },
+  {
+    id: "expert",
+    level: "expert",
+    size: 6,
+    title: { vi: "Chứng chỉ Chuyên gia", en: "Expert Certificate" },
+    about: { vi: "Mọi lỗi parity của khối 6x6, và giải trọn khối", en: "Every parity case of the 6x6, and a whole solve" },
+    tasks: [
+      { kind: "case", say: { vi: "Ghép lại tâm: hai thanh sát nhau đã lạc sang mặt khác.", en: "Mend the centres: two bars side by side have strayed to another side." }, setup: invert("2-3R U2 2-3R'"), goal: "centres", within: 5, alg: "2-3R U2 2-3R'" },
+      { kind: "case", say: { vi: "Ghép hai nửa của cạnh ở phía trước, bằng ba lớp trên.", en: "Join the two halves of the edge at the front, with three top layers." }, setup: invert(PAIR_DEEP), goal: "paired", within: 7, alg: PAIR_DEEP },
+      { kind: "case", say: { vi: "Lỗi parity khi ghép cạnh: hai mảnh trong của cạnh trước mặt trên nằm ngược.", en: "Parity while pairing: the two inner pieces of the front edge of the top are the wrong way round." }, setup: wingParity(3), goal: "paired", within: 17, alg: wingParity(3) },
+      { kind: "perform", say: { vi: "Lỗi lật cạnh của khối 6x6: hãy làm công thức theo dòng ký hiệu.", en: "The flipped edge of the 6x6: do the algorithm as it is written." }, alg: SIX.flip, setup: `x2 ${SIX.flip}` },
+      { kind: "perform", say: { vi: "Lỗi đổi chỗ hai cạnh của khối 6x6: hãy làm công thức theo dòng ký hiệu.", en: "The two swapped edges of the 6x6: do the algorithm as it is written." }, alg: SIX.swap, setup: `x2 ${invert(SIX.swap)}` },
+    ],
+    solve: { kind: "solve", say: { vi: "Bài cuối của Trường Rubik: giải một khối 6x6 đã xáo trộn. Không cần vội, chỉ cần không bỏ cuộc.", en: "The last task of the Cube School: solve a mixed 6x6. There is no hurry; just do not give up." }, goal: "solved" },
+    seconds: { bronze: 14400, silver: 7200, gold: 3000 },
+    slips: 5,
   },
 ];
 

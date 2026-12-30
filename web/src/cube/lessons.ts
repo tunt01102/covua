@@ -1,7 +1,9 @@
-/** The cube school: from the first turn to the two-look last layer. */
+/** The cube school: from the first turn to the two-look last layer, and on to the big cubes. */
 import type { Words } from "../core/progress";
 import type { Chapter, Lesson, Level } from "./lessonKit";
 import { ADVANCED } from "./lessons/advanced";
+import { EXPERT } from "./lessons/expert";
+import { FIVE } from "./lessons/five";
 import { FOUR } from "./lessons/four";
 import { MEET } from "./lessons/meet";
 import { THREE } from "./lessons/three";
@@ -15,6 +17,8 @@ export const LEVELS: readonly { id: Level; title: Words; about: Words }[] = [
   { id: "three", title: { vi: "Khối 3x3", en: "The 3x3" }, about: { vi: "Bảy chặng của cách giải theo tầng", en: "The seven stages of solving by layers" } },
   { id: "four", title: { vi: "Khối 4x4", en: "The 4x4" }, about: { vi: "Ghép tâm, ghép cạnh và hai lỗi riêng", en: "Centres, edges and its two own cases" } },
   { id: "advanced", title: { vi: "Nâng cao", en: "Advanced" }, about: { vi: "Ghép cặp và mặt cuối trong hai lần nhìn", en: "Pairs, and the last layer in two looks" } },
+  { id: "five", title: { vi: "Khối 5x5", en: "The 5x5" }, about: { vi: "Tâm chín mảnh, cạnh ba mảnh và lỗi parity", en: "Centres of nine, edges of three, and parity" } },
+  { id: "expert", title: { vi: "Chuyên gia", en: "Expert" }, about: { vi: "Khối 6x6 và 7x7: nhiều lớp hơn, nhiều lỗi parity hơn", en: "The 6x6 and the 7x7: more layers, more parity" } },
 ];
 
 export const CHAPTERS: readonly Chapter[] = [
@@ -30,9 +34,13 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: "adv-f2l", level: "advanced", title: { vi: "Hai tầng đầu theo cặp", en: "The First Two Layers in Pairs" } },
   { id: "adv-oll", level: "advanced", title: { vi: "Mặt vàng trong hai lần nhìn", en: "The Yellow Side in Two Looks" } },
   { id: "adv-pll", level: "advanced", title: { vi: "Đổi chỗ tầng cuối", en: "Moving the Last Layer" } },
+  { id: "five-build", level: "five", title: { vi: "Ghép tâm và cạnh", en: "Centres and Edges" } },
+  { id: "five-finish", level: "five", title: { vi: "Parity và hoàn thành", en: "Parity and the Finish" } },
+  { id: "expert-six", level: "expert", title: { vi: "Khối 6x6", en: "The 6x6" } },
+  { id: "expert-seven", level: "expert", title: { vi: "Khối 7x7", en: "The 7x7" } },
 ];
 
-export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED];
+export const LESSONS: readonly Lesson[] = [...MEET, ...TWO, ...THREE, ...FOUR, ...ADVANCED, ...FIVE, ...EXPERT];
 export const LESSON_IDS: readonly string[] = LESSONS.map((lesson) => lesson.id);
 export const lessonsIn = (chapter: string): Lesson[] => LESSONS.filter((lesson) => lesson.chapter === chapter);
 export const levelOf = (lesson: Lesson): Level => CHAPTERS.find((chapter) => chapter.id === lesson.chapter)!.level;

@@ -32,6 +32,29 @@ export const ALGS = {
   swapParity: "2R2 U2 2R2 Uw2 2R2 Uw2 U2",
 } as const;
 
+/**
+ * The two cases of an even cube, written for its size. On a 4x4 the inner half of the right side is the one layer
+ * "2R"; on a 6x6 it is two layers, "2-3R", and "the two top layers" become three. An odd cube never shows these cases:
+ * its middle edges and centres are a true 3x3.
+ */
+export function parityAlgs(n: number): { flip: string; swap: string } {
+  const half = Math.floor(n / 2);
+  if (half <= 2) return { flip: ALGS.flipParity, swap: ALGS.swapParity };
+  const widen = (alg: string): string =>
+    alg
+      .split(" ")
+      .map((move) => move.replace(/^2([RL])/, `2-${half}$1`).replace(/^Uw/, `${half}Uw`))
+      .join(" ");
+  return { flip: widen(ALGS.flipParity), swap: widen(ALGS.swapParity) };
+}
+
+/**
+ * On a 5x5 and larger, the last edge may be left with its two outer pieces changed over while the rest of it is right.
+ * The 4x4's flip, said with the layer those pieces are in, puts them back: `layer` is 2 for the pieces next to the
+ * corners, 3 for the next ones in (a 7x7 has both).
+ */
+export const wingParity = (layer: number): string => ALGS.flipParity.split(" ").map((move) => move.replace(/^2([RL])/, `${layer}$1`)).join(" ");
+
 export interface NamedAlg {
   id: string;
   name: Words;

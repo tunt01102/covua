@@ -8,6 +8,7 @@ import { pick, useT } from "../../i18n";
 import { BadgeMedal, RankBar } from "../../ui/RewardCard";
 import { ALL_CUBE_BADGES } from "../badges";
 import { EXAMS } from "../exams";
+import { SIZES } from "../model";
 import { LESSON_IDS } from "../lessons";
 import { averageOfFive, clock, sizeRecord, useRecord } from "../store";
 import { CertificateCard, GRADE_NAME, GRADE_TINT } from "./Certificate";
@@ -63,7 +64,7 @@ export function TrophyRoom({ onExit }: { onExit: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {[2, 3, 4].map((size) => {
+                {SIZES.map((size) => {
                   const mine = sizeRecord(record, size);
                   const average = averageOfFive(mine);
                   return (

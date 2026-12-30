@@ -124,7 +124,7 @@ describe("the cube's rewards", () => {
 
 describe("the examinations", () => {
   it("ask only for turns the cube has, and every task can be done within its limit", () => {
-    expect(EXAMS.map((exam) => exam.id)).toEqual(["novice", "two", "three", "four", "master"]);
+    expect(EXAMS.map((exam) => exam.id)).toEqual(["novice", "two", "three", "four", "master", "five", "expert"]);
     for (const exam of EXAMS) {
       expect(exam.seconds.gold < exam.seconds.silver && exam.seconds.silver < exam.seconds.bronze, exam.id).toBe(true);
       exam.tasks.forEach((task, index) => {

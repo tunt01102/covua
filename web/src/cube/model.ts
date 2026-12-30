@@ -1,5 +1,5 @@
 /**
- * The twisty cube, any size (2, 3 and 4 are used): its stickers, its moves and
+ * The twisty cube, any size (2 to 7 are used): its stickers, its moves and
  * the notation the lessons are written in.
  *
  * A cube is the colours of its stickers. Each sticker has a place (the cubie it
@@ -110,11 +110,15 @@ export interface Move {
 const AXIS_OF: Record<string, [axis: number, positive: boolean]> = { R: [0, true], L: [0, false], U: [1, true], D: [1, false], F: [2, true], B: [2, false] };
 const range = (from: number, to: number): number[] => Array.from({ length: to - from }, (_, i) => from + i);
 
-/** Reads one move ("R", "U'", "F2", "Rw", "r", "3Rw", "2R", "M", "x") for a cube of size n; null when it is not one. */
+/**
+ * Reads one move ("R", "U'", "F2", "Rw", "r", "3Rw", "2R", "2-3R", "M", "x") for a cube of size n; null when it is not one.
+ * "3Rw" is the three layers from the right, "3R" the third layer alone, and "2-3R" the second and third without the outer one.
+ */
 export function parseMove(n: number, text: string): Move | null {
-  const match = /^(\d)?([URFDLBurfdlbMESxyz])(w)?(2'|'|2)?$/.exec(text);
+  const match = /^(?:(\d)-)?(\d)?([URFDLBurfdlbMESxyz])(w)?(2'|'|2)?$/.exec(text);
   if (!match) return null;
-  const [, depth, letter, wide, suffix] = match;
+  const [, first, depth, letter, wide, suffix] = match;
+  if (first && (!depth || wide || !/[URFDLB]/.test(letter) || Number(first) < 2 || Number(depth) <= Number(first))) return null;
   const quarter = suffix === "2" || suffix === "2'" ? 2 : suffix === "'" ? 3 : 1;
   if ("xyz".includes(letter)) {
     if (depth || wide) return null;
@@ -130,12 +134,15 @@ export function parseMove(n: number, text: string): Move | null {
   const [axis, positive] = AXIS_OF[letter.toUpperCase()];
   let count = 1;
   let from = 0;
-  if (wide || lower) {
+  if (first) {
+    from = Number(first) - 1; // "2-3R": those layers, and not the outer one
+    count = Number(depth) - from;
+  } else if (wide || lower) {
     count = depth ? Number(depth) : 2;
   } else if (depth) {
     from = Number(depth) - 1; // "2R": the second layer alone
   }
-  if (from + count > n || (n === 2 && count > 1)) return null;
+  if (count < 1 || from + count > n || (n === 2 && count > 1)) return null;
   const layers = range(from, from + count).map((layer) => (positive ? layer : n - 1 - layer));
   return { axis, layers, turns: positive ? quarter : 4 - quarter, whole: false };
 }
@@ -316,21 +323,29 @@ export function seeded(seed: number): () => number {
   };
 }
 
-export const SCRAMBLE_LENGTH: Record<number, number> = { 2: 11, 3: 22, 4: 40 };
+/** The sizes of cube the school has. */
+export const SIZES: readonly number[] = [2, 3, 4, 5, 6, 7];
+
+export const SCRAMBLE_LENGTH: Record<number, number> = { 2: 11, 3: 22, 4: 40, 5: 60, 6: 80, 7: 100 };
 
 /** Random moves that mix the cube well; no move repeats the side of the one before it. */
 export function scramble(n: number, random: () => number = Math.random, length = SCRAMBLE_LENGTH[n] ?? 25): string {
   // A 2x2 needs only three sides: turning the opposite one is the same as turning the cube.
   const sides = n === 2 ? ["U", "R", "F"] : ["U", "D", "R", "L", "F", "B"];
-  if (n >= 4) sides.push("Uw", "Rw", "Fw");
+  // Every inner layer has to turn apart from its neighbours somewhere, or the pieces between them never mix:
+  // two layers together on a 4x4 and a 5x5, and three as well on a 6x6 and a 7x7.
+  for (let depth = 2; depth <= Math.floor(n / 2); depth += 1) {
+    const mark = depth === 2 ? "" : String(depth);
+    sides.push(`${mark}Uw`, `${mark}Rw`, `${mark}Fw`);
+  }
   const moves: string[] = [];
   let last = "";
   let before = "";
   while (moves.length < length) {
     const side = sides[Math.floor(random() * sides.length)];
-    const axis = AXIS_OF[side[0]][0];
+    const axis = AXIS_OF[side.replace(/^\d/, "")[0]][0];
     // Not the same side twice running, and not a third move on one axis (R L R is two moves, not three).
-    if (side === last || (last && before && AXIS_OF[last[0]][0] === axis && AXIS_OF[before[0]][0] === axis)) continue;
+    if (side === last || (last && before && AXIS_OF[last.replace(/^\d/, "")[0]][0] === axis && AXIS_OF[before.replace(/^\d/, "")[0]][0] === axis)) continue;
     moves.push(side + ["", "'", "2"][Math.floor(random() * 3)]);
     before = last;
     last = side;

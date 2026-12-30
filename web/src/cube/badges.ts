@@ -8,6 +8,7 @@
 import type { Badge, MatchBadge, Profile, Words } from "../core/progress";
 import { EXAMS } from "./exams";
 import { lessonsOf, LEVELS } from "./lessons";
+import { SIZES } from "./model";
 import { sizeRecord, type CubeRecord } from "./store";
 
 export const MATCH_BADGES: readonly MatchBadge[] = [];
@@ -25,7 +26,7 @@ export interface CubeBadge extends Badge {
   earned: (profile: Profile, record: CubeRecord) => boolean;
 }
 
-const LEVEL_ICON: Record<string, string> = { meet: "Sprout", two: "Leaf", three: "Shield", four: "Castle", advanced: "Rocket" };
+const LEVEL_ICON: Record<string, string> = { meet: "Sprout", two: "Leaf", three: "Shield", four: "Castle", advanced: "Rocket", five: "Mountain", expert: "Crown" };
 const levelBadges: CubeBadge[] = LEVELS.map((level) => ({
   id: `level-${level.id}`,
   group: "school",
@@ -65,7 +66,7 @@ const under = (size: number, seconds: number, icon: string, vi: string, en: stri
   earned: (_, record) => (sizeRecord(record, size).best ?? Infinity) <= seconds * 1000,
 });
 
-const total = (record: CubeRecord): number => [2, 3, 4].reduce((sum, size) => sum + sizeRecord(record, size).solves, 0);
+const total = (record: CubeRecord): number => SIZES.reduce((sum, size) => sum + sizeRecord(record, size).solves, 0);
 const many = (count: number, icon: string, vi: string, en: string): CubeBadge => ({
   id: `solves-${count}`,
   group: "spirit",
@@ -93,6 +94,9 @@ export const CUBE_BADGES: readonly CubeBadge[] = [
   clean(2, "BadgeCheck", "Tự giải 2x2", "2x2 On My Own"),
   clean(3, "ShieldCheck", "Tự giải 3x3", "3x3 On My Own"),
   clean(4, "Crown", "Tự giải 4x4", "4x4 On My Own"),
+  clean(5, "Mountain", "Tự giải 5x5", "5x5 On My Own"),
+  clean(6, "Gem", "Tự giải 6x6", "6x6 On My Own"),
+  clean(7, "Crown", "Tự giải 7x7", "7x7 On My Own"),
   under(2, 60, "Wind", "2x2 trong một phút", "2x2 in a Minute"),
   under(2, 30, "Zap", "2x2 chớp nhoáng", "2x2 in a Flash"),
   under(3, 300, "Timer", "3x3 trong năm phút", "3x3 in Five Minutes"),
@@ -125,8 +129,8 @@ export const CUBE_BADGES: readonly CubeBadge[] = [
     group: "tournament",
     icon: "Trophy",
     trophy: { tier: 5, kind: "cup" },
-    title: { vi: "Đủ năm chứng chỉ", en: "All Five Certificates" },
-    how: { vi: "Thi đỗ cả năm kỳ thi của Trường Rubik", en: "Pass all five examinations of the Cube School" },
+    title: { vi: "Đủ mọi chứng chỉ", en: "Every Certificate" },
+    how: { vi: "Thi đỗ mọi kỳ thi của Trường Rubik", en: "Pass every examination of the Cube School" },
     earned: (_, record) => EXAMS.every((exam) => record.certificates[exam.id]),
   },
 ];

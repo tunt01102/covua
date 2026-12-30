@@ -10,7 +10,7 @@ import { RewardCard } from "../../ui/RewardCard";
 import { finishSolve } from "../awards";
 import { hint as coachHint, type CoachStage } from "../coach";
 import { centresBuilt, edgesPaired, progress, reduced, type Stage } from "../facts";
-import { apply, isSolved, isSpin, scramble, solvedCube, type Cube } from "../model";
+import { SIZES, apply, isSolved, isSpin, scramble, solvedCube, type Cube } from "../model";
 import { finished, follower, nextQuarter, take, type Follower } from "../play";
 import { averageOfFive, clock, sizeRecord, useRecord } from "../store";
 import { AlgLine, CubeTable, type TableHandle } from "./CubeTable";
@@ -36,8 +36,8 @@ export const COACH_NAME: Record<CoachStage, { vi: string; en: string }> = {
   topEdges: { vi: "Khớp cạnh vàng", en: "Match the yellow edges" },
   place: { vi: "Đặt góc vàng đúng chỗ", en: "Place the yellow corners" },
   twist: { vi: "Xoay góc vàng", en: "Turn the yellow corners" },
-  flipParity: { vi: "Lỗi lật cạnh của khối 4x4", en: "The flipped edge of the 4x4" },
-  swapParity: { vi: "Lỗi đổi chỗ hai cạnh của khối 4x4", en: "The two swapped edges of the 4x4" },
+  flipParity: { vi: "Lỗi lật cạnh của khối chẵn (4x4, 6x6)", en: "The flipped edge of an even cube (4x4, 6x6)" },
+  swapParity: { vi: "Lỗi đổi chỗ hai cạnh của khối chẵn (4x4, 6x6)", en: "The two swapped edges of an even cube (4x4, 6x6)" },
   build: { vi: "Ghép tâm rồi ghép cạnh", en: "Build the centres, then the edges" },
 };
 
@@ -146,8 +146,8 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
         <h2 className="mc-display text-2xl font-bold text-[#f4e3bd]">{pick({ vi: "Phòng luyện tập", en: "Practice Room" })}</h2>
         <div className="mc-rule my-3" />
 
-        <div className="mb-3 grid grid-cols-3 gap-2">
-          {[2, 3, 4].map((option) => (
+        <div className="mb-3 grid grid-cols-3 gap-2" data-testid="practice-sizes">
+          {SIZES.map((option) => (
             <button key={option} type="button" className="mc-chip mc-tab" data-active={size === option} data-size={option} onClick={() => pickSize(option)}>
               {option}x{option}
             </button>
@@ -182,7 +182,7 @@ export function PracticeRoom({ onExit }: { onExit: () => void }) {
               {tip.moves.length > 0 ? (
                 <AlgLine moves={tip.moves} at={tip.at} />
               ) : (
-                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh đôi của khối 4x4.", en: "I cannot show single turns at this stage. Look again at the lessons on centres and on pairing edges of the 4x4." })}</p>
+                <p className="text-[0.9rem] italic leading-snug text-[#c5b28d]">{pick({ vi: "Ở chặng này cô không chỉ từng lượt được. Hãy xem lại các bài Ghép tâm và Ghép cạnh của khối này.", en: "I cannot show single turns at this stage. Look again at the lessons on centres and on pairing edges of the 4x4." })}</p>
               )}
             </div>
           ) : null}

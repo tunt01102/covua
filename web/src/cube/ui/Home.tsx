@@ -7,6 +7,7 @@ import { rankFor } from "../../core/progress";
 import { pick, useLang, useT } from "../../i18n";
 import { OtherGames } from "../../ui/OtherGames";
 import { Board } from "../board";
+import { EXAMS } from "../exams";
 import { LESSON_IDS } from "../lessons";
 import { apply, solvedCube } from "../model";
 import { useRecord } from "../store";
@@ -32,7 +33,7 @@ export function Home({ onOpen }: { onOpen: (room: Room) => void }) {
   const rooms: { id: Room; icon: React.ReactNode; title: string; note: string }[] = [
     { id: "school", icon: <GraduationCap size={26} />, title: pick({ vi: "Học", en: "Learn" }), note: pick({ vi: `${done}/${LESSON_IDS.length} bài học`, en: `${done}/${LESSON_IDS.length} lessons` }) },
     { id: "practice", icon: <Dumbbell size={26} />, title: pick({ vi: "Luyện tập", en: "Practise" }), note: pick({ vi: "Xáo trộn, tính giờ, có gợi ý", en: "Mix, time yourself, ask for hints" }) },
-    { id: "exams", icon: <ScrollText size={26} />, title: pick({ vi: "Thi lấy chứng chỉ", en: "Examinations" }), note: pick({ vi: `${Object.keys(record.certificates).length}/5 chứng chỉ`, en: `${Object.keys(record.certificates).length}/5 certificates` }) },
+    { id: "exams", icon: <ScrollText size={26} />, title: pick({ vi: "Thi lấy chứng chỉ", en: "Examinations" }), note: pick({ vi: `${Object.keys(record.certificates).length}/${EXAMS.length} chứng chỉ`, en: `${Object.keys(record.certificates).length}/${EXAMS.length} certificates` }) },
     { id: "trophies", icon: <Trophy size={26} />, title: pick({ vi: "Thành tích", en: "Achievements" }), note: pick({ vi: `${Object.keys(profile.badges).length} huy hiệu`, en: `${Object.keys(profile.badges).length} badges` }) },
   ];
 
